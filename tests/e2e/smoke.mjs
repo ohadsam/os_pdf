@@ -15,7 +15,7 @@ async function newPage({ lang = 'he', theme, width = 390, height = 820, seed = {
   const page = await ctx.newPage();
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`${m.text()} ${m.location().url}`); }); page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   await page.addInitScript(({ lang, theme, seed }) => { try { if (localStorage.getItem('pdfos.lang') === null) localStorage.setItem('pdfos.lang', lang); if (theme && !localStorage.getItem('pdfos.theme')) localStorage.setItem('pdfos.theme', theme); if (localStorage.getItem('pdfos.seenVersion') === null && !seed.noSeen && !('seenVersion' in seed)) localStorage.setItem('pdfos.seenVersion', '0.1.0'); for (const [k, v] of Object.entries(seed)) if (k !== 'noSeen' && localStorage.getItem(`pdfos.${k}`) === null) localStorage.setItem(`pdfos.${k}`, typeof v === 'string' ? v : JSON.stringify(v)); } catch {} }, { lang, theme, seed });
-  if (bridge) await page.addInitScript(() => { window.__calls = []; window.NativeBridge = { version: () => '0.1.0', shareFile: (...a) => { window.__calls.push(['share', a[0], a[1], a[3], a[2].length]); return true; }, saveFile: (...a) => { window.__calls.push(['save', a[0]]); return true; }, takeIncoming: () => null, startUpdate: () => { window.__calls.push(['update']); setTimeout(() => { for (const [i, d] of [{ phase: 'downloading', pct: 40 }, { phase: 'verifying' }, { phase: 'confirm' }].entries()) setTimeout(() => dispatchEvent(new CustomEvent('pdfos-update', { detail: d })), 50 * (i + 1)); }); }, cancelUpdate() {}, openExternal: () => true }; });
+  if (bridge) await page.addInitScript(() => { window.__calls = []; window.NativeBridge = { version: () => '0.1.0', shareFile: (...a) => { window.__calls.push(['share', a[0], a[1], a[3], a[2].length]); return true; }, printPdf: (...a) => { window.__calls.push(['print', a[0], a[2], a[3], a[1].length]); return true; }, saveFile: (...a) => { window.__calls.push(['save', a[0]]); return true; }, takeIncoming: () => null, startUpdate: () => { window.__calls.push(['update']); setTimeout(() => { for (const [i, d] of [{ phase: 'downloading', pct: 40 }, { phase: 'verifying' }, { phase: 'confirm' }].entries()) setTimeout(() => dispatchEvent(new CustomEvent('pdfos-update', { detail: d })), 50 * (i + 1)); }); }, cancelUpdate() {}, openExternal: () => true }; });
   await page.goto(BASE); await page.waitForSelector('h1'); return page;
 }
 async function axe(page, label) {
@@ -48,7 +48,7 @@ await step('edit: add text, signature, picture; drag; undo; save a new PDF with 
   const p = await newPage({ lang: 'en' }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
   await p.getByRole('button', { name: 'Text' }).click(); await p.locator('#txt-in').fill('Hello pdfOS שלום'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text');
   const before = await p.locator('.it.text').boundingBox(); const bx = before.x + 5, by = before.y + 5; await p.mouse.move(bx, by); await p.mouse.down(); await p.mouse.move(bx + 60, by + 90, { steps: 5 }); await p.mouse.up(); const after = await p.locator('.it.text').boundingBox(); if (Math.abs(after.y - before.y) < 40) throw new Error('drag did not move');
-  await p.getByRole('button', { name: 'Bigger' }).click(); await axe(p, 'editor with item');
+  await p.getByRole('button', { name: 'Style' }).click(); await p.getByRole('button', { name: 'Bigger' }).click(); await axe(p, 'editor format panel'); await p.getByRole('button', { name: 'Done' }).click(); await axe(p, 'editor with item');
   await p.getByRole('button', { name: 'Done' }).click(); await p.getByRole('button', { name: 'Signature' }).first().click(); const cv = p.locator('.sign-canvas'); const box = await cv.boundingBox(); await p.mouse.move(box.x + 40, box.y + 100); await p.mouse.down(); for (let i = 0; i < 30; i++) await p.mouse.move(box.x + 40 + i * 8, box.y + 100 + Math.sin(i / 3) * 40); await p.mouse.up(); await p.locator('[role=dialog]').getByRole('button', { name: 'Use' }).click(); await p.waitForSelector('.it.image');
   await p.getByRole('button', { name: 'Undo' }).click(); if (await p.locator('.it.image').count()) throw new Error('undo did not remove the signature'); await p.getByRole('button', { name: 'Signature' }).first().click(); await p.locator('[role=dialog] .chip').first().click(); await p.waitForSelector('.it.image'); await p.getByRole('button', { name: 'Done' }).click();
   await p.getByRole('button', { name: 'Save' }).last().click(); await p.getByText('Your file is ready').waitFor({ timeout: 15000 }); await axe(p, 'result sheet');
@@ -64,8 +64,38 @@ await step('edit: saved templates + auto-fill finds Name/Phone/Email/Date/Signat
   const texts = await p.locator('.it.text').allTextContents(); for (const v of ['Dana Levi', '050-1234567', 'dana@example.com']) if (!texts.includes(v)) throw new Error(`missing ${v} in ${texts}`); if (!texts.some((x) => /^\d\d\/\d\d\/\d{4}$/.test(x))) throw new Error('no date'); if (!(await p.locator('.it.image').count())) throw new Error('no signature');
   await p.context().close();
 });
+await step('edit: Hebrew text aligns right in the saved file, Latin left; style, resize handle, duplicate, save as template, tap to place', async () => {
+  const p = await newPage({ lang: 'en' }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
+  await p.getByRole('button', { name: 'Text' }).click(); await p.locator('#txt-in').fill('Hello wide line here\nשלום עולם'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text');
+  const dirs = await p.locator('.it.text .tx > div').evaluateAll((ds) => ds.map((d) => getComputedStyle(d).direction)); if (dirs.join() !== 'ltr,rtl') throw new Error(`line directions ${dirs}`);
+  await p.getByRole('button', { name: 'Save', exact: true }).last().click(); await p.getByText('Your file is ready').waitFor({ timeout: 15000 });
+  const f = await download(p, p.getByRole('button', { name: 'Download' }));
+  const its = await p.evaluate(async (arr) => { const { openPdf, textItems } = await import('./js/pdf/engine.js'); const d = await openPdf(new Uint8Array(arr)); const o = await textItems(d); d.destroy(); return o.filter((i) => /Hello|שלום|םלוש|עולם|םלוע/.test(i.str)); }, [...f.bytes]);
+  const lat = its.find((i) => /Hello/.test(i.str)), heb = its.filter((i) => !/Hello/.test(i.str) && Math.abs(i.y - lat.y - 17.5) < 5); if (!lat || !heb.length) throw new Error(`items ${JSON.stringify(its)}`);
+  const hx1 = Math.min(...heb.map((i) => i.x)), hx2 = Math.max(...heb.map((i) => i.x + i.w)); if (Math.abs(hx2 - (lat.x + lat.w)) > 4 || hx1 < lat.x + 20) throw new Error(`Hebrew line not right-aligned: lat ${lat.x}+${lat.w}, heb ${hx1}..${hx2}`);
+  await p.keyboard.press('Escape'); await p.context().close();
+  const q = await newPage({ lang: 'en' }); await openPdf(q); await q.getByRole('button', { name: 'Edit' }).first().click(); await q.waitForSelector('.ovl');
+  await q.getByRole('button', { name: 'Text' }).click(); await q.locator('#txt-in').fill('Boxed sample words go here'); await q.getByRole('button', { name: 'OK' }).click(); await q.waitForSelector('.it.text');
+  await q.getByRole('button', { name: 'Style' }).click(); await q.getByRole('button', { name: 'Bold' }).click(); await q.getByRole('button', { name: 'Right' }).click(); await q.getByRole('button', { name: 'Blue' }).click();
+  const st = await q.locator('.it.text').evaluate((e) => [getComputedStyle(e).fontWeight, e.style.textAlign, e.style.color].join()); if (!/^700,right,/.test(st)) throw new Error(`style ${st}`);
+  await q.getByRole('button', { name: 'Done' }).click();
+  const g = await q.locator('.grip').boundingBox(); await q.mouse.move(g.x + 8, g.y + 8); await q.mouse.down(); await q.mouse.move(g.x - 60, g.y + 8, { steps: 4 }); await q.mouse.up(); if ((await q.locator('.it.text').evaluate((e) => e.style.inlineSize)) === 'max-content') throw new Error('the handle did not set a width');
+  await q.getByRole('button', { name: 'Copy' }).click(); if ((await q.locator('.it.text').count()) !== 2) throw new Error('duplicate');
+  await q.getByRole('button', { name: 'Save as template' }).click(); await q.locator('#st-name').fill('My box'); await q.locator('#st-kind').selectOption('address'); await axe(q, 'save as template sheet'); await q.getByRole('button', { name: 'Save', exact: true }).last().click();
+  const saved = await q.evaluate(() => JSON.parse(localStorage.getItem('pdfos.templates') || '[]')); const s0 = saved[0]; if (!s0 || s0.field !== 'address' || !s0.style?.bold || s0.style.align !== 'right') throw new Error(`template ${JSON.stringify(saved)}`);
+  await q.getByRole('button', { name: 'Done' }).click(); const ob = await q.locator('.ovl').first().boundingBox(); await q.mouse.click(ob.x + ob.width * 0.4, ob.y + ob.height * 0.85);
+  await q.getByRole('heading', { name: 'What goes here?' }).waitFor(); await axe(q, 'place sheet'); await q.getByRole('button', { name: 'Text' }).last().click(); await q.locator('#txt-in').fill('Placed by tap'); await q.getByRole('button', { name: 'OK' }).click();
+  await q.waitForFunction(() => document.querySelectorAll('.it.text').length === 3); await q.context().close();
+});
+await step('edit: with NO templates auto-fill still suggests places and offers type / sign / picture; a generic "Label:" is found', async () => {
+  const p = await newPage({ lang: 'en' }); await openPdf(p, 'form.pdf'); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
+  await p.getByRole('button', { name: 'Auto-fill' }).click(); await p.getByText(/Found \d+ places/).waitFor({ timeout: 15000 }); if (await p.getByRole('button', { name: 'Fill all' }).count()) throw new Error('Fill all offered without templates');
+  await p.getByRole('button', { name: 'I will fill them' }).click(); await p.locator('.sug').first().dispatchEvent('click'); await p.getByRole('heading').filter({ hasText: /./ }).first().waitFor();
+  for (const n of ['Text', 'Signature', 'Picture']) await p.getByRole('dialog').getByRole('button', { name: n }).waitFor(); await p.getByRole('dialog').getByRole('button', { name: 'Text' }).click(); await p.locator('#txt-in').fill('Typed here'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text');
+  await p.context().close();
+});
 await step('convert to PDF: docx, doc, xlsx, xls, csv, png/jpg (merged) - each result opens as a PDF with its content', async () => {
-  const p = await newPage({ lang: 'en' }); const cases = [['sample.docx', 'Quarterly report'], ['sample.doc', 'First bullet'], ['sample.xlsx', 'Apple'], ['sample.xls', 'Apple'], ['sample.csv', 'Cohen, Dan']];
+  const p = await newPage({ lang: 'en' }); const cases = [['sample.docx', 'Quarterly report'], ['sample.doc', 'First bullet'], ['sample.xlsx', 'Apple'], ['sample.xls', 'Apple'], ['sample.csv', 'Cohen, Dan'], ['sample.html', 'English paragraph']];
   for (const [f, needle] of cases) {
     await p.goto(`${BASE}#/convert`); await p.waitForSelector('h1'); await choose(p, p.getByRole('button', { name: 'Choose files' }), FX(f)); await p.getByText('Your file is ready').waitFor({ timeout: 25000 });
     const r = await download(p, p.getByRole('button', { name: 'Download' })); const { t, n } = await pdfText(p, r.bytes); if (!t.includes(needle)) throw new Error(`${f}: "${needle}" not in "${t.slice(0, 100)}"`); if (n < 1) throw new Error(`${f}: no pages`); await p.reload(); await p.waitForSelector('h1');
@@ -76,6 +106,34 @@ await step('convert to PDF: docx, doc, xlsx, xls, csv, png/jpg (merged) - each r
 await step('convert to PDF: Hebrew paragraph survives docx->PDF (visual order drawn, text extractable)', async () => {
   const p = await newPage({ lang: 'en' }); await p.goto(`${BASE}#/convert`); await choose(p, p.getByRole('button', { name: 'Choose files' }), FX('sample.docx')); await p.getByText('Your file is ready').waitFor({ timeout: 25000 });
   const r = await download(p, p.getByRole('button', { name: 'Download' })); const { t } = await pdfText(p, r.bytes); if (!/שלום עולם|םלוע םולש/.test(t)) throw new Error(`Hebrew missing: ${t.slice(0, 200)}`); // drawn in visual order: extractors may return it reversed (see docs/ROADMAP: ActualText) await p.context().close();
+});
+await step('html: HTML -> PDF drops scripts/remote content; PDF -> HTML is clean, script-free and keeps Hebrew', async () => {
+  const p = await newPage({ lang: 'en' }); await p.goto(`${BASE}#/convert`); await p.waitForSelector('h1'); await choose(p, p.getByRole('button', { name: 'Choose files' }), FX('sample.html')); await p.getByText('Your file is ready').waitFor({ timeout: 25000 });
+  const r = await download(p, p.getByRole('button', { name: 'Download' })); const { t: tx } = await pdfText(p, r.bytes); if (/PWNED|alert|example\.com|track\.png/.test(tx)) throw new Error(`active/remote content leaked: ${tx.slice(0, 200)}`); if (!/Second item/.test(tx) || !/450/.test(tx)) throw new Error('list/table missing');
+  await p.goto(BASE); await p.waitForSelector('h1'); await openPdf(p, 'sample.pdf'); await p.getByRole('button', { name: 'Convert' }).first().click(); await p.getByRole('dialog').getByRole('button', { name: /Web page \(HTML\)/ }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 25000 });
+  const h = await download(p, p.getByRole('button', { name: 'Download' })); const s = h.bytes.toString('utf8'); if (!/\.html$/.test(h.name) || !s.startsWith('<!doctype html>') || /<script/i.test(s) || !/Content-Security-Policy/.test(s) || !s.includes('Quarterly report')) throw new Error(`bad html: ${s.slice(0, 200)}`); if (!/dir="rtl"/.test(s) && !/dir="ltr"/.test(s)) throw new Error('no direction');
+  await p.context().close();
+});
+await step('print: layout/colour/quality produce a print-ready PDF; Android print gets paper + orientation; bad range refused', async () => {
+  const p = await newPage({ lang: 'en' }); await openPdf(p); await p.getByRole('button', { name: 'Print' }).first().click(); await axe(p, 'print sheet');
+  await p.locator('#pr-per').selectOption('2'); await p.locator('#pr-color').selectOption('bw'); await p.locator('#pr-quality').selectOption('draft'); await p.locator('#pr-paper').selectOption('letter');
+  await p.locator('#pr-range').fill('zz'); await p.getByText('The page list is not valid.').waitFor(); await p.locator('#pr-range').fill('1');
+  await p.getByRole('button', { name: 'Save a print-ready file' }).click(); await p.getByText(/Created .*-print\.pdf/).waitFor({ timeout: 20000 });
+  const f = await download(p, p.getByRole('button', { name: 'Download' })); if (!/-print\.pdf$/.test(f.name)) throw new Error(f.name);
+  const info = await p.evaluate(async (arr) => { const { openPdf, pageSizes } = await import('./js/pdf/engine.js'); const d = await openPdf(new Uint8Array(arr)); const s = await pageSizes(d), n = d.numPages; d.destroy(); return { s, n }; }, [...f.bytes]);
+  if (info.n !== 1 || Math.abs(info.s[0].w - 792) > 1 || Math.abs(info.s[0].h - 612) > 1) throw new Error(`expected 1 landscape Letter sheet, got ${JSON.stringify(info)}`);
+  await p.context().close(); const q = await newPage({ lang: 'en', bridge: true }); await openPdf(q); await q.getByRole('button', { name: 'Print' }).first().click(); await q.locator('#pr-paper').selectOption('letter'); await q.locator('#pr-per').selectOption('2'); await q.getByRole('button', { name: 'Print', exact: true }).last().click();
+  await q.waitForFunction(() => window.__calls.some((c) => c[0] === 'print'), null, { timeout: 20000 }); const c = await q.evaluate(() => window.__calls.find((x) => x[0] === 'print')); if (c[2] !== 'letter' || c[3] !== true || !/-print\.pdf$/.test(c[1]) || c[4] < 500) throw new Error(`bridge print ${JSON.stringify(c)}`);
+  await q.context().close();
+});
+await step('search: features (he + en), templates, guide, text inside the open file; jumps to the page', async () => {
+  const seed = { templates: [{ id: 'aaaa1111', kind: 'text', name: 'Home phone', field: 'phone', value: '050-7654321' }] };
+  const p = await newPage({ lang: 'en', seed }); await p.getByRole('button', { name: 'Search' }).click(); await p.waitForSelector('#q'); await axe(p, 'search empty');
+  await p.locator('#q').fill('print'); await p.getByRole('button', { name: /^Print/ }).first().waitFor(); await p.locator('#q').fill('7654'); await p.getByRole('button', { name: /Home phone/ }).waitFor(); await axe(p, 'search results');
+  await p.locator('#q').fill('whatsapp'); await p.getByRole('button', { name: /Send the file/ }).waitFor(); await p.locator('#q').fill('חתימה'); await p.getByRole('button', { name: /Sign a document/ }).waitFor();
+  await p.locator('#q').fill('qqqzzz'); await p.getByText('Nothing found').waitFor(); await p.locator('#q').fill('print'); await p.getByRole('button', { name: /^Print/ }).first().click(); await p.waitForURL(/#\/$/); // needs a file: sent home with a hint
+  await openPdf(p); await p.keyboard.press('/'); await p.waitForSelector('#q'); await p.locator('#q').fill('Quarterly'); await p.getByRole('button', { name: /Page 1/ }).waitFor({ timeout: 15000 }); await p.getByRole('button', { name: /Page 1/ }).click(); await p.waitForURL(/#\/view/);
+  await p.context().close(); const q = await newPage({ lang: 'he' }); await q.getByRole('button', { name: 'חיפוש' }).click(); await q.locator('#q').fill('שפה'); await q.getByRole('button', { name: /^שפה/ }).first().waitFor(); await q.context().close();
 });
 await step('convert from PDF: PNG (zip for several pages), Word (text), text; safe copy', async () => {
   const p = await newPage({ lang: 'en' }); await openPdf(p, 'sample.pdf'); await p.getByRole('button', { name: 'Convert' }).click(); await p.getByRole('button', { name: /Word document/ }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 20000 });

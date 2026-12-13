@@ -3,6 +3,8 @@ import { loadZip } from '../pdf/vendor.js';
 import { pagesToBlobs, textItems } from '../pdf/engine.js';
 import { isRtlText } from '../pdf/bidi.js';
 import { baseName } from '../util.js';
+import { buildHtml } from './html.js';
+import { getLang } from '../store.js';
 const esc = (s) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** pdf.js items -> paragraphs per page: [[{text, rtl}]]. Items on the same baseline form a line; close lines form a paragraph. */
 export function groupParagraphs(items) {
@@ -42,6 +44,10 @@ export async function pdfToText(doc, name) {
   const items = await textItems(doc); if (!items.length) throw new Error('no-text');
   const text = groupParagraphs(items).map((p) => p.map((x) => x.text).join('\n')).join('\n\n');
   return { bytes: new TextEncoder().encode(text), name: `${baseName(name)}.txt`, mime: 'text/plain' };
+}
+export async function pdfToHtml(doc, name) {
+  const items = await textItems(doc); if (!items.length) throw new Error('no-text');
+  return { bytes: new TextEncoder().encode(buildHtml(groupParagraphs(items), baseName(name), getLang())), name: `${baseName(name)}.html`, mime: 'text/html' };
 }
 /** Pages -> one picture (single page) or a .zip of pictures. type: 'image/png' | 'image/jpeg'. */
 export async function pdfToImages(doc, name, type, onProgress) {

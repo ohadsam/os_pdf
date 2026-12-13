@@ -1,0 +1,27 @@
+// Everything the person can DO in the app, for the global search: id, icon, where it goes, whether it needs an open file, and keywords in Hebrew + English.
+// Titles/hints come from i18n keys (`s.<id>` / `s.<id>.h`); keywords are extra words people may type. Adding a feature = one line here + two strings.
+export const FEATURES = [
+  { id: 'open', ic: 'open', to: '/', kw: 'פתיחה קובץ מסמך קריאה צפייה פידיאף open file view read document' },
+  { id: 'edit', ic: 'edit', to: '/edit', doc: true, kw: 'עריכה הוספת טקסט כתיבה מילוי edit add text write fill' },
+  { id: 'sign', ic: 'sign', to: '/edit', doc: true, kw: 'חתימה חתום חתימה דיגיטלית sign signature' },
+  { id: 'picture', ic: 'image', to: '/edit', doc: true, kw: 'תמונה חותמת לוגו הוספת תמונה picture image stamp logo' },
+  { id: 'format', ic: 'style', to: '/edit', doc: true, kw: 'עיצוב גופן גודל מודגש צבע יישור שמאל ימין מרכז font size bold colour color align style resize' },
+  { id: 'autofill', ic: 'wand', to: '/edit', doc: true, kw: 'מילוי אוטומטי שדות זיהוי השלמה הצעות auto fill autofill detect fields suggestions' },
+  { id: 'duplicate', ic: 'file', to: '/edit', doc: true, kw: 'שכפול העתקה duplicate copy clone' },
+  { id: 'saveTpl', ic: 'bookmark', to: '/edit', doc: true, kw: 'שמירה כתבנית save as template' },
+  { id: 'templates', ic: 'stamp', to: '/templates', kw: 'תבניות חתימה פרטים שם טלפון מייל תעודת זהות כתובת תאריך templates details name phone email id address date' },
+  { id: 'convert', ic: 'convert', to: '/convert', kw: 'המרה המרת קבצים convert conversion' },
+  { id: 'toPdf', ic: 'convert', to: '/convert', kw: 'וורד אקסל csv תמונה html ל-pdf word excel image docx doc xlsx xls png jpg to pdf' },
+  { id: 'fromPdf', ic: 'file', to: '/convert', kw: 'מ-pdf לוורד לתמונה לטקסט ל-html to word to image to text to html docx png jpg txt' },
+  { id: 'html', ic: 'globe', to: '/convert', kw: 'html דף אינטרנט אתר web page website htm' },
+  { id: 'print', ic: 'print', to: '/view', doc: true, act: 'print', kw: 'הדפסה מדפסת נייר איכות צבע שחור לבן גווני אפור פריסה עמודים בדף print printer paper quality colour grayscale layout n-up' },
+  { id: 'share', ic: 'share', to: '/view', doc: true, kw: 'שליחה שיתוף וואטסאפ מייל sms הודעה share send whatsapp email text message' },
+  { id: 'safe', ic: 'shield', to: '/view', doc: true, kw: 'עותק בטוח אבטחה וירוס זדוני safe copy security virus malicious' },
+  { id: 'settings', ic: 'settings', to: '/settings', kw: 'הגדרות settings preferences' },
+  { id: 'language', ic: 'globe', to: '/settings', kw: 'שפה עברית אנגלית language hebrew english' },
+  { id: 'theme', ic: 'sun', to: '/settings', kw: 'מראה כהה בהיר ערכת נושא theme dark light mode appearance' },
+  { id: 'update', ic: 'update', to: '/settings', kw: 'עדכון גרסה חדשה הורדה update new version download upgrade' },
+  { id: 'whatsnew', ic: 'info', to: '/settings', act: 'whatsnew', kw: 'מה חדש שינויים גרסה what is new changes release notes' },
+  { id: 'guide', ic: 'book', to: '/guide', kw: 'מדריך עזרה הוראות הסבר guide help how to instructions manual' },
+  { id: 'about', ic: 'info', to: '/about', kw: 'אודות פרטיות זכויות יוצרים קשר תקלה about privacy copyright contact problem rights' },
+];

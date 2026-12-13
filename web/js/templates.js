@@ -2,18 +2,30 @@
 // Pure apart from the store. A template: {id, kind:'signature'|'image'|'text'|'date', name, field?, value?, data?}. Must not touch the DOM.
 import { readJson, writeJson } from './store.js';
 import { FIELD_KINDS } from './pdf/fields.js';
+import { ALIGNS } from './pdf/textlayout.js';
 export const MAX_TEMPLATES = 40, MAX_IMG_CHARS = 260000, MAX_TEXT = 600;
 const KINDS = ['signature', 'image', 'text', 'date'];
+const num = (v, lo, hi, d) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, +v)) : d);
+/** Look of a text/picture template (size, bold, alignment, colour, box width) - sanitised like everything else. */
+const sanitizeStyle = (s) => (s && typeof s === 'object' ? { size: num(s.size, 6, 96, 14), bold: s.bold === true, align: ALIGNS.includes(s.align) ? s.align : 'auto', color: /^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#111111', w: num(s.w, 0, 0.95, 0) } : null);
 const IMG = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f‎‏‪-‮⁦-⁩]/g, '').slice(0, n);
 export function sanitizeTemplate(t) {
   if (!t || typeof t !== 'object' || !KINDS.includes(t.kind)) return null;
   const id = typeof t.id === 'string' && /^[a-z0-9]{4,24}$/.test(t.id) ? t.id : null; if (!id) return null;
   const out = { id, kind: t.kind, name: clean(t.name, 60).trim() || t.kind };
-  if (t.kind === 'signature' || t.kind === 'image') { if (typeof t.data !== 'string' || t.data.length > MAX_IMG_CHARS || !IMG.test(t.data)) return null; out.data = t.data; }
-  if (t.kind === 'text') { out.value = clean(t.value, MAX_TEXT); out.field = FIELD_KINDS.includes(t.field) ? t.field : 'other'; if (out.field === 'signature') out.field = 'other'; }
+  if (t.kind === 'signature' || t.kind === 'image') { if (typeof t.data !== 'string' || t.data.length > MAX_IMG_CHARS || !IMG.test(t.data)) return null; out.data = t.data; out.w = num(t.w, 0.04, 0.95, t.kind === 'signature' ? 0.3 : 0.25); }
+  if (t.kind === 'text') { out.value = clean(t.value, MAX_TEXT); out.field = FIELD_KINDS.includes(t.field) ? t.field : 'other'; if (out.field === 'signature') out.field = 'other'; const st = sanitizeStyle(t.style); if (st) out.style = st; }
   if (t.kind === 'date') out.field = 'date';
   return out;
+}
+/** Templates that fit a detected blank of this kind, best first (same field, then the rest of that family). */
+export function matchesFor(kind, list = getTemplates()) {
+  const pick = (f) => list.filter(f);
+  if (kind === 'signature') return pick((x) => x.kind === 'signature');
+  if (kind === 'date') return pick((x) => x.kind === 'date');
+  if (kind === 'image') return pick((x) => x.kind === 'image');
+  return pick((x) => x.kind === 'text' && x.field === kind);
 }
 export const getTemplates = () => { const a = readJson('templates', []); return (Array.isArray(a) ? a : []).map(sanitizeTemplate).filter(Boolean).slice(0, MAX_TEMPLATES); };
 const save = (list) => writeJson('templates', list);

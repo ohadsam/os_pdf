@@ -1,3 +1,4 @@
+@font-face{font-family:"Liberation Sans";src:url(../vendor/fonts/LiberationSans-Regular.ttf) format("truetype");font-weight:400;font-display:swap}@font-face{font-family:"Liberation Sans";src:url(../vendor/fonts/LiberationSans-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
 /* pdfOS - tokens on :root, light + dark, logical properties only (RTL-safe). Big targets, calm colours. */
 :root{--bg:#f7f6f5;--surface:#fff;--surface2:#efedec;--ink:#1d1b1a;--muted:#5c5754;--line:#dcd8d6;--brand:#c42f21;--brand-ink:#fff;--accent:#0f6b8a;--good:#0b6b4f;--warn:#7a3b00;--warn-bg:#fdecc8;--tint:#fbe3df;--shadow:0 1px 2px rgba(0,0,0,.06),0 6px 20px rgba(0,0,0,.07);--r:16px;--max:900px;--tap:48px;--paper:#e9e6e4}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141211;--surface:#201d1c;--surface2:#2b2726;--ink:#f3efed;--muted:#b4adaa;--line:#38322f;--brand:#ff7a6b;--brand-ink:#1a0805;--accent:#6cc4e0;--good:#6fe0b6;--warn:#fcd34d;--warn-bg:#3a2a07;--tint:#3a2320;--shadow:0 1px 2px rgba(0,0,0,.5),0 6px 20px rgba(0,0,0,.4);--paper:#0d0c0b}}
@@ -45,10 +46,11 @@ textarea{min-block-size:90px;resize:vertical}
 .tb-sep{inline-size:1px;block-size:30px;background:var(--line);margin-inline:4px;flex:none}
 .ovl{position:absolute;inset:0}.ovl.placing{cursor:crosshair}
 .it{position:absolute;border:2px dashed transparent;border-radius:6px;touch-action:none;cursor:move;min-inline-size:24px;min-block-size:24px}.it.sel{border-color:var(--accent);background:rgba(15,107,138,.08)}
-.it.text{white-space:pre;color:#111;font-family:"Liberation Sans",Arial,"Noto Sans Hebrew",sans-serif;line-height:1.25;padding:0;inline-size:max-content}.it img{display:block;inline-size:100%;block-size:auto;pointer-events:none;-webkit-user-drag:none}
+.it.text{white-space:pre-wrap;overflow-wrap:anywhere;color:#111;font-family:"Liberation Sans",Arial,"Noto Sans Hebrew",sans-serif;line-height:1.25;padding:0;inline-size:max-content}.it img{display:block;inline-size:100%;block-size:auto;pointer-events:none;-webkit-user-drag:none}
 .it textarea{position:absolute;inset:0;inline-size:100%;block-size:100%;min-block-size:0;border:0;padding:0;background:rgba(255,255,255,.7);color:#111;font:inherit;line-height:inherit;resize:none;overflow:hidden;border-radius:4px}
-.it .grip{position:absolute;inset-inline-end:-14px;inset-block-end:-14px;inline-size:30px;block-size:30px;border-radius:50%;background:var(--accent);border:2px solid #fff;cursor:nwse-resize;touch-action:none}
+.it .tx div{min-block-size:1.25em}.it .grip{position:absolute;right:-16px;bottom:-16px;inline-size:30px;block-size:30px;border-radius:50%;background:var(--accent);border:2px solid #fff;cursor:nwse-resize;touch-action:none}
 .itbar{position:fixed;inset-inline:8px;inset-block-end:calc(8px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:var(--shadow)}
+.itbar.fmt{flex-direction:column;align-items:stretch}.fmt-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center}.fmt-val{font-weight:700;min-inline-size:60px;text-align:center}.tb[aria-pressed=true]{background:var(--tint);color:var(--brand);font-weight:700}.swatch{inline-size:44px;block-size:44px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}.swatch[aria-pressed=true]{box-shadow:0 0 0 3px var(--brand)}
 .sug{position:absolute;border:2px dashed var(--brand);background:color-mix(in srgb,var(--brand) 10%,transparent);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--brand);font-size:12px;font-weight:700;min-inline-size:44px;min-block-size:28px;padding:0}
 /* sheets + toasts + nav */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
@@ -66,3 +68,5 @@ details.sec{background:var(--surface);border:1px solid var(--line);border-radius
 .sw{display:inline-block;inline-size:26px;block-size:26px;border-radius:50%;border:2px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .guide-img{display:block;inline-size:min(100%,320px);block-size:auto;border:1px solid var(--line);border-radius:12px;margin-inline:auto}
+
+label.chk{display:flex;align-items:center;gap:10px;min-block-size:44px;cursor:pointer}label.chk input{inline-size:22px;block-size:22px;flex:none}

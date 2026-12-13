@@ -24,6 +24,11 @@ for (const lang of ['he', 'en']) {
   await p.goto(BASE); await p.waitForSelector('h1'); await choose(p.getByRole('button', { name: L('פתיחת קובץ', 'Open a file') }), 'tests/fixtures/form.pdf'); await p.waitForSelector('.pagebox canvas');
   await p.getByRole('button', { name: L('עריכה', 'Edit') }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: L('מילוי אוטומטי', 'Auto-fill') }).click(); await p.locator('.sug').first().waitFor({ timeout: 15000 }); await shot('09-autofill', 'templates');
   await p.keyboard.press('Escape'); await p.goto(`${BASE}#/settings`); await shot('10-settings', 'update'); await p.goto(`${BASE}#/about`); await shot('11-about'); await p.goto(`${BASE}#/guide`); await shot('12-guide');
+  await p.goto(BASE); await p.waitForSelector('h1'); await choose(p.getByRole('button', { name: L('פתיחת קובץ', 'Open a file') }), 'tests/fixtures/sample.pdf'); await p.waitForSelector('.pagebox canvas'); await p.waitForTimeout(400);
+  await p.getByRole('button', { name: L('הדפסה', 'Print') }).first().click(); await p.locator('#pr-per').selectOption('4'); await p.locator('#pr-color').selectOption('gray'); await shot('13-print', 'print'); await p.keyboard.press('Escape');
+  await p.goto(`${BASE}#/search`); await p.locator('#q').fill(L('חתימה', 'sign')); await p.waitForTimeout(500); await shot('14-search', 'search');
+  await p.goto(`${BASE}#/view`); await p.getByRole('button', { name: L('עריכה', 'Edit') }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: L('טקסט', 'Text') }).click(); await p.locator('#txt-in').fill(L('שלום עולם\nHello', 'Hello world\nשלום')); await p.getByRole('button', { name: L('אישור', 'OK') }).click(); await p.waitForSelector('.it.text');
+  await p.getByRole('button', { name: L('עיצוב', 'Style') }).click(); await p.getByRole('button', { name: L('מודגש', 'Bold') }).click(); await shot('15-style', 'style');
   await ctx.close();
 }
 await browser.close(); srv.close(); console.log(`screens written to ${out}${guide ? ` and guide images to ${guide}` : ''}`);

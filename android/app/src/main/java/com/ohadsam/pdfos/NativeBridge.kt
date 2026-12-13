@@ -2,9 +2,12 @@ package com.ohadsam.pdfos
 
 import android.content.ClipData
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.print.PrintAttributes
+import android.print.PrintManager
 import android.provider.MediaStore
 import android.provider.Telephony
 import android.util.Base64
@@ -62,6 +65,23 @@ class NativeBridge(private val activity: MainActivity) {
             resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
             true
         } catch (_: Exception) { resolver.delete(uri, null, null); false }
+    }
+
+    /** Opens Android's print dialog (printer choice, copies, duplex) for a print-ready PDF built by the page. */
+    @JavascriptInterface
+    fun printPdf(name: String, base64: String, paper: String, landscape: Boolean): Boolean {
+        if (!BridgeLimits.base64Ok(base64) || !BridgeLimits.paperOk(paper)) return false
+        val bytes = try { Base64.decode(base64, Base64.DEFAULT) } catch (_: IllegalArgumentException) { return false }
+        if (bytes.size > BridgeLimits.MAX_FILE_BYTES || !BridgeLimits.looksPdf(bytes)) return false
+        val label = BridgeLimits.safeName(name, "application/pdf")
+        activity.runOnUiThread {
+            try {
+                val size = when (paper) { "a5" -> PrintAttributes.MediaSize.ISO_A5; "letter" -> PrintAttributes.MediaSize.NA_LETTER; "legal" -> PrintAttributes.MediaSize.NA_LEGAL; else -> PrintAttributes.MediaSize.ISO_A4 }
+                val attrs = PrintAttributes.Builder().setMediaSize(if (landscape) size.asLandscape() else size.asPortrait()).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build()
+                (activity.getSystemService(Context.PRINT_SERVICE) as PrintManager).print(label, PdfPrintAdapter(label, bytes), attrs)
+            } catch (_: Exception) { /* no print service */ }
+        }
+        return true
     }
 
     /** A file the system handed over ("Open with" / "Share to"), as JSON {name,mime,size,url}; served from the app's own origin. null when none. */

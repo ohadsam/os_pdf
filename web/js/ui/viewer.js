@@ -6,22 +6,23 @@ import { cur, closeDoc } from '../doc.js';
 import { mountPages } from './pages.js';
 import { openSheet } from './sheet.js';
 import { resultSheet } from './shareSheet.js';
-import { pdfToImages, pdfToDocx, pdfToText, safeCopy } from '../convert/fromPdf.js';
+import { pdfToImages, pdfToDocx, pdfToText, pdfToHtml, safeCopy } from '../convert/fromPdf.js';
 import { pageSizes } from '../pdf/engine.js';
 import { go } from '../router.js';
+import { printSheet } from './print.js';
 let mounted = null;
 export function unmountViewer() { mounted?.destroy(); mounted = null; }
 export async function viewerPage(main) {
   if (!cur.pdf) { go('/'); return; }
   main.classList.add('wide'); const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), indWrap = h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind);
   const bar = h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('v.tools') },
-    tb('edit', t('v.edit'), () => go('/edit'), true), tb('share', t('v.share'), () => resultSheet({ bytes: cur.bytes, name: cur.name, mime: 'application/pdf' }, { title: t('v.share') })),
+    tb('edit', t('v.edit'), () => go('/edit'), true), tb('share', t('v.share'), () => resultSheet({ bytes: cur.bytes, name: cur.name, mime: 'application/pdf' }, { title: t('v.share') })), tb('print', t('v.print'), printSheet),
     h('span', { class: 'tb-sep' }), tb('zoomOut', t('v.zoomOut'), () => zoom(-0.25)), tb('zoomIn', t('v.zoomIn'), () => zoom(0.25)),
     h('span', { class: 'tb-sep' }), tb('convert', t('v.convert'), convertSheet), tb('more', t('v.more'), moreSheet));
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), bar, host, indWrap);
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
   mounted?.destroy(); mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { ind.textContent = `${n} / ${cur.sizes.length}`; } });
-  ind.textContent = `1 / ${cur.sizes.length}`; announce(t('v.opened', { name: cur.name, n: cur.sizes.length }));
+  ind.textContent = `1 / ${cur.sizes.length}`; if (cur.jump) { const n = cur.jump; cur.jump = 0; setTimeout(() => mounted?.scrollTo(n), 120); } announce(t('v.opened', { name: cur.name, n: cur.sizes.length }));
   function zoom(d) { const z = mounted.setZoom(mounted.zoom + d); toast(`${Math.round(z * 100)}%`); }
   function moreSheet() {
     openSheet((close) => [h('h2', null, t('v.more')),
@@ -37,7 +38,8 @@ export async function viewerPage(main) {
         row('image', t('v.toPng'), t('v.toPngHint'), () => { close(); run(t('v.making'), (p) => pdfToImages(cur.pdf, cur.name, 'image/png', p)); }),
         row('image', t('v.toJpg'), t('v.toJpgHint'), () => { close(); run(t('v.making'), (p) => pdfToImages(cur.pdf, cur.name, 'image/jpeg', p)); }),
         row('file', t('v.toDocx'), t('v.toDocxHint'), () => { close(); run(t('v.making'), () => pdfToDocx(cur.pdf, cur.name)); }),
-        row('text', t('v.toTxt'), t('v.toTxtHint'), () => { close(); run(t('v.making'), () => pdfToText(cur.pdf, cur.name)); })),
+        row('text', t('v.toTxt'), t('v.toTxtHint'), () => { close(); run(t('v.making'), () => pdfToText(cur.pdf, cur.name)); }),
+        row('globe', t('v.toHtml'), t('v.toHtmlHint'), () => { close(); run(t('v.making'), () => pdfToHtml(cur.pdf, cur.name)); })),
       h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close'))], { label: t('v.convert') });
   }
 }

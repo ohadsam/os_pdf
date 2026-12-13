@@ -14,7 +14,7 @@ class BridgeLimitsTest {
         assertEquals("a.docx", BridgeLimits.safeName("a.exe", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
     }
     @Test fun mimeAndTargetAllowLists() {
-        assertTrue(BridgeLimits.mimeAllowed("application/pdf")); assertFalse(BridgeLimits.mimeAllowed("application/vnd.android.package-archive")); assertFalse(BridgeLimits.mimeAllowed("text/html"))
+        assertTrue(BridgeLimits.mimeAllowed("application/pdf")); assertFalse(BridgeLimits.mimeAllowed("application/vnd.android.package-archive")); assertTrue(BridgeLimits.mimeAllowed("text/html")); assertFalse(BridgeLimits.mimeAllowed("image/svg+xml"))
         assertTrue(BridgeLimits.targetOk("whatsapp")); assertFalse(BridgeLimits.targetOk("shell"))
     }
     @Test fun sizeCaps() {
@@ -23,5 +23,11 @@ class BridgeLimitsTest {
     @Test fun externalLinksAreHttpsOnly() {
         assertTrue(BridgeLimits.externalOk("https://github.com/ohadsam/os_pdf/issues"))
         assertFalse(BridgeLimits.externalOk("http://x.com")); assertFalse(BridgeLimits.externalOk("intent://x#Intent;end")); assertFalse(BridgeLimits.externalOk("javascript:alert(1)")); assertFalse(BridgeLimits.externalOk("https://a.com/ b"))
+    }
+
+    @Test
+    fun printInputsAreChecked() {
+        assertTrue(BridgeLimits.paperOk("a4")); assertTrue(BridgeLimits.paperOk("letter")); assertFalse(BridgeLimits.paperOk("a0")); assertFalse(BridgeLimits.paperOk(""))
+        assertTrue(BridgeLimits.looksPdf("%PDF-1.7\n".toByteArray())); assertFalse(BridgeLimits.looksPdf("<html>......".toByteArray())); assertFalse(BridgeLimits.looksPdf(ByteArray(3)))
     }
 }

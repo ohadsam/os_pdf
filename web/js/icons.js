@@ -12,6 +12,8 @@ const P = {
   update: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5', wand: 'M4 20L16 8M14 6l1-3 1 3 3 1-3 1-1 3-1-3-3-1zM18 14l.6-1.8L20 12l-1.4-.2L18 10l-.6 1.8L16 12z', calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', stamp: 'M8 14h8l1 4H7zM9 14v-3a3 3 0 1 1 6 0v3M5 21h14',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4 4-6 8-6s8 2 8 6', pages: 'M7 3h10v14H7zM4 7v14h10', zoomIn: 'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M21 21l-5-5M9 11h4M11 9v4', zoomOut: 'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M21 21l-5-5M9 11h4',
   book: 'M5 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H5zM19 4h-6', undo: 'M9 14L4 9l5-5M4 9h9a6 6 0 0 1 0 12h-2', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  bold: 'M7 4h6a3.5 3.5 0 0 1 0 7H7zM7 11h7a3.5 3.5 0 0 1 0 7H7z', alignL: 'M4 6h16M4 10h10M4 14h16M4 18h10', alignC: 'M4 6h16M7 10h10M4 14h16M7 18h10', alignR: 'M4 6h16M10 10h10M4 14h16M10 18h10', alignA: 'M4 6h16M4 10h10M4 14h16M20 18H10M12 16l-2 2 2 2', bookmark: 'M6 3h12v18l-6-4-6 4z', style: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
+  print: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5',
 };
 export function icon(name, cls = '') {
   const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', `ic ${cls}`.trim()); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');

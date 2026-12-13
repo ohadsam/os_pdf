@@ -1,0 +1,40 @@
+// Global search screen: app features, saved templates, guide steps and the text of the open PDF - in one box. Typing searches; tapping a result goes there.
+import { h, setChildren, toast } from '../util.js';
+import { t } from '../i18n.js';
+import { icon } from '../icons.js';
+import { cur } from '../doc.js';
+import { go } from '../router.js';
+import { getTemplates } from '../templates.js';
+import { searchList, searchTemplates, searchText } from '../search.js';
+import { FEATURES } from '../searchIndex.js';
+import { GUIDE } from './guide.js';
+import { textItems } from '../pdf/engine.js';
+const cache = new WeakMap(); // open document -> its text items (read once)
+const features = () => FEATURES.map((f) => ({ ...f, title: t(`s.${f.id}`), hint: t(`s.${f.id}.h`) }));
+const guideSteps = () => GUIDE.map(([id, to]) => ({ id: `g-${id}`, ic: 'book', to, title: t(`g.${id}.t`), hint: t(`g.${id}.x`), kw: 'guide מדריך', guide: true }));
+async function fileText() { if (!cur.pdf) return []; if (!cache.has(cur.pdf)) cache.set(cur.pdf, textItems(cur.pdf, [...Array(Math.min(cur.pdf.numPages, 400)).keys()].map((i) => i + 1))); return cache.get(cur.pdf); }
+async function runFeature(f) {
+  if (f.doc && !cur.pdf) { toast(t('s.needDoc')); go('/'); return; }
+  go(f.to);
+  if (f.act === 'print') { const { printSheet } = await import('./print.js'); setTimeout(printSheet, 350); }
+  if (f.act === 'whatsnew') { const { whatsNewSheet } = await import('./whatsnew.js'); setTimeout(() => whatsNewSheet(), 350); }
+}
+export function searchPage(main) {
+  const input = h('input', { type: 'search', id: 'q', autofocus: true, autocomplete: 'off', enterkeyhint: 'search', maxlength: 80, placeholder: t('s.placeholder'), 'aria-label': t('s.placeholder') }), out = h('div', { 'aria-live': 'polite' });
+  let seq = 0;
+  const group = (title, rows) => rows.length ? h('section', { class: 'card' }, h('h2', null, title), h('ul', { class: 'list' }, ...rows)) : null;
+  const row = (ic, title, sub, fn) => h('li', null, h('button', { class: 'item', type: 'button', onclick: fn }, icon(ic), h('span', { class: 'grow' }, h('b', null, title), sub && h('div', { class: 'muted' }, sub))));
+  async function search() {
+    const q = input.value.trim(), my = ++seq; if (!q) { setChildren(out, h('p', { class: 'muted' }, t('s.tip'))); return; }
+    const feats = searchList(q, features()), steps = searchList(q, guideSteps(), 4), tpls = searchTemplates(q, getTemplates(), (k) => t(`f.${k}`) === `f.${k}` ? k : t(`f.${k}`));
+    const draw = (hits, searching) => setChildren(out,
+      group(t('s.features'), feats.map((f) => row(f.ic, f.title, f.hint, () => runFeature(f)))), group(t('s.templates'), tpls.map((x) => row(x.data ? 'image' : 'stamp', x.name, x.value?.slice(0, 60), () => go('/templates')))),
+      group(t('s.guide'), steps.map((f) => row('book', f.title, null, () => go('/guide')))),
+      cur.pdf && group(t('s.inFile', { name: cur.name }), hits.map((r) => row('file', t('s.page', { n: r.page }), r.snippet, () => { cur.jump = r.page; go('/view'); }))),
+      searching && h('p', { class: 'muted' }, t('s.searching')), !searching && !feats.length && !tpls.length && !steps.length && !hits.length && h('p', { class: 'note' }, t('s.none', { q })));
+    draw([], !!cur.pdf);
+    if (cur.pdf) { try { const hits = searchText(q, await fileText()); if (my === seq) draw(hits, false); } catch { if (my === seq) draw([], false); } }
+  }
+  let timer = 0; input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 180); });
+  setChildren(main, h('section', { class: 'page' }, h('h1', { class: 'sr-only' }, t('s.title')), h('label', { class: 'f', for: 'q' }, t('s.title'), input), out)); search();
+}

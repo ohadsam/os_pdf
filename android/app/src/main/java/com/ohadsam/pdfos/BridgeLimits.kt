@@ -11,6 +11,7 @@ object BridgeLimits {
         "image/png" to "png",
         "image/jpeg" to "jpg",
         "text/plain" to "txt",
+        "text/html" to "html",
         "application/zip" to "zip",
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document" to "docx",
     )
@@ -24,6 +25,10 @@ object BridgeLimits {
             .trim().trim('.').take(80).ifEmpty { "file" }
         return "$stem.$ext"
     }
+
+    val PAPERS = setOf("a4", "a5", "letter", "legal")
+    fun paperOk(p: String) = p in PAPERS
+    fun looksPdf(b: ByteArray) = b.size > 8 && b[0] == 0x25.toByte() && b[1] == 0x50.toByte() && b[2] == 0x44.toByte() && b[3] == 0x46.toByte()
 
     fun targetOk(t: String) = t in TARGETS
     fun base64Ok(s: String) = s.isNotEmpty() && s.length <= MAX_B64_CHARS

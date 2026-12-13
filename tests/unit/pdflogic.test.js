@@ -38,3 +38,42 @@ test('fields: widgets classified by name; values from the profile, date today', 
   assert.equal(detectWidgets([{ name: 'applicant_email' }])[0].kind, 'email'); assert.equal(detectWidgets([{ name: 'field1' }])[0].kind, 'text');
   assert.equal(valueFor('phone', { phone: '050' }), '050'); assert.equal(valueFor('name', {}), ''); assert.equal(valueFor('date', {}, new Date(2026, 2, 4)), '04/03/2026');
 });
+
+import { layoutText } from '../../web/js/pdf/textlayout.js';
+import { parseRange, planPrint, fitRect, sheetSize } from '../../web/js/pdf/printplan.js';
+import { norm, score, searchList, searchText, searchTemplates } from '../../web/js/search.js';
+import { FEATURES } from '../../web/js/searchIndex.js';
+import { t } from '../../web/js/i18n.js';
+const mw = (s) => s.length * 6; // 6pt per character
+test('text layout: Hebrew lines align right, Latin left, wrapping inside a box, explicit alignment wins', () => {
+  const l = layoutText({ text: 'Hello wide line here\nשלום', size: 10, w: 0 }, mw, 600);
+  assert.equal(l.lines[0].x, 0); assert.ok(l.lines[1].x > 60 && Math.abs(l.lines[1].x + l.lines[1].w - l.width) < 0.01, 'Hebrew line ends at the right edge');
+  assert.equal(layoutText({ text: 'שלום', size: 10, align: 'left' }, mw, 600).lines[0].x, 0);
+  const c = layoutText({ text: 'ab\nabcdef', size: 10, align: 'center' }, mw, 600); assert.equal(c.lines[0].x, (c.width - c.lines[0].w) / 2);
+  const wrapped = layoutText({ text: 'one two three four five six', size: 10, w: 60 / 600 }, mw, 600); assert.ok(wrapped.lines.length > 2); assert.ok(wrapped.lines.every((x) => x.w <= 60.01));
+  assert.equal(layoutText({ text: 'a\n\nb', size: 10 }, mw, 600).lines.length, 3);
+  assert.equal(layoutText({ text: 'שלום עולם', size: 10 }, mw, 600).lines[0].text, 'םלוע םולש');
+});
+test('print plan: page ranges, paper, n-up grids, fit', () => {
+  assert.deepEqual(parseRange('1-3, 5', 10), [1, 2, 3, 5]); assert.deepEqual(parseRange('', 3), [1, 2, 3]); assert.deepEqual(parseRange('9-2', 4), [2, 3, 4]); assert.equal(parseRange('x', 3), null); assert.equal(parseRange('20', 3), null); assert.deepEqual(parseRange('2,2,1', 5), [1, 2]);
+  const sizes = Array.from({ length: 5 }, () => ({ w: 595, h: 842 }));
+  const p1 = planPrint({}, sizes); assert.equal(p1.sheets.length, 5); assert.ok(!p1.sheet.landscape); const c = p1.sheets[0].cells[0]; assert.ok(c.x >= 18 && c.x + c.w <= 595.28 - 18 + 0.01 && c.y + c.h <= 841.89 - 18 + 0.01);
+  const p4 = planPrint({ per: 4 }, sizes); assert.equal(p4.sheets.length, 2); assert.equal(p4.sheets[0].cells.length, 4); assert.ok(p4.sheets[0].cells[1].x > p4.sheets[0].cells[0].x && p4.sheets[0].cells[2].y > p4.sheets[0].cells[0].y);
+  assert.ok(planPrint({ per: 2 }, sizes).sheet.landscape); assert.ok(!planPrint({ per: 2, orient: 'portrait' }, sizes).sheet.landscape); assert.equal(planPrint({ range: '2-3' }, sizes).sheets.length, 2); assert.equal(planPrint({ range: 'zz' }, sizes), null);
+  assert.ok(sheetSize({ per: 1, orient: 'auto', paper: 'letter' }, { w: 800, h: 400 }).landscape);
+  const r = fitRect({ w: 100, h: 200 }, { x: 0, y: 0, w: 400, h: 400 }); assert.equal(r.h, 400); assert.equal(r.x, 100); const a = fitRect({ w: 100, h: 200 }, { x: 0, y: 0, w: 400, h: 400 }, 'actual'); assert.equal(a.h, 200);
+});
+test('global search: Hebrew/English, niqqud and quotes ignored, ranking, templates, text in the file', () => {
+  assert.equal(norm('שָׁלוֹם  "עולם"'), 'שלום עולם'); assert.ok(score('הדפס', 'הדפסה מדפסת') > 0); assert.equal(score('xyz', 'print'), 0); assert.equal(score('print layout', 'print the layout'), 9); assert.equal(score('print layout', 'print'), 0);
+  const list = FEATURES.map((f) => ({ ...f, title: t(`s.${f.id}`, {}, 'en'), hint: t(`s.${f.id}.h`, {}, 'en') }));
+  assert.equal(searchList('print', list)[0].id, 'print'); assert.equal(searchList('הדפסה', FEATURES.map((f) => ({ ...f, title: t(`s.${f.id}`, {}, 'he'), hint: '' })))[0].id, 'print');
+  assert.ok(searchList('whatsapp', list).some((f) => f.id === 'share')); assert.ok(searchList('חתימה', list).some((f) => f.id === 'sign')); assert.ok(searchList('grayscale', list).some((f) => f.id === 'print')); assert.equal(searchList('qqqqzzz', list).length, 0);
+  const tpls = [{ id: 'a', kind: 'text', name: 'My phone', field: 'phone', value: '050-1234567' }, { id: 'b', kind: 'signature', name: 'Sig' }];
+  assert.deepEqual(searchTemplates('1234', tpls).map((x) => x.id), ['a']); assert.deepEqual(searchTemplates('sig', tpls).map((x) => x.id), ['b']);
+  const hits = searchText('quarterly report', [{ str: 'The Quarterly', page: 1 }, { str: 'report is here', page: 1 }, { str: 'nothing', page: 2 }]); assert.equal(hits.length, 1); assert.equal(hits[0].page, 1); assert.match(hits[0].snippet, /Quarterly/);
+  assert.deepEqual(searchText('', [{ str: 'x', page: 1 }]), []);
+});
+test('every feature in the global search has both-language titles and a real route', () => {
+  const routes = new Set(['/', '/view', '/edit', '/convert', '/templates', '/settings', '/about', '/guide', '/search']);
+  for (const f of FEATURES) { for (const l of ['he', 'en']) { assert.ok(t(`s.${f.id}`, {}, l) !== `s.${f.id}`, `${f.id} ${l}`); assert.ok(t(`s.${f.id}.h`, {}, l) !== `s.${f.id}.h`); } assert.ok(routes.has(f.to), f.id); assert.ok(f.kw.length > 10); }
+});
