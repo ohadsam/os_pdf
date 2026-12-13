@@ -4,7 +4,7 @@ import { t } from '../i18n.js';
 import { icon } from '../icons.js';
 import { pickFiles, readFile, cur } from '../doc.js';
 import { convertToPdf, ACCEPT } from '../convert/toPdf.js';
-import { pdfToImages, pdfToDocx, pdfToText, pdfToHtml } from '../convert/fromPdf.js';
+import { pdfToImages, pdfToDocx, pdfToText, pdfToHtml, pdfToMarkdown, pdfToPptx } from '../convert/fromPdf.js';
 import { run, row } from './viewer.js';
 import { go } from '../router.js';
 import { openAny } from './home.js';
@@ -21,6 +21,6 @@ export function convertPage(main) {
     h('div', { class: 'card' }, h('h2', null, t('c.fromPdf')), h('p', { class: 'muted' }, cur.pdf ? t('c.fromCurrent', { name: cur.name }) : t('c.fromPick')),
       h('div', { class: 'list' },
         row('image', t('v.toPng'), t('v.toPngHint'), () => fromPdf((p) => pdfToImages(cur.pdf, cur.name, 'image/png', p))), row('image', t('v.toJpg'), t('v.toJpgHint'), () => fromPdf((p) => pdfToImages(cur.pdf, cur.name, 'image/jpeg', p))),
-        row('file', t('v.toDocx'), t('v.toDocxHint'), () => fromPdf(() => pdfToDocx(cur.pdf, cur.name))), row('text', t('v.toTxt'), t('v.toTxtHint'), () => fromPdf(() => pdfToText(cur.pdf, cur.name))), row('globe', t('v.toHtml'), t('v.toHtmlHint'), () => fromPdf(() => pdfToHtml(cur.pdf, cur.name))))),
+        row('file', t('v.toDocx'), t('v.toDocxHint'), () => fromPdf(() => pdfToDocx(cur.pdf, cur.name))), row('text', t('v.toTxt'), t('v.toTxtHint'), () => fromPdf(() => pdfToText(cur.pdf, cur.name))), row('convert', t('v.toPptx'), t('v.toPptxHint'), () => fromPdf((p) => pdfToPptx(cur.pdf, cur.name, p))), row('edit', t('v.toMd'), t('v.toMdHint'), () => fromPdf(() => pdfToMarkdown(cur.pdf, cur.name))), row('globe', t('v.toHtml'), t('v.toHtmlHint'), () => fromPdf(() => pdfToHtml(cur.pdf, cur.name))))),
     h('p', { class: 'note' }, t('c.limits')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => go('/') }, t('back'))));
 }

@@ -65,3 +65,35 @@ test('corrupt inputs fail cleanly instead of hanging', () => {
   const trunc = fx('sample.xls').subarray(0, 700); assert.throws(() => readXls(trunc));
   assert.throws(() => readDoc(new Uint8Array(2000)), /not-ole/);
 });
+
+import { parseMd, inline, paragraphsToMd } from '../../web/js/convert/markdown.js';
+import { readPptx } from '../../web/js/convert/pptx.js';
+import { readPpt } from '../../web/js/convert/ppt.js';
+import { buildPptx } from '../../web/js/convert/fromPdf.js';
+test('markdown: headings, emphasis, lists, quotes, tables, code, rules, safe links/html/images', () => {
+  const b = parseMd('# כותרת ראשית\n\nPlain **bold** and *it* and `code` and [site](https://x.org) <script>alert(1)</script>\n\n- one\n  - nested\n1. first\n- [x] done\n\n> quote text\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n```\ncode line\n```\n\n---\n\n![pic](https://evil.example/x.png)\n\n![ok](img:a1)', { a1: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==' });
+  assert.equal(b[0].level, 1); assert.equal(b[0].size, 22); assert.ok(b[0].rtl); assert.ok(b[0].runs[0].bold);
+  const p = b[1]; assert.ok(p.runs.some((r) => r.bold && r.text === 'bold')); assert.ok(p.runs.some((r) => r.italic)); assert.ok(p.runs.some((r) => r.code)); const flat = p.runs.map((r) => r.text).join(''); assert.match(flat, /site \(https:\/\/x\.org\)/); assert.match(flat, /<script>alert\(1\)<\/script>/); // shown as text, never run
+  const list = b.filter((x) => x.list); assert.equal(list.length, 4); assert.ok(list[0].bullet); assert.ok(list[1].indent >= 16); assert.match(list[2].runs[0].text, /^1\./); assert.match(list[3].runs[0].text, /\[x\]/);
+  assert.ok(b.some((x) => x.quote)); const tb = b.find((x) => x.type === 'table'); assert.equal(tb.rows.length, 2); assert.ok(tb.rows[0][0][0].runs[0].bold); assert.ok(b.some((x) => x.code)); assert.ok(b.some((x) => x.type === 'hr'));
+  const imgs = b.filter((x) => x.type === 'img'); assert.equal(imgs.length, 1); assert.equal(imgs[0].mime, 'image/png'); assert.ok(b.some((x) => x.type === 'p' && x.runs.some((r) => /pic/.test(r.text)))); // remote picture becomes plain text
+  assert.deepEqual(inline('a \\* b').map((r) => r.text), ['a * b']); assert.deepEqual(parseMd(''), []);
+});
+test('PDF -> markdown: big text becomes headings, bullets become list items, specials escaped', () => {
+  const md = paragraphsToMd([[{ text: 'Big title', h: 24 }, { text: 'normal *text* here', h: 10 }, { text: '• item', h: 10 }], [{ text: 'page two', h: 10 }]]);
+  assert.match(md, /^# Big title/); assert.match(md, /normal \\\*text\\\* here/); assert.match(md, /- item/); assert.match(md, /---/);
+});
+test('pptx: reads slide order, text boxes (with Hebrew), pictures, placeholders; legacy .ppt gives each slide its text', () => {
+  const pres = readPptx(unzipSync(fx('sample.pptx'))); assert.equal(pres.slides.length, 3); assert.ok(pres.w > 600);
+  const texts = pres.slides.map((s) => s.shapes.filter((x) => x.type === 'text').flatMap((x) => x.paras.map((p) => p.text)).join('|'));
+  assert.match(texts[0], /Quarterly deck/); assert.match(texts[1], /First point\|Second point\|שלום עולם בעברית/); assert.match(texts[2], /Text box here/);
+  assert.ok(pres.slides[2].shapes.some((x) => x.type === 'img' && x.mime === 'image/png')); assert.ok(pres.slides[1].shapes.some((x) => x.paras?.some((p) => p.rtl)));
+  const old = readPpt(fx('sample.ppt')); assert.equal(old.slides.length, 3); const t0 = old.slides.map((s) => s.shapes.flatMap((x) => x.paras.map((p) => p.text)).join('|')); assert.match(t0[0], /Quarterly deck/); assert.match(t0[1], /Second point/); assert.ok(old.slides[1].shapes.length === 2 && old.slides[1].shapes[0].paras[0].text === 'Agenda items', 'title and body are separated');
+  assert.throws(() => readPptx({}), /bad-pptx/);
+});
+test('pdf -> pptx: a well-formed package (every part parses, relationships resolve)', () => {
+  const out = buildPptx([{ bytes: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), w: 595, h: 842 }, { bytes: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), w: 595, h: 842 }], zipSync), files = unzipSync(out);
+  for (const [n, d] of Object.entries(files)) if (/\.(xml|rels)$/.test(n)) assert.ok(parseXml(new TextDecoder().decode(d)).name, n);
+  const rel = parseXml(new TextDecoder().decode(files['ppt/_rels/presentation.xml.rels'])); for (const r of rel.kids.filter((k) => typeof k !== 'string')) assert.ok(files[`ppt/${r.attrs.Target}`], r.attrs.Target);
+  assert.ok(files['ppt/media/image2.jpeg']); assert.match(new TextDecoder().decode(files['ppt/presentation.xml']), /<p:sldId id="257"/);
+});

@@ -1,6 +1,9 @@
 // Everything the person can DO in the app, for the global search: id, icon, where it goes, whether it needs an open file, and keywords in Hebrew + English.
 // Titles/hints come from i18n keys (`s.<id>` / `s.<id>.h`); keywords are extra words people may type. Adding a feature = one line here + two strings.
 export const FEATURES = [
+  { id: 'write', ic: 'edit', to: '/write', kw: 'מסמך חדש כתיבה יצירה מסמך נקי עיצוב טקסט כותרת רשימה טבלה תמונה new document write create compose blank heading list table picture' },
+  { id: 'markdown', ic: 'file', to: '/write', kw: 'md markdown מארקדאון קובץ md כתיבה תצוגה מקדימה preview readme' },
+  { id: 'pptx', ic: 'convert', to: '/convert', kw: 'פאוורפוינט מצגת שקופיות pptx ppt powerpoint slides presentation keynote' },
   { id: 'open', ic: 'open', to: '/', kw: 'פתיחה קובץ מסמך קריאה צפייה פידיאף open file view read document' },
   { id: 'edit', ic: 'edit', to: '/edit', doc: true, kw: 'עריכה הוספת טקסט כתיבה מילוי edit add text write fill' },
   { id: 'sign', ic: 'sign', to: '/edit', doc: true, kw: 'חתימה חתום חתימה דיגיטלית sign signature' },

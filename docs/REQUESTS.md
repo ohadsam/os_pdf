@@ -16,3 +16,14 @@
 | 12 | Suggest more features | Done: `docs/ROADMAP.md` |
 | 13 | Build step by step, smartly | Done (stages in ROADMAP/CHANGELOG) |
 | 14 | (mid-task) Add conversion of csv, xlsx, xls to PDF | Done (xlsx/xls/csv -> PDF tables, Hebrew RTL aware) |
+| 15 | Full Hebrew support and correct text alignment | Done (0.2.0): per-paragraph direction, Hebrew right-aligned in the editor and in the saved PDF, align left/centre/right, tested by reading the saved PDF back |
+| 16 | Auto-detect fields + suggest templates, or (without templates) offer a text box / signature / picture; all editing powers (font size, style, resize, move, duplicate) and save as template | Done (0.2.0): `ui/place.js`, `ui/format.js`, resize handle, duplicate, save as template, tap-to-place; generic "Label:" + underscore blanks |
+| 17 | Hebrew + English fully, Hebrew default, changeable in settings | Done (language switch in the top bar and Settings; he/en parity test) |
+| 18 | Global search (features, specific text in the app, templates); also a rule of the app skill | Done (0.2.0): `ui/search.js`, `search.js`, `searchIndex.js`; skill reference `global-search-and-guide.md` |
+| 19 | Keep a maintained user guide (also a skill rule) | Done: in-app guide + `docs/USER_GUIDE.md` updated per change; test that every guide step and every search feature has both languages; skill rule added |
+| 20 | HTML -> PDF and PDF -> HTML | Done (0.2.0): inert DOMParser, scripts/remote content dropped; PDF -> standalone script-free HTML |
+| 21 | Printing: layouts, quality, size, colour | Done (0.2.0): paper, orientation, n-up, colour/gray/B&W, quality dpi, margins, scale, page range, border; Android print dialog via `PdfPrintAdapter`; browser opens the print-ready PDF |
+| 22 | Create a clean PDF with formatted text and pictures and save it from the app | Done (0.2.0): New document (Markdown-based writer with buttons, preview, draft kept on device) |
+| 23 | Full md support: write, design, convert, view; md <-> styled PDF | Done (0.2.0): `convert/markdown.js`, writer + preview, md -> PDF, PDF -> md (headings by text size) |
+| 24 | pptx/ppt -> PDF and back | Done (0.2.0): pptx slides drawn with boxes/pictures/Hebrew; .ppt text only; PDF -> pptx as one picture per slide |
+| 25 | At the end: suggest more upgrades in every area | Done: `docs/ROADMAP.md` (second round) |

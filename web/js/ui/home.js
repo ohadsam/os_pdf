@@ -14,6 +14,7 @@ export async function openAny(file) {
   try {
     const f = file instanceof File ? await readFile(file) : file, kind = detectKind(f.name, f.bytes);
     if (kind === 'pdf') { await openDoc(f.name, f.bytes, askPassword); go('/view'); return; }
+    if (kind === 'md') { const { setDraft } = await import('./compose.js'); setDraft({ name: f.name.replace(/\.[^.]+$/, ''), text: new TextDecoder().decode(f.bytes).replace(/^\ufeff/, ''), images: {} }); go('/write'); return; }
     if (!kind) { toast(t('err.unsupported')); return; }
     await run(t('c.converting'), async () => { const r = await convertToPdf([f]); return { ...r, mime: 'application/pdf' }; }, true);
   } catch (e) { toast(t(ERR[e.message] || 'err.broken')); }
@@ -26,7 +27,7 @@ export function askPassword(retry) {
   });
 }
 export function homePage(main, update) {
-  const choose = async () => { const [f] = await pickFiles({ accept: '.pdf,application/pdf,.docx,.doc,.png,.jpg,.jpeg,.csv,.xlsx,.xls,.txt' }); if (f) await openAny(f); };
+  const choose = async () => { const [f] = await pickFiles({ accept: '.pdf,application/pdf,.docx,.doc,.png,.jpg,.jpeg,.csv,.xlsx,.xls,.txt,.md,.markdown,.html,.htm,.pptx,.ppt' }); if (f) await openAny(f); };
   const drop = h('div', { class: 'drop', role: 'group', 'aria-label': t('home.drop') }, icon('file'), h('p', { class: 'muted' }, t('home.drop')));
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); }); drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer?.files?.[0]; if (f) openAny(f); });
@@ -34,6 +35,6 @@ export function homePage(main, update) {
   setChildren(main, h('section', { class: 'page' }, update && updateBanner(update),
     h('div', { class: 'hero' }, h('h1', null, t('home.title')), h('p', { class: 'lead' }, t('home.lead')), h('button', { class: 'btn btn-primary', type: 'button', onclick: choose }, icon('open'), t('home.open')),
       cur.pdf && h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('/view') }, icon('file'), t('home.continue', { name: cur.name.slice(0, 30) }))),
-    h('div', { class: 'tiles' }, tile('convert', t('home.convert'), t('home.convertHint'), () => go('/convert')), tile('stamp', t('home.templates'), t('home.templatesHint'), () => go('/templates')), tile('book', t('home.guide'), t('home.guideHint'), () => go('/guide'))),
+    h('div', { class: 'tiles' }, tile('edit', t('home.write'), t('home.writeHint'), () => go('/write')), tile('convert', t('home.convert'), t('home.convertHint'), () => go('/convert')), tile('stamp', t('home.templates'), t('home.templatesHint'), () => go('/templates')), tile('book', t('home.guide'), t('home.guideHint'), () => go('/guide'))),
     matchMedia('(pointer:fine)').matches && drop, h('p', { class: 'muted' }, icon('lock'), ' ', t('home.privacy'))));
 }

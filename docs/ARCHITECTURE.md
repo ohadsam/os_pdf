@@ -14,6 +14,9 @@ Android: WebView with file/content access off, mixed content blocked, navigation
 Update: GitHub release assets only (`UpdateMath` allow-lists the URLs and redirects), sha256 from the release's `.sha256`, package name, strictly newer versionCode and identical signing certificate are all checked before `PackageInstaller` is asked to install; the system shows its own confirmation.
 Permissions: INTERNET - written reason: the update check (`api.github.com`) and the APK download (`github.com`); the page is CSP-locked. REQUEST_INSTALL_PACKAGES - only for the verified self-update.
 
+## 0.2.0 additions (security notes)
+HTML input is parsed with `DOMParser` into an inert document (no script, no fetching); only text structure, tables and `data:` PNG/JPEG pictures are kept, everything else (script, style, iframe, forms, remote images, event attributes) is dropped; generated HTML has its own `default-src 'none'` CSP and no script. Markdown never produces HTML: raw tags are shown as text, links are printed, pictures only from `data:` PNG/JPEG or the draft's own picture table. The pptx reader goes through the same bounded unzip + non-expanding XML parser and keeps only PNG/JPEG pictures; the .ppt reader is bounds-checked and text-only. Printing builds a print-ready PDF locally (`pdf/print.js`); the Android bridge `printPdf` checks size, `%PDF` signature and the paper name. Text layout (`pdf/textlayout.js`) is shared logic for the saved PDF, so what you see is what is written. Global search is local and reads only the open file's text layer.
+
 ## Data
 `localStorage` keys `pdfos.*`: `lang`, `theme`, `autoUpdate`, `seenVersion`, `lastCheck`, `skipVersion`, `templates` (<= 40 items, images <= 260 KB, each sanitised on read). Nothing else is persisted; the open document lives in memory.
 

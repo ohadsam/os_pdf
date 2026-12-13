@@ -1,8 +1,44 @@
 [
   {
+    "v": "0.2.0",
+    "date": "2026-12-14",
+    "en": [
+      "Text boxes follow the language: Hebrew lines align to the right, English to the left, and you can pick left, centre or right.",
+      "Style text: size, bold, colour and alignment; drag the round handle to change width; duplicate; save any item as a template with its look.",
+      "Auto-fill finds more blanks (any \"Label:\" and underscore lines) and offers matching templates - or type, sign or add a picture. Tap an empty spot on the page to place something there.",
+      "New document: write with formatting buttons, tables and pictures, preview it, and save a styled PDF or a Markdown (.md) file. Open .md files and convert md to PDF and PDF to md.",
+      "Convert HTML to PDF and PDF to a clean HTML page; PowerPoint (pptx, ppt) to PDF and PDF to PowerPoint.",
+      "Print with your choice of paper size, orientation, pages per sheet, colour / grayscale / black and white, quality, margins and page range.",
+      "Search everything: features, templates, guide steps and text inside the open file."
+    ],
+    "he": [
+      "תיבות טקסט מתאימות לשפה: עברית מיושרת לימין, אנגלית לשמאל, ואפשר לבחור שמאל, מרכז או ימין.",
+      "עיצוב טקסט: גודל, מודגש, צבע ויישור; גוררים את העיגול לשינוי הרוחב; שכפול; ושומרים כל פריט כתבנית עם העיצוב שלו.",
+      "המילוי האוטומטי מוצא יותר מקומות (כל \"שם שדה:\" וקווים תחתונים) ומציע תבניות מתאימות - או להקליד, לחתום או להוסיף תמונה. לחיצה על מקום ריק בעמוד מוסיפה שם משהו.",
+      "מסמך חדש: כותבים עם כפתורי עיצוב, טבלאות ותמונות, רואים תצוגה מקדימה ושומרים PDF מעוצב או קובץ Markdown (md). פותחים קבצי md וממירים md ל-PDF ו-PDF ל-md.",
+      "המרת HTML ל-PDF ו-PDF לדף HTML נקי; מצגות PowerPoint (pptx, ppt) ל-PDF ו-PDF למצגת.",
+      "הדפסה עם בחירה של גודל נייר, כיוון, עמודים בדף, צבע / גווני אפור / שחור-לבן, איכות, שוליים וטווח עמודים.",
+      "חיפוש בכל מקום: יכולות, תבניות, מדריך וטקסט בתוך הקובץ הפתוח."
+    ]
+  },
+  {
     "v": "0.1.0",
     "date": "2026-12-13",
-    "en": ["First version: open and read PDF files fast and safely.", "Add text, a signature or a picture and save a new file.", "Convert Word, pictures, Excel and CSV to PDF - and PDF back to pictures or Word.", "Share by WhatsApp, e-mail or SMS.", "Templates: keep your signature, details and stamps for next time.", "The app tells you when a new version is ready and can install it for you."],
-    "he": ["הגרסה הראשונה: פותחים וקוראים קבצי PDF מהר ובצורה בטוחה.", "מוסיפים טקסט, חתימה או תמונה ושומרים קובץ חדש.", "ממירים Word, תמונות, Excel ו-CSV ל-PDF - וגם PDF בחזרה לתמונות או ל-Word.", "שולחים בוואטסאפ, במייל או ב-SMS.", "תבניות: שומרים חתימה, פרטים וחותמות לפעם הבאה.", "האפליקציה מודיעה כשיש גרסה חדשה ויכולה להתקין אותה בשבילך."]
+    "en": [
+      "First version: open and read PDF files fast and safely.",
+      "Add text, a signature or a picture and save a new file.",
+      "Convert Word, pictures, Excel and CSV to PDF - and PDF back to pictures or Word.",
+      "Share by WhatsApp, e-mail or SMS.",
+      "Templates: keep your signature, details and stamps for next time.",
+      "The app tells you when a new version is ready and can install it for you."
+    ],
+    "he": [
+      "הגרסה הראשונה: פותחים וקוראים קבצי PDF מהר ובצורה בטוחה.",
+      "מוסיפים טקסט, חתימה או תמונה ושומרים קובץ חדש.",
+      "ממירים Word, תמונות, Excel ו-CSV ל-PDF - וגם PDF בחזרה לתמונות או ל-Word.",
+      "שולחים בוואטסאפ, במייל או ב-SMS.",
+      "תבניות: שומרים חתימה, פרטים וחותמות לפעם הבאה.",
+      "האפליקציה מודיעה כשיש גרסה חדשה ויכולה להתקין אותה בשבילך."
+    ]
   }
 ]

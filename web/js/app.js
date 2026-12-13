@@ -15,10 +15,11 @@ import { settingsPage } from './ui/settings.js';
 import { aboutPage } from './ui/about.js';
 import { guidePage } from './ui/guide.js';
 import { searchPage } from './ui/search.js';
+import { composePage } from './ui/compose.js';
 import { maybeShowWhatsNew } from './ui/whatsnew.js';
 let update = null;
 const applyTheme = () => { const v = getTheme(); if (v === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v; };
-const TITLES = { '/view': 'v.title', '/edit': 'e.title', '/convert': 'c.title', '/templates': 'tpl.title', '/settings': 'set.title', '/about': 'nav.about', '/guide': 'g.title', '/search': 's.title' };
+const TITLES = { '/view': 'v.title', '/edit': 'e.title', '/convert': 'c.title', '/templates': 'tpl.title', '/settings': 'set.title', '/about': 'nav.about', '/guide': 'g.title', '/search': 's.title', '/write': 'w.title' };
 function shell(r) {
   const nav = (href, key, ic, on) => h('a', { class: `nav-link${on ? ' on' : ''}`, href, 'aria-current': on ? 'page' : null }, icon(ic), h('span', null, t(key)));
   const th = getTheme(), inner = r === '/view' || r === '/edit';
@@ -36,7 +37,7 @@ function render() {
   main.classList.remove('wide'); shell(r); scrollTo(0, 0);
   const ctx = { applyTheme, rerender: render };
   if (r === '/view') viewerPage(main); else if (r === '/edit') editorPage(main); else if (r === '/convert') convertPage(main); else if (r === '/templates') templatesPage(main);
-  else if (r === '/settings') settingsPage(main, ctx); else if (r === '/about') aboutPage(main); else if (r === '/guide') guidePage(main); else if (r === '/search') searchPage(main); else homePage(main, update);
+  else if (r === '/settings') settingsPage(main, ctx); else if (r === '/about') aboutPage(main); else if (r === '/guide') guidePage(main); else if (r === '/search') searchPage(main); else if (r === '/write') composePage(main); else homePage(main, update);
   document.title = 'pdfOS'; main.focus({ preventScroll: true });
 }
 addEventListener('keydown', (e) => { if ((e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); go('/search'); } });

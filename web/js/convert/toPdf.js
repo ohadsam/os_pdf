@@ -1,29 +1,33 @@
 // Any supported file -> PDF bytes. Detects the real type from the content (not just the extension). Errors: Error('unsupported'|'too-big'|'encrypted'|'broken').
 import { loadZip } from '../pdf/vendor.js';
-import { imagesToPdf, blocksToPdf, sheetsToPdf } from '../pdf/build.js';
+import { imagesToPdf, blocksToPdf, sheetsToPdf, slidesToPdf } from '../pdf/build.js';
 import { readDocx, textToBlocks } from './docx.js';
 import { readDoc } from './doc.js';
 import { readXlsx } from './xlsx.js';
 import { readXls } from './xls.js';
 import { parseCsv } from './csv.js';
 import { htmlToBlocks } from './html.js';
+import { parseMd } from './markdown.js';
+import { readPptx } from './pptx.js';
+import { readPpt } from './ppt.js';
 import { isOle, readOle } from './ole.js';
 import { baseName } from '../util.js';
-export const ACCEPT = '.html,.htm,.docx,.doc,.png,.jpg,.jpeg,.csv,.tsv,.txt,.xlsx,.xls,image/png,image/jpeg';
+export const ACCEPT = '.pptx,.ppt,.md,.markdown,.html,.htm,.docx,.doc,.png,.jpg,.jpeg,.csv,.tsv,.txt,.xlsx,.xls,image/png,image/jpeg';
 export const MAX_IN = 60 * 1024 * 1024;
 const ext = (n) => (/\.([a-z0-9]+)$/i.exec(n || '')?.[1] || '').toLowerCase();
-/** 'pdf'|'image'|'docx'|'doc'|'xlsx'|'xls'|'csv'|'txt'|'html'|null */
+/** 'pdf'|'image'|'docx'|'doc'|'xlsx'|'xls'|'csv'|'txt'|'html'|'md'|'pptx'|'ppt'|null */
 export function detectKind(name, b) {
   if (b.length > 4 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) return 'pdf';
   if ((b[0] === 0x89 && b[1] === 0x50) || (b[0] === 0xff && b[1] === 0xd8)) return 'image';
-  if (b[0] === 0x50 && b[1] === 0x4b) return ['docx', 'xlsx'].includes(ext(name)) ? ext(name) : null; // refined after unzip
-  if (isOle(b)) { try { const o = readOle(b); return o.names.includes('WordDocument') ? 'doc' : o.names.includes('Workbook') || o.names.includes('Book') ? 'xls' : null; } catch { return null; } }
-  const e = ext(name); if (['html', 'htm'].includes(e) || /^\s*(\ufeff)?<(!doctype html|html)/i.test(new TextDecoder().decode(b.subarray(0, 64)))) return 'html';
+  if (b[0] === 0x50 && b[1] === 0x4b) return ['docx', 'xlsx', 'pptx'].includes(ext(name)) ? ext(name) : null; // refined after unzip
+  if (isOle(b)) { try { const o = readOle(b); return o.names.includes('WordDocument') ? 'doc' : o.names.includes('PowerPoint Document') ? 'ppt' : o.names.includes('Workbook') || o.names.includes('Book') ? 'xls' : null; } catch { return null; } }
+  const e = ext(name); if (['md', 'markdown', 'mdown'].includes(e)) return 'md';
+  if (['html', 'htm'].includes(e) || /^\s*(\ufeff)?<(!doctype html|html)/i.test(new TextDecoder().decode(b.subarray(0, 64)))) return 'html';
   return ['csv', 'tsv'].includes(e) ? 'csv' : e === 'txt' ? 'txt' : null;
 }
 async function unzip(bytes) {
   const { unzipSync } = await loadZip(); let total = 0;
-  try { return unzipSync(bytes, { filter: (f) => { total += f.originalSize; if (f.originalSize > 40e6 || total > 120e6) throw new Error('too-big'); return /^(word|xl)\/|^\[Content_Types\]/.test(f.name); } }); }
+  try { return unzipSync(bytes, { filter: (f) => { total += f.originalSize; if (f.originalSize > 40e6 || total > 120e6) throw new Error('too-big'); return /^(word|xl|ppt)\/|^\[Content_Types\]/.test(f.name); } }); }
   catch (e) { throw new Error(e.message === 'too-big' ? 'too-big' : 'broken'); }
 }
 const decodeText = (b) => { try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { return new TextDecoder('windows-1255').decode(b); } };
@@ -39,11 +43,13 @@ export async function convertToPdf(files) {
   const f = files[0]; let kind = kinds[0]; if (!kind) throw new Error('unsupported');
   const name = `${baseName(f.name)}.pdf`;
   try {
-    if (kind === 'docx' || kind === 'xlsx') { const z = await unzip(f.bytes); kind = z['word/document.xml'] ? 'docx' : z['xl/workbook.xml'] ? 'xlsx' : null; if (!kind) throw new Error('unsupported'); return { bytes: kind === 'docx' ? await blocksToPdf(readDocx(z)) : await sheetsToPdf(need(readXlsx(z))), name, kind }; }
+    if (kind === 'docx' || kind === 'xlsx' || kind === 'pptx') { const z = await unzip(f.bytes); if (z['ppt/presentation.xml']) return { bytes: await slidesToPdf(readPptx(z)), name, kind: 'pptx' }; kind = z['word/document.xml'] ? 'docx' : z['xl/workbook.xml'] ? 'xlsx' : null; if (!kind) throw new Error('unsupported'); return { bytes: kind === 'docx' ? await blocksToPdf(readDocx(z)) : await sheetsToPdf(need(readXlsx(z))), name, kind }; }
+    if (kind === 'ppt') return { bytes: await slidesToPdf(readPpt(f.bytes)), name, kind };
     if (kind === 'doc') return { bytes: await blocksToPdf(textToBlocks(readDoc(f.bytes))), name, kind };
     if (kind === 'xls') return { bytes: await sheetsToPdf(need(readXls(f.bytes))), name, kind };
     if (kind === 'csv') return { bytes: await sheetsToPdf(need([{ name: baseName(f.name), rows: parseCsv(decodeText(f.bytes)) }])), name, kind };
     if (kind === 'html') { const blocks = htmlToBlocks(decodeText(f.bytes).replace(/^\ufeff/, '')); if (!blocks.length) throw new Error('broken'); return { bytes: await blocksToPdf(blocks), name, kind }; }
+    if (kind === 'md') { const blocks = parseMd(decodeText(f.bytes).replace(/^\ufeff/, '')); if (!blocks.length) throw new Error('broken'); return { bytes: await blocksToPdf(blocks), name, kind }; }
     if (kind === 'txt') return { bytes: await blocksToPdf(textToBlocks(decodeText(f.bytes).split(/\r?\n/))), name, kind };
   } catch (e) { if (['unsupported', 'too-big', 'encrypted'].includes(e.message)) throw e; throw new Error('broken'); }
   throw new Error('unsupported');

@@ -6,7 +6,7 @@ import { cur, closeDoc } from '../doc.js';
 import { mountPages } from './pages.js';
 import { openSheet } from './sheet.js';
 import { resultSheet } from './shareSheet.js';
-import { pdfToImages, pdfToDocx, pdfToText, pdfToHtml, safeCopy } from '../convert/fromPdf.js';
+import { pdfToImages, pdfToDocx, pdfToText, pdfToHtml, pdfToMarkdown, pdfToPptx, safeCopy } from '../convert/fromPdf.js';
 import { pageSizes } from '../pdf/engine.js';
 import { go } from '../router.js';
 import { printSheet } from './print.js';
@@ -39,6 +39,8 @@ export async function viewerPage(main) {
         row('image', t('v.toJpg'), t('v.toJpgHint'), () => { close(); run(t('v.making'), (p) => pdfToImages(cur.pdf, cur.name, 'image/jpeg', p)); }),
         row('file', t('v.toDocx'), t('v.toDocxHint'), () => { close(); run(t('v.making'), () => pdfToDocx(cur.pdf, cur.name)); }),
         row('text', t('v.toTxt'), t('v.toTxtHint'), () => { close(); run(t('v.making'), () => pdfToText(cur.pdf, cur.name)); }),
+        row('convert', t('v.toPptx'), t('v.toPptxHint'), () => { close(); run(t('v.making'), (p) => pdfToPptx(cur.pdf, cur.name, p)); }),
+        row('edit', t('v.toMd'), t('v.toMdHint'), () => { close(); run(t('v.making'), () => pdfToMarkdown(cur.pdf, cur.name)); }),
         row('globe', t('v.toHtml'), t('v.toHtmlHint'), () => { close(); run(t('v.making'), () => pdfToHtml(cur.pdf, cur.name)); })),
       h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close'))], { label: t('v.convert') });
   }

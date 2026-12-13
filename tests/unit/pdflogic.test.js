@@ -74,6 +74,6 @@ test('global search: Hebrew/English, niqqud and quotes ignored, ranking, templat
   assert.deepEqual(searchText('', [{ str: 'x', page: 1 }]), []);
 });
 test('every feature in the global search has both-language titles and a real route', () => {
-  const routes = new Set(['/', '/view', '/edit', '/convert', '/templates', '/settings', '/about', '/guide', '/search']);
+  const routes = new Set(['/', '/view', '/edit', '/convert', '/templates', '/settings', '/about', '/guide', '/search', '/write']);
   for (const f of FEATURES) { for (const l of ['he', 'en']) { assert.ok(t(`s.${f.id}`, {}, l) !== `s.${f.id}`, `${f.id} ${l}`); assert.ok(t(`s.${f.id}.h`, {}, l) !== `s.${f.id}.h`); } assert.ok(routes.has(f.to), f.id); assert.ok(f.kw.length > 10); }
 });

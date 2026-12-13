@@ -2,6 +2,25 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.2.0
+
+_2026-12-14_
+
+- en: Text boxes follow the language: Hebrew lines align to the right, English to the left, and you can pick left, centre or right.
+- en: Style text: size, bold, colour and alignment; drag the round handle to change width; duplicate; save any item as a template with its look.
+- en: Auto-fill finds more blanks (any "Label:" and underscore lines) and offers matching templates - or type, sign or add a picture. Tap an empty spot on the page to place something there.
+- en: New document: write with formatting buttons, tables and pictures, preview it, and save a styled PDF or a Markdown (.md) file. Open .md files and convert md to PDF and PDF to md.
+- en: Convert HTML to PDF and PDF to a clean HTML page; PowerPoint (pptx, ppt) to PDF and PDF to PowerPoint.
+- en: Print with your choice of paper size, orientation, pages per sheet, colour / grayscale / black and white, quality, margins and page range.
+- en: Search everything: features, templates, guide steps and text inside the open file.
+- he: תיבות טקסט מתאימות לשפה: עברית מיושרת לימין, אנגלית לשמאל, ואפשר לבחור שמאל, מרכז או ימין.
+- he: עיצוב טקסט: גודל, מודגש, צבע ויישור; גוררים את העיגול לשינוי הרוחב; שכפול; ושומרים כל פריט כתבנית עם העיצוב שלו.
+- he: המילוי האוטומטי מוצא יותר מקומות (כל "שם שדה:" וקווים תחתונים) ומציע תבניות מתאימות - או להקליד, לחתום או להוסיף תמונה. לחיצה על מקום ריק בעמוד מוסיפה שם משהו.
+- he: מסמך חדש: כותבים עם כפתורי עיצוב, טבלאות ותמונות, רואים תצוגה מקדימה ושומרים PDF מעוצב או קובץ Markdown (md). פותחים קבצי md וממירים md ל-PDF ו-PDF ל-md.
+- he: המרת HTML ל-PDF ו-PDF לדף HTML נקי; מצגות PowerPoint (pptx, ppt) ל-PDF ו-PDF למצגת.
+- he: הדפסה עם בחירה של גודל נייר, כיוון, עמודים בדף, צבע / גווני אפור / שחור-לבן, איכות, שוליים וטווח עמודים.
+- he: חיפוש בכל מקום: יכולות, תבניות, מדריך וטקסט בתוך הקובץ הפתוח.
+
 ## 0.1.0
 
 _2026-12-13_

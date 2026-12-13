@@ -10,7 +10,7 @@ const seed = { templates: [{ id: 'aaaa1111', kind: 'text', name: 'Name', field: 
 for (const lang of ['he', 'en']) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, reducedMotion: 'reduce', serviceWorkers: 'block' }), p = await ctx.newPage();
   await ctx.route('https://api.github.com/**', (r) => r.fulfill({ json: { name: 'v0.1.0 (build 1)', body: '' } }));
-  await p.addInitScript(({ lang, seed }) => { if (!localStorage.getItem('pdfos.lang')) { localStorage.setItem('pdfos.lang', lang); localStorage.setItem('pdfos.seenVersion', '0.1.0'); localStorage.setItem('pdfos.theme', 'light'); localStorage.setItem('pdfos.templates', JSON.stringify(seed.templates)); } }, { lang, seed });
+  await p.addInitScript(({ lang, seed }) => { if (!localStorage.getItem('pdfos.lang')) { localStorage.setItem('pdfos.lang', lang); localStorage.setItem('pdfos.seenVersion', '0.2.0'); localStorage.setItem('pdfos.theme', 'light'); localStorage.setItem('pdfos.templates', JSON.stringify(seed.templates)); } }, { lang, seed });
   const shot = async (name, gid) => { await p.waitForTimeout(450); await p.screenshot({ path: `${out}/${lang}-${name}.png` }); if (guide && gid) await p.screenshot({ path: `${guide}/${lang}-${gid}.jpg`, type: 'jpeg', quality: 72 }); };
   const L = (he, en) => (lang === 'he' ? he : en), choose = async (btn, f) => { const [fc] = await Promise.all([p.waitForEvent('filechooser'), btn.click()]); await fc.setFiles(f); };
   await p.goto(BASE); await p.waitForSelector('h1'); await shot('01-home', 'open');

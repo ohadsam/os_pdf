@@ -2,6 +2,7 @@
 import { loadPdfLib, loadFontkit, fontBytes } from './vendor.js';
 import { tokenize, wrap, paginate } from './layout.js';
 import { visualTokens, toVisual, isRtlText } from './bidi.js';
+import { layoutText } from './textlayout.js';
 export const A4 = { w: 595.28, h: 841.89 };
 async function newDoc() {
   const { PDFDocument } = await loadPdfLib(); const doc = await PDFDocument.create(); doc.registerFontkit(await loadFontkit());
@@ -34,7 +35,7 @@ export async function blocksToPdf(blocks, { margin = 56 } = {}) {
   const measure = (text, tok) => safeWidth(fontOf(tok), text, tok.size || 11);
   const items = [];
   const addPara = (b, width, x0, push) => {
-    const size = b.size || 11, lh = size * 1.35, indent = b.bullet ? 16 : 0;
+    const size = b.size || 11, lh = size * 1.35, indent = (b.bullet ? 16 : 0) + (b.indent || 0);
     const runs = b.bullet ? [{ text: '• ', size, bold: false }, ...b.runs] : b.runs;
     const lines = wrap(tokenize(runs.map((r) => ({ ...r, size: r.size || size }))), width - indent, measure);
     lines.forEach((ln, i) => push({ kind: 'line', ln, rtl: b.rtl, align: b.align, last: i === lines.length - 1, x0: x0 + (b.rtl ? 0 : indent), width: width - indent, h: lh + (i === lines.length - 1 ? b.space ?? 4 : 0), ascent: lh * 0.8, breakBefore: i === 0 && b.breakBefore }));
@@ -47,6 +48,8 @@ export async function blocksToPdf(blocks, { margin = 56 } = {}) {
   for (const b of blocks) {
     if (b.type === 'p') addPara(b, usable, 0, (x) => items.push(x));
     else if (b.type === 'img') await addImage(b, usable, (x) => items.push(x));
+    else if (b.type === 'hr') items.push({ kind: 'rule', h: 14, ascent: 6, x0: 0 });
+    else if (b.type === 'gap') items.push({ kind: 'gap', h: 6, ascent: 0 });
     else if (b.type === 'table') {
       const cols = Math.max(1, ...b.rows.map((r) => r.length)), cw = usable / cols, rtl = b.rows.some((r) => r.some((c) => c.some((p) => p.rtl)));
       for (const row of b.rows) {
@@ -66,6 +69,7 @@ export async function blocksToPdf(blocks, { margin = 56 } = {}) {
 }
 function drawItem(page, it, margin, fonts, usable) {
   if (it.kind === 'line') drawLine(page, it, margin + it.x0, A4.h - it.y, fonts);
+  else if (it.kind === 'rule') page.drawLine({ start: { x: margin, y: A4.h - it.y }, end: { x: margin + usable, y: A4.h - it.y }, thickness: 0.7, color: gray(0.6) });
   else if (it.kind === 'img') page.drawImage(it.img, { x: margin, y: A4.h - it.y, width: it.w, height: it.ascent });
   else if (it.kind === 'row') {
     const { cells, cw, rh, rtl } = it, top = A4.h - (it.y - 0);
@@ -117,5 +121,28 @@ export async function sheetsToPdf(sheets) {
     };
     rows.forEach((_, ri) => { if (y - heights[ri] < 28) { startPage(true); if (ri > 0) drawRow(0); } drawRow(ri); });
   }
+  return doc.save();
+}
+
+/** Slides (from pptx/ppt readers: {w,h,slides:[{bg,shapes}]}) -> one PDF page per slide, shapes where they were. Text shrinks (down to 40%) to stay inside its box; Hebrew is ordered and right-aligned. */
+export async function slidesToPdf(pres) {
+  const { doc, fonts } = await newDoc(), W = pres.w, H = pres.h, plain = (c) => (c || '').replace('#', '');
+  for (const sl of pres.slides) {
+    const page = doc.addPage([W, H]), bgc = hex(plain(sl.bg)), dark = !!sl.bg && 0.3 * bgc[0] + 0.59 * bgc[1] + 0.11 * bgc[2] < 0.45;
+    if (sl.bg) page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: { type: 'RGB', red: bgc[0], green: bgc[1], blue: bgc[2] } });
+    for (const sh of sl.shapes.slice(0, 300)) {
+      if (sh.type === 'img') { try { const img = sh.mime === 'image/png' ? await doc.embedPng(sh.data) : await doc.embedJpg(sh.data); page.drawImage(img, { x: sh.x, y: H - sh.y - sh.h, width: sh.w, height: sh.h }); } catch { /* unreadable picture: skip */ } continue; }
+      const gap = 0.25, build = (k) => sh.paras.map((p) => { const ind = (p.level || 0) * 18 + (p.bullet ? 14 : 0), size = Math.max(5, p.size * k), f = p.bold ? fonts.bold : fonts.regular; return { p, size, ind, lay: layoutText({ text: (p.bullet && p.text ? '• ' : '') + p.text, size, bold: p.bold, align: p.align, w: 1 }, (s) => safeWidth(f, s, size), Math.max(10, sh.w - ind)), f }; });
+      const heightOf = (ls) => ls.reduce((s, l) => s + l.lay.height + l.size * gap, 0);
+      let k = 1, ls = build(k); while (heightOf(ls) > sh.h * 1.02 && k > 0.4) { k *= 0.92; ls = build(k); }
+      let y = sh.anchor === 'ctr' ? sh.y + (sh.h - heightOf(ls)) / 2 : sh.anchor === 'b' ? sh.y + sh.h - heightOf(ls) : sh.y;
+      for (const { p, size, ind, lay, f } of ls) {
+        const [r, g, b] = p.color ? hex(plain(p.color)) : dark ? [1, 1, 1] : [0, 0, 0];
+        lay.lines.forEach((ln, i) => { const s = safeText(f, ln.text); if (s.trim()) page.drawText(s, { x: sh.x + ind + ln.x, y: H - (y + size * 0.97 + i * lay.lineH), size, font: f, color: { type: 'RGB', red: r, green: g, blue: b } }); });
+        y += lay.height + size * gap;
+      }
+    }
+  }
+  if (!pres.slides.length) doc.addPage([W, H]);
   return doc.save();
 }

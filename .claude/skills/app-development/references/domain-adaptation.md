@@ -16,6 +16,8 @@ This skill was distilled from StepUp (walking/running), SonRise (family routines
 ## 2. Capability menu (include only what the product needs)
 | Capability | Where described | Adds |
 |---|---|---|
+| Global search | SKILL §2b.7 | features index (he+en), content + in-document text, topbar icon + `/`, scoring unit tests |
+| Print / HTML / Markdown writer / pptx conversions | os_pdf `pdf/print*.js`, `convert/*` | print plan + bridge `printPdf`, inert-DOM HTML import, safe-by-construction Markdown, bounded zip/XML readers |
 | Permissions screen + start-up sheet | android-webview-shell §3 | state model, bridge, event, tests (ANY app that asks for a permission) |
 | **In-app update + new-version detection + What's New (MANDATORY default)** | in-app-update-whatsnew | `REQUEST_INSTALL_PACKAGES`, Updater, checksum asset, changelog.json |
 | Share the app / What's New / About | sharing-about-whatsnew | links, sheet, changelog data |
