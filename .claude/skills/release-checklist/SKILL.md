@@ -1,72 +1,111 @@
 ---
 name: release-checklist
-description: Mandatory checklist for every change to OS APPs & Downs (the owner's app-store PWA, repo ohadsam/os_app_store) - standing rules, five reviews, tests with screenshots, docs, the catalog sync that checks EVERY app for a newer version, ship and live verification. Use before calling anything done, after any change to web/, the catalog, scripts or docs, and whenever the owner says "run the release checklist".
+description: Mandatory checklist for every change to pdfOS (ohadsam/os_pdf) - the owner's standing rules, five reviews, tests with screenshots, docs, document-security gates, in-app update + What's New, the store entry in OS APPs & Downs, ship and live verification. Use before calling anything done and whenever the owner says "run the release checklist".
 ---
 
-# Release checklist - OS APPs & Downs
+# pdfOS release checklist
 
-A **PWA-only** store (`web/`, vanilla JS, no build step, no dependencies) on GitHub Pages; `main` is primary. Same pipeline and quality bar as the sister apps (StepUp, SonRise); the generic method is `.claude/skills/app-development/` (ignore its Android parts). Do not skip or reorder steps; if a step finds nothing, say so and move on.
-**First:** confirm the previous batch's checklist really finished (task list) - a green `main` and a half-finished checklist look identical.
+pdfOS = one **vanilla-JS web app** (`web/`, no build step, no runtime dependencies) used two ways:
+a **PWA** on GitHub Pages and a thin **Android WebView shell** (`android/`) that packages the same `web/` folder as assets.
+Same pipeline and quality bar as the sister projects `ohadsam/os_app_store`. `main` is the primary branch.
+Do not skip or reorder steps; later steps assume earlier ones are done. If a step finds nothing, say so explicitly and move on.
 
-## 0. The owner's standing rules (check them in the reviews and say how)
-1. **Audience first.** The owner and people they send the link to, mostly on an Android phone, often non-technical. Few things per screen, big targets (>= 44 px), short kind wording, one primary action per card/screen, install steps explained with pictures.
-2. **UI/UX simple, beautiful, self-explanatory.** Store feel: search, chips, filter sheet, cards, detail pages. Controls grouped (one toolbar row + a filter sheet), long content collapsed behind "show more".
-3. **Parity / honesty about platforms.** The store is PWA-only. Android apps are only linked/downloaded - never claim an install was tested on a phone unless it was.
-4. **Hebrew first, English equal**, RTL-safe (logical CSS), every string and every catalog text in both languages (parity test), number + space + unit.
-5. **Defaults protect people.** No account, no tracking, no outbound requests from the page (CSP `'self'`); only per-device prefs.
-6. **Tests are the proof.** Unit tests for logic, an e2e step for every flow, axe ZERO violations (he/en, light/dark), no horizontal scroll at 320 px, no console errors. Look at the screenshots of every changed screen (he and en).
-7. **Requirements ledger.** `docs/REQUESTS.md` lists every request and its status; add new ones the moment they are made; walk the whole list before finishing; nothing silently dropped.
-8. **Honesty.** Say what CI/tests verified and what needs a person/device (real phone installs, real device screenshots).
-9. **Efficiency and quality.** Reuse before writing (`util.js`, `catalog.js`); small modules with a one-line header; no dead code; read only what the change touches; short reports.
-10. **Design assets from ChatGPT via exact prompts** (logo, illustrations). Screenshots of apps come from running them (`scripts/capture-shots.mjs`, the apps' own e2e/guide images) - never drawn or edited by hand. Write prompts to `docs/prompts/` and list them in `docs/PENDING_CHATGPT_PROMPTS.md`.
-11. **Context docs current.** Behaviour/structure/data/tests change => `docs/CONTEXT.md` (file map), `ARCHITECTURE.md`, `TESTING.md`, `CHANGELOG.md`, `REQUESTS.md` in the same change.
-12. **Copyright & AI notice.** Footer + About keep: all rights reserved, all images made with AI tools, contact for problems. Never remove.
+**First:** confirm the previous batch's checklist really finished (check the task list) - a green `main` and a half-finished checklist look identical.
 
-## 1. Five reviews - separate passes, in order (re-read changed files fresh each time)
-1. **Architecture.** `ui/*` -> `catalog.js`/`store.js`/`i18n.js` -> `util.js`; `catalog.js` stays pure. New JS file => `sw.js` SHELL (static check) + CONTEXT file map. New persisted field => sanitised on read.
-2. **QA / functional.** Journeys: browse, search (Hebrew/English/niqqud), filters, favourites, detail, show-more, lightbox, guide, about, language/theme switch, offline (catalog cached), deep link `#/app/<id>`, empty results, unknown app id, storage blocked, first load offline.
-3. **UI/UX + RTL.** Targets >= 44 px, labels on icon buttons, focus visible, contrast light + dark, 320 px, logical properties, directional icons flip (`flip-rtl`), reduced motion; axe in the e2e.
-4. **Security.** Catalog text only through `h()`; `normalizeCatalog` allow-lists https links, shot paths, colours, strips control/bidi chars; no raw-HTML sinks; CSP `'self'`; service worker same-origin only; external links `rel=noopener`. Run `security-review` on the diff. (Catalog sync: `scripts/sync-catalog.mjs`, workflow `sync-catalog.yml`.)
-5. **Performance.** Lists bounded, images lazy, screenshots <= ~60 KB, SW precache small (shots are cached on demand), no new dependency.
-Also run `/simplify` and `/code-review`. Fix findings before moving on. Write what each pass found (even "nothing").
+## 0. The owner's standing rules - every change must satisfy these (check them in the review passes and say how)
+1. **Audience first.** the owner and people they send the link to (family, friends), mostly on an Android phone, often non-technical, handling private documents (contracts, forms, IDs): big targets, short kind wording, nothing leaves the device unless they tap share. Always: few things per screen, group the rest, big targets, short kind wording; the core-activity screen shows only what is needed mid-activity. Health, legal, halachic or financial content is general guidance, never professional advice, and domain rules come from the owner.
+2. **UI/UX: simple, accessible, minimal - and beautiful, comfortable and self-explanatory.** Every screen should explain itself (clear titles, one-line hints, visible state). Controls are **grouped by topic in ONE unified toolbar on ONE row** with dropdowns (never a pile of separate buttons, never wrapping over several rows); settings and long pages start collapsed with a one-line summary per section; one primary action per screen.
+3. **Parity PWA = Android app.** The Android app packages the same `web/` folder, so every feature must exist in both. Anything that must also work in the background (file hand-off: open-with / share / save through the bridge with allow-listed mime types and targets, the in-app updater) is mirrored through `native.js` -> `NativeBridge.kt` -> Kotlin logic **with a JVM unit test**, and degrades gracefully in the browser. Native-only extras are hidden in the browser, never broken.
+4. **Hebrew first, English equal.** Every string in both languages (neutral plural forms in Hebrew), RTL-safe layout, a space between a number and its unit (`5 ד׳`, `5 m`).
+5. **Defaults protect people.** Safe, quiet, private defaults; nothing leaves the device unless the person chooses to.
+6. **Tests are the proof.** Unit tests for logic, an e2e step for every flow, axe at ZERO violations (he/en, light/dark, big text once it exists), and no horizontal scroll at 320 px. Look at screenshots of every changed screen. (When the app grows, port `tests/e2e/layout.mjs` / `textfit.mjs` from morning_organizer and add them to `ci.yml`.)
+7. **Requirements ledger.** `docs/REQUESTS.md` lists every request/suggestion the owner approved and its status. Before finishing: add the new requests, tick what shipped, and walk the whole list - nothing may be silently dropped (if something cannot be done, say why in the report).
+8. **Honesty.** Say what was verified only by CI / tests and what needs a real device. Never claim a third-party component fits without checking its licence and size.
+9. **Efficiency and code quality.** Reuse before writing: search `web/js/util.js` and the existing modules first; one helper per job, no copy-paste. Small, readable modules with a one-line header comment saying what they are for and what they must not touch; names say what a thing is; no dead code, no speculative options. Be token-efficient in the work itself: read only the files the change touches (grep first), edit instead of rewriting, no repeated re-reads, short reports.
+10. **Design assets come from ChatGPT, via exact prompts.** Backgrounds, icons, illustrations, logo, animations and style packs are generated by the owner's ChatGPT, never improvised or drawn ad hoc. Whenever work reaches a design need: (a) write a precise, self-contained prompt into `docs/prompts/<NAME>_PROMPT.md` (in a fenced block the owner can paste as is), following the structure of the sister projects's prompts: audience and principles, the style system and colour tokens, SVG/size/format rules the app validates, staged delivery ("wait for continue"), original-work/CC0 rule, motion safety + still-first-frame, a validation/report section; (b) every prompt must restate the shared design language in `docs/DESIGN_LANGUAGE.md` so all assets stay unified, original and unique to this app; (c) list it in `docs/PENDING_CHATGPT_PROMPTS.md` with what is blocked by it; (d) give the owner the prompt in the reply and stop building that part until the results come back; (e) when results arrive, validate them (formats, sizes, contrast, only allowed SVG elements), look at the rendered sheets, integrate, and update the design-language doc and the pending list.
 
-## 2. Catalog sync - check EVERY app (owner's rule: the store always shows the latest version)
-1. `npm run sync -- --local <dir with fresh clones of the apps> --check` (or without `--local` in CI: reads GitHub raw). It lists each app whose version in its repo differs from `web/data/apps.json`.
-2. For each: `--write` (updates `version`, `updated`, English what's-new), then add Hebrew `whatsNew.he`, and re-capture screenshots if the UI changed (`npm run shots`, or copy the app's e2e/guide images).
-3. Look for **non-version changes** the script cannot see: new platform (PWA/APK), renamed APK file, new package id, minimum Android, private/public repo, new features worth a `highlights` line, new apps (new repo since the last run), removed apps. Update the entry.
-4. New app or tag => both languages; run `npm test` (catalog test checks icon, shots, links, languages, sync source).
-5. Remember the other direction: every app's release checklist must trigger this (`docs/APP_RELEASE_STEP.md`). If an app's checklist lacks the step, patch it (`scripts/patch-release-checklists.mjs`) or tell the owner.
+11. **Keep the context docs current.** Any change to behaviour, structure, data, tests or decisions updates `docs/CONTEXT.md` (status, file map, data model, concepts, next steps), `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/CHANGELOG.md` and `docs/REQUESTS.md` in the same change, so a new session can continue from the docs alone (`tests/unit/docs.test.js` enforces the file map). New requests go into the ledger the moment they are made.
 
-## 3. Version + What's New
-`npm run bump -- patch|minor|major` (version.json, sw.js, appVersion.js, package.json) then `## x.y.z` in `docs/CHANGELOG.md` (test enforces). Catalog-only changes need no bump.
+## 1. Five reviews - separate passes, in this order
+Re-read every changed file fresh for each pass; each pass has caught bugs the others missed.
 
-## 4. User guide and docs
-Every user-visible change updates `docs/USER_GUIDE.md` and, when texts change, `README`. New strings in both languages in `js/i18n.js` (parity test).
+1. **System architecture.** Dependency direction is `ui/* → store/engine/stats/share → util/config`; logic modules stay **pure** (no DOM, no storage, time passed in as `now`). Web code reaches Android only through `js/native.js`; Android code is reached only through `NativeBridge.kt`. New JS file → add it to `sw.js` SHELL (static check enforces). Any new persisted field → handled by a normalise function and old data still loads. Update `docs/ARCHITECTURE.md` if a boundary moved. Check for duplicated logic that should be a shared helper.
+2. **QA / functional.** Walk the user journeys end to end for what changed. Edge cases: empty data, very large data, interrupted action (reload/kill), clock/timezone change, storage blocked (memory fallback), first launch offline, upgrade from the previous version's data. Hebrew **and** English each time.
+3. **UI / UX + RTL.** Touch targets ≥ 44 px, one clear primary action per screen, labels on every icon button, focus visible, contrast in light **and** dark, no horizontal scroll at 320 px, keyboard path for any drag & drop, `prefers-reduced-motion`. RTL: only CSS **logical** properties (`margin-inline-*`, `inset-inline-*`, `text-align: start`); directional icons flip; numbers/time stay LTR where needed. Run the automated audit (`npm run e2e` includes an axe-core step over every screen - it must stay at ZERO violations; add any new screen/dialog to it). Screenshot every changed screen in `he` and `en` (`npm run e2e -- --shots <dir>`) and actually look at them.
+4. **Security.** All user/imported text goes through `h()` (text nodes) - never raw-HTML sinks (`scripts/static-checks.mjs` bans them). Everything arriving via import/share/restore is untrusted: clamp lengths, numbers, colours, strip control+bidi chars, regenerate ids; decompression is size-bounded. CSP in `index.html` stays `'self'` only (no CDN, no inline script/style). Service worker never touches cross-origin. Android: `NativeBridge` validates every argument and caps sizes (`BridgeLimits`); WebView only loads the asset origin (others → external browser); no file/content access; no cleartext; **no `INTERNET` permission** unless a written reason is added to `ARCHITECTURE.md`; receivers/services `exported=false` unless the system must bind them; no private secrets in the repo (the committed APK signing key is a deliberate, documented exception). Run the `security-review` skill on the diff.
+5. **Performance.** Rendering is rebuild-per-view - keep lists bounded, never re-render a whole view per timer tick, timers derive from timestamps (no drift when throttled), storage writes are batched/debounced. No new dependency without a written reason (the shipped app has zero). Check `sw.js` precache stays small and APK size doesn't jump.
+
+Also run `/simplify` (reuse, simplification, efficiency) and `/code-review` on the diff. Fix findings **before** moving on; re-run the affected pass if a fix was non-trivial. Write what each pass found (even "nothing") in the final report.
+
+## 2. Version + What's New
+(Single source `web/changelog.json` -> `npm run changelog`; detection + in-app update + What's New per `in-app-update-whatsnew.md` are verified every release.)
+`npm run bump -- patch|minor|major` updates `web/version.json` (single source; Gradle reads it), `web/sw.js`, `package.json`. Then add `## x.y.z` to `docs/CHANGELOG.md` (the unit test fails without it; the release notes are cut from it).
+
+## 3. User guide - always current
+Every user-visible change updates `docs/USER_GUIDE.md` (and the in-app guide, once it exists, in en + he; a test should check section titles exist in both). New setting/screen/feature ⇒ guide text, even one sentence.
+
+## 4. Docs
+`README.md` (feature list, screenshots if UI changed), `docs/ARCHITECTURE.md`, `docs/RELEASING.md` if pipeline/setup changed. New strings go in **both** languages of `js/i18n.js` (parity test enforces keys + `{placeholders}`); Android strings in `values/` **and** `values-he/`.
 
 ## 5. Skills
-If this run revealed a missing step or a wrong claim here, fix this file now (self-review).
+If this run revealed a missing step or a wrong claim here, fix this file now (self-review of the checklist).
 
 ## 6. Tests - must be green locally
 ```
-npm run check   # syntax, banned APIs, CSP/SW consistency
-npm test        # unit: catalog, i18n parity, store, sync, version, docs
-npm run e2e     # Playwright: flows + axe he/en light/dark + 320 px (ONLY="name" for one step)
+npm run check      # syntax, banned APIs, CSP/SW consistency
+npm test           # node:test unit tests (logic, i18n parity, version sync, changelog)
+npm run e2e        # (ONLY="axe-core" npm run e2e runs one step) Playwright: boot, RTL, flows, axe, 320 px overflow
 ```
-New logic => unit test; new flow => e2e step; fixed bug => regression test. Gotchas: `addInitScript` applies on the next load; CSP forbids `addScriptTag`; untrusted keys via `Object.hasOwn`; `replaceChildren(null)` prints "null" (use `setChildren`); flex/grid children need `min-width:0`.
+New logic ⇒ new unit test; new user flow ⇒ new e2e step; every fixed bug ⇒ a regression test. If e2e fails right at boot, suspect a bad import / stray `*/` in a new module: `node -e "import('./web/js/x.js')"`.
+Gotcha (real, from the sister projects): untrusted keys must be checked with `Object.hasOwn(map, key)` - `key in map` / `map[key]` accept `__proto__`/`constructor`.
+Gotcha (real): `page.addInitScript` only applies on the next document load - `reload()` first. e2e starts in Hebrew/RTL (the default): `newPage({ lang: 'en' })` starts in English.
+Gotcha (real): glyphs like ‹ › in Android layouts do not mirror in RTL - put them in `values/` and `values-he/` strings. Native-only features cannot be exercised here: say so in the report and rely on CI compile/lint.
+Gotcha (real): grid/flex children default to `min-width:auto` - a time input or long word makes sheets wider than the screen; keep `min-width:0` on form controls.
+Gotcha (real): `el.replaceChildren(null)` renders the text "null" - use `setChildren()` from `util.js` or `h()` which flatten and skip null.
 
-## 6b. PWA update path - verify every release
-Version identical in version.json / sw.js / appVersion.js / package.json (`bump`); install uses `cache: 'reload'`; `skipWaiting` + `clients.claim`; reload once on `controllerchange`; version.json and the catalog are network-first; every new JS in SHELL. After the push: `pages.yml` succeeded and the live `version.json` shows the new version (the sandbox proxy may block github.io: then say so and rely on the workflow result).
+## 6b. Updates, PWA and permissions - verify every release (owner's request, from 0.24.x)
+An update that never reaches the phone is a failed release, so check the whole path, not only "CI green":
+1. **Version is the same everywhere.** `web/version.json`, `web/sw.js` `VERSION`, `package.json`, Gradle (reads `version.json`) - `npm run bump` does all four; the unit test fails otherwise. `versionCode` strictly increases.
+2. **Service worker update path** (`sw.js`, `app.js`): the install step fetches with `cache: 'reload'` (Pages serves files with a 10-minute HTTP cache; a worker must never store old files), `skipWaiting` + `clients.claim`, the app reloads itself once on `controllerchange` (not over a workout, loop-guarded by `da.swReload`), `version.json` is network-first. Every new JS/webp/asset is in SHELL (static check) so offline start still works.
+3. **Settings -> "Check for updates"** still works in both worlds: browser = refresh the service worker and reload; Android = `Updater` downloads `pdfos.apk`, verifies `.sha256`, package, higher `versionCode`, same signing certificate, installs through `PackageInstaller` as an UPDATE. The same `applicationId` and the same signing key forever (never rotate the committed key); `UpdateMath.validUrl` still matches the release URL shape; CI still uploads `pdfos.apk` **and** `pdfos.apk.sha256`.
+4. **Permissions** (`permissions.js`, `ui/permissions.js`, `PermMath.kt`, `MainActivity.kt`): every permission the app uses is listed in Settings with its state (granted / ask / blocked / unsupported) and an Allow / Open-settings button; the start-up sheet asks for the missing required ones once per session; a new permission => manifest comment + `PermMath.NAMES` + row + both languages + test. Online features that are ON by default (map tiles, weather, planner) say so in the sheet and the guide and can be turned off.
+5. **After the push, verify the real thing, not the commit:** `ci.yml` run on `main` is green (web + android + release), the latest release has `pdfos.apk` + `.sha256` and the new version in its title, `pages.yml` run succeeded (note: it only runs when `web/**` changed - an Android-only commit does not redeploy, which is fine), and the Pages `version.json` / `sw.js` show the new version. If the owner's installed PWA still shows an old version, suspect the worker's HTTP-cache fetch or a missing reload first (0.24.1 incident).
+6. **What's New / About / share** (sister-app pattern, `app-development/references/sharing-about-whatsnew.md`): a user-visible release has its in-app What's New entry (he + en), the version shown in Settings/About matches `version.json`, and the share links (WhatsApp `wa.me`, e-mail, share sheet, copy) still point to the latest APK and the Pages URL.
+7. Say plainly what only a phone can prove: real permission dialogs, the installer, a real download, the update-over-install (needs a NEWER version than the installed one).
 
-## 6c. End of a big stage - FULL regression with screenshots
-check + test + e2e + `npm run journey -- <dir>` (every screen he + en, audit; open the images and LOOK) + sync `--check`; then CI and live verification. Report counts, findings (empty or explained), what needs a person/phone.
+## 6c. End of a big stage - FULL regression with screenshots (owner's rule)
+At the end of every big stage (feature batch, version with several changes, asset integration, refactor, before a phone test) run everything, not just the touched steps: `npm run check` + `npm test` + `npm run e2e` (every step, axe) + `node tests/e2e/journey.mjs <dir>` (every screen, he + en, usability audit, contact sheets - open and LOOK at them) + regenerate the guide JPEGs (`GUIDE_DIR=web/art/guide node tests/e2e/journey.mjs <dir>`) when the UI changed. Screenshots always come from the tests, never by hand; the in-app guide, `docs/USER_GUIDE.md`, search and What's New are updated with every visible change. Report counts, the findings table and what needs a phone.
 
-## 7. Ship
-Commit on the working branch, push; (owner authorised) push `main`; `ci.yml` green; `pages.yml` deploys; verify live. Never claim done before that. Never create a PR unless asked.
+## 7. Android verification = CI
+No Android SDK in the sandbox (`dl.google.com` blocked), so Kotlin is only compiled by GitHub Actions (`ci.yml` → *android*: unit tests, lint, release APK). Treat "push, wait, read the log" as mandatory - and after a `/simplify` pass that deletes "dead" Kotlin, grep every deleted name first (0.24.0: `notificationPermission()` was removed while `trackStart` still used it, and only CI caught it) (`get_job_logs` for failures). Pure logic that can be unit-tested on the JVM goes in `BridgeLimits`-style objects (no Android types) with tests in `android/app/src/test`.
+
+## 8. Ship
+Commit on the working branch, push, wait for **web** + **android** green. On `main` the *release* job publishes `pdfos.apk` as the latest release and `pages.yml` deploys the PWA - verify both (release exists with the APK asset; Pages URL serves the new `version.json`). Don't claim "done" before that.
+
+## Reusable version
+This file is pdfOS's. The generic, app-independent process (stack, pipeline, permissions, updates, design assets, widgets) lives in `.claude/skills/app-development/` - improve it there when a lesson applies to every app.
+
+## Store - update "OS APPs & Downs" (every shipped version; a NEW app must be added to the catalog before it is called done)
+The owner's app store (repo `ohadsam/os_app_store`, https://ohadsam.github.io/os_app_store/) must always show this app's latest version.
+1. After the release is live (APK release / Pages deployed), find the app's entry in `web/data/apps.json` (its `source` block says which file here holds the version).
+2. Preferred: trigger the store's sync - GitHub Actions -> "Sync catalog" -> Run workflow in `ohadsam/os_app_store` (or `mcp__github__actions_run_trigger` workflow `sync-catalog.yml`). It reads this repo's version + CHANGELOG and updates version, update date and what's-new.
+3. If this session can write to the store repo instead: edit the entry (`version`, `updated`, `whatsNew` he + en, `links` if the APK name/URL changed, new `shots`), run `npm test` there, push to `main`.
+4. If the change is user-visible, re-capture screenshots (`web/art/shots/<id>/`) from this app's e2e/journey images.
+5. A changed APK file name, package id, min Android, platforms or install flow also changes the entry (`links.apk`, `apk.*`, `platforms`). Say in the report that the store was updated (or why not).
+
+## pdfOS-specific gates (run in addition to the sections above)
+1. **Untrusted documents.** Every file (PDF, DOCX, DOC, XLSX, XLS, CSV, images, templates import) is hostile: bounded parsers, size/page/pixel caps, no eval (`isEvalSupported:false`, XFA off), no network from the viewer, pdf.js in a worker; new parser code needs a malformed-input unit test (truncated, oversized, zip-bomb, bad offsets).
+2. **Vendored libraries** (pdf.js, pdf-lib, fontkit, fflate, Liberation fonts): pinned versions, sha256 in `web/vendor/VENDOR.json` (enforced by `vendor.test.js`), licences kept; upgrading = re-vendor, re-run the manifest script, full regression.
+3. **Hebrew in PDFs we write**: visual-order reorder + embedded font; check a he and en journey screenshot of every produced PDF.
+4. **Update path**: `web/changelog.json` entry in he + en (single source) -> `npm run changelog`; `npm run bump`; `update-shell` keeps `sw.js` SHELL fresh; e2e covers browser + Android (fake bridge) update, banner + skip, What's New once and never on first run. Release notes are cut by `make-changelog --notes`.
+5. **Android**: Kotlin only compiles in CI - push the branch and read the android job before claiming anything; `BridgeLimitsTest` + `UpdateMathTest` stay green; the APK keeps the stable name `pdfos.apk` + `.sha256`.
+6. **Store**: update the `pdfos` entry (`version`, `updated`, `whatsNew` he + en, screenshots when the UI changed) in `ohadsam/os_app_store`, or trigger its Sync workflow. Say so in the report.
+7. **What only a phone proves** (say it honestly): the installer flow, real WhatsApp/SMS/e-mail hand-off, open-with from other apps, hardware back, large real-world PDFs on a slow device.
 
 ## Known limitations (don't re-report as new)
-- Install guide uses drawn phone illustrations, not real device screenshots (pending, see PENDING_CHATGPT_PROMPTS).
-- Native apps have no screenshots yet; the page says so.
-- The store cannot verify APK installs; it links to each app's own release.
+- The APK is signed with a committed shared key (stable in-place updates, but not secret) unless private `KEYSTORE_*` secrets are set. Not for the Play Store.
+- Web background features (alarms, timers while closed) cannot run in browsers; the Android app is the reliable path.
+- Layout sweep and text-fit e2e from the sister projects are not ported yet (added when the UI grows).
 
 ## Done means
-Five reviews run and fixed · catalog synced (every app checked) · version bumped if code changed · CHANGELOG + guide + context docs + ledger updated · check/test/e2e green · CI green · (main) Pages deployed and verified.
+All five reviews run and their fixes applied · version bumped · CHANGELOG + user guide + context docs updated · `check`/`test`/`e2e` green · CI green on the branch · (on main) release + Pages verified.

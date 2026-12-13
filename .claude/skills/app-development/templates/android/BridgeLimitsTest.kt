@@ -1,0 +1,27 @@
+package com.ohadsam.pdfos
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class BridgeLimitsTest {
+    @Test fun safeNameKeepsHebrewAndStripsPaths() {
+        assertEquals("שלום עולם.pdf", BridgeLimits.safeName("שלום עולם.pdf", "application/pdf"))
+        val t = BridgeLimits.safeName("../../etc/passwd", "application/pdf")
+        assertFalse(t.contains("/")); assertFalse(t.startsWith(".")); assertTrue(t.endsWith(".pdf"))
+        assertFalse(BridgeLimits.safeName("a/b\\c:d*e", "image/png").any { it == '/' || it == '\\' || it == ':' || it == '*' })
+        assertEquals("file.pdf", BridgeLimits.safeName("...", "application/pdf"))
+        assertTrue(BridgeLimits.safeName("x".repeat(500), "application/pdf").length <= 84)
+        assertEquals("a.docx", BridgeLimits.safeName("a.exe", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+    }
+    @Test fun mimeAndTargetAllowLists() {
+        assertTrue(BridgeLimits.mimeAllowed("application/pdf")); assertFalse(BridgeLimits.mimeAllowed("application/vnd.android.package-archive")); assertFalse(BridgeLimits.mimeAllowed("text/html"))
+        assertTrue(BridgeLimits.targetOk("whatsapp")); assertFalse(BridgeLimits.targetOk("shell"))
+    }
+    @Test fun sizeCaps() {
+        assertFalse(BridgeLimits.base64Ok("")); assertTrue(BridgeLimits.base64Ok("AAAA")); assertFalse(BridgeLimits.base64Ok("A".repeat(BridgeLimits.MAX_B64_CHARS + 1)))
+    }
+    @Test fun externalLinksAreHttpsOnly() {
+        assertTrue(BridgeLimits.externalOk("https://github.com/ohadsam/os_pdf/issues"))
+        assertFalse(BridgeLimits.externalOk("http://x.com")); assertFalse(BridgeLimits.externalOk("intent://x#Intent;end")); assertFalse(BridgeLimits.externalOk("javascript:alert(1)")); assertFalse(BridgeLimits.externalOk("https://a.com/ b"))
+    }
+}

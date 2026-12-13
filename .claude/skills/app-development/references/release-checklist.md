@@ -37,6 +37,7 @@ Re-read every changed file fresh for each pass; each pass has caught bugs the ot
 Also run `/simplify` (reuse, simplification, efficiency) and `/code-review` on the diff. Fix findings **before** moving on; re-run the affected pass if a fix was non-trivial. Write what each pass found (even "nothing") in the final report.
 
 ## 2. Version + What's New
+(Single source `web/changelog.json` -> `npm run changelog`; detection + in-app update + What's New per `in-app-update-whatsnew.md` are verified every release.)
 `npm run bump -- patch|minor|major` updates `web/version.json` (single source; Gradle reads it), `web/sw.js`, `package.json`. Then add `## x.y.z` to `docs/CHANGELOG.md` (the unit test fails without it; the release notes are cut from it).
 
 ## 3. User guide - always current
@@ -83,7 +84,7 @@ Commit on the working branch, push, wait for **web** + **android** green. On `ma
 ## Reusable version
 This file is StepUp's. The generic, app-independent process (stack, pipeline, permissions, updates, design assets, widgets) lives in `.claude/skills/app-development/` - improve it there when a lesson applies to every app.
 
-## Store - update "OS APPs & Downs" (every shipped version)
+## Store - update "OS APPs & Downs" (every shipped version; a NEW app must be added to the catalog before it is called done)
 The owner's app store (repo `ohadsam/os_app_store`, https://ohadsam.github.io/os_app_store/) must always show this app's latest version.
 1. After the release is live (APK release / Pages deployed), find the app's entry in `web/data/apps.json` (its `source` block says which file here holds the version).
 2. Preferred: trigger the store's sync - GitHub Actions -> "Sync catalog" -> Run workflow in `ohadsam/os_app_store` (or `mcp__github__actions_run_trigger` workflow `sync-catalog.yml`). It reads this repo's version + CHANGELOG and updates version, update date and what's-new.
