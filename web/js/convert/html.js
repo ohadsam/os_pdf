@@ -7,7 +7,9 @@ const DATA_IMG = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/]+={0,2})$/, MAX_N
 const b64 = (s) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 /** @param {string} src HTML text @returns {object[]} blocks for blocksToPdf (paragraphs, bullets, tables, pictures) */
 export function htmlToBlocks(src, parser = new DOMParser()) {
-  const doc = parser.parseFromString(String(src).slice(0, 8e6), 'text/html'), blocks = []; let nodes = 0;
+  // styles are never used, and parsing them under our strict CSP raises violations in some browsers: remove them before parsing
+  const clean = String(src).slice(0, 8e6).replace(/<style\b[\s\S]*?<\/style\s*>/gi, '').replace(/\sstyle\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  const doc = parser.parseFromString(clean, 'text/html'), blocks = []; let nodes = 0;
   const paraOf = (runs, extra = {}) => { const text = runs.map((r) => r.text).join(''); return { type: 'p', runs, align: 'start', rtl: isRtlText(text.trim()), size: extra.size || 11, space: 4, ...extra }; };
   // inline content of an element -> runs; <br> becomes a newline inside one run
   const inline = (el, st, out, pre) => {
