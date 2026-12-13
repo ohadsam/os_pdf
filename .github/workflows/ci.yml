@@ -28,7 +28,9 @@ jobs:
       - name: Unit tests
         run: npm test
       - name: Install Chromium for e2e
-        run: npx playwright install --with-deps chromium
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft* /etc/apt/sources.list.d/*azure* 2>/dev/null || true
+          for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; sleep 10; done; exit 1
       - name: End-to-end tests
         run: npm run e2e
       - name: Dependency audit (dev tooling only - the shipped app has no npm dependencies)
