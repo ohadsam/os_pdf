@@ -1,0 +1,3 @@
+# pdfOS design language
+
+Personality: **calm, trustworthy, quick**. Audience: everyone, one hand, a phone. Palette tokens (light/dark) are in `web/css/app.css`: brand red `#c42f21` (dark `#ff7a6b`), paper `#e9e6e4`, ink `#1d1b1a`, accent teal `#0f6b8a`. Ink 4.5:1, glyphs 3:1. Icons: 24 px grid, 1.9 stroke, round caps/joins (`js/icons.js`). Motion: none required; `prefers-reduced-motion` respected; every animation has a complete still frame. Shapes: 16 px radius cards, pill buttons, 48 px minimum targets. Art rules: original work only, no text inside art, RTL-safe, light + dark variants, SVG preferred (<= 12 KB each) or WebP <= 60 KB. Current art: a plain placeholder icon (`web/icon.svg`) until the ChatGPT assets arrive (`docs/prompts/PDFOS_DESIGN_ASSETS_PROMPT.md`).

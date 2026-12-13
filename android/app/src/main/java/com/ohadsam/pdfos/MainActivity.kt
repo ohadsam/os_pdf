@@ -1,0 +1,121 @@
+package com.ohadsam.pdfos
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.provider.OpenableColumns
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.webkit.WebViewAssetLoader
+import java.io.ByteArrayInputStream
+import java.util.concurrent.atomic.AtomicInteger
+
+/** Hosts the unchanged web app (assets) in a locked-down WebView on https://appassets.androidplatform.net and wires file picking, "open with" and the native bridge. */
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    lateinit var updater: Updater
+    private var chooser: ValueCallback<Array<Uri>>? = null
+    private val ids = AtomicInteger(0)
+    @Volatile private var incoming: Incoming? = null
+    private data class Incoming(val id: Int, val uri: Uri, val name: String, val mime: String, val size: Long)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        web = WebView(this)
+        setContentView(web)
+        updater = Updater(this) { json -> runOnUiThread { web.evaluateJavascript("dispatchEvent(new CustomEvent('pdfos-update',{detail:$json}))", null) } }
+        val loader = WebViewAssetLoader.Builder()
+            .setDomain(HOST)
+            .addPathHandler("/_incoming/", WebViewAssetLoader.PathHandler { path -> serveIncoming(path) })
+            .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+        web.settings.apply {
+            javaScriptEnabled = true; domStorageEnabled = true
+            allowFileAccess = false; allowContentAccess = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            setSupportMultipleWindows(false); setGeolocationEnabled(false)
+            cacheMode = WebSettings.LOAD_DEFAULT
+        }
+        web.addJavascriptInterface(NativeBridge(this), "NativeBridge")
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = loader.shouldInterceptRequest(request.url)
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val u = request.url
+                if (u.scheme == "https" && u.host == HOST) return false
+                // everything else leaves the app: https links, WhatsApp, mail, sms, tel
+                if (u.scheme in setOf("https", "mailto", "sms", "smsto", "tel")) try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) { /* no app */ }
+                return true
+            }
+        }
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(view: WebView, cb: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                chooser?.onReceiveValue(null); chooser = cb
+                return try {
+                    startActivityForResult(params.createIntent(), REQ_FILE); true
+                } catch (_: Exception) { chooser = null; false }
+            }
+        }
+        if (savedInstanceState == null) web.loadUrl("https://$HOST/index.html") else web.restoreState(savedInstanceState)
+        handle(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent); setIntent(intent)
+        if (handle(intent)) web.evaluateJavascript("dispatchEvent(new Event('pdfos-incoming'))", null)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQ_FILE) {
+            chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); chooser = null
+        } else @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() { if (web.canGoBack()) web.goBack() else @Suppress("DEPRECATION") super.onBackPressed() }
+
+    /** Remembers the file an "open with" / "share to" intent carries. Returns true when there is one. */
+    private fun handle(i: Intent?): Boolean {
+        i ?: return false
+        val uri: Uri? = when (i.action) {
+            Intent.ACTION_VIEW -> i.data
+            Intent.ACTION_SEND -> @Suppress("DEPRECATION") i.getParcelableExtra(Intent.EXTRA_STREAM)
+            else -> null
+        }
+        if (uri == null || (uri.scheme != "content")) return false // file:// is not served: only content URIs the sender granted us
+        var name = "file"; var size = -1L
+        try { contentResolver.query(uri, null, null, null, null)?.use { c -> if (c.moveToFirst()) { c.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { it >= 0 }?.let { name = c.getString(it) ?: name }; c.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 }?.let { size = c.getLong(it) } } } } catch (_: Exception) { return false }
+        if (size > BridgeLimits.MAX_INCOMING_BYTES) return false
+        incoming = Incoming(ids.incrementAndGet(), uri, name, contentResolver.getType(uri) ?: i.type ?: "application/octet-stream", size)
+        return true
+    }
+
+    /** JSON for the page (once), or null. Built by hand: only the display name needs escaping. */
+    fun takeIncomingJson(): String? {
+        val x = incoming ?: return null
+        val esc = x.name.take(120).replace("\\", "\\\\").replace("\"", "\\\"").filter { it.code >= 32 }
+        return "{\"name\":\"$esc\",\"mime\":\"${x.mime.filter { it.isLetterOrDigit() || it in "/.+-" }}\",\"size\":${x.size},\"url\":\"https://$HOST/_incoming/${x.id}\"}"
+    }
+
+    private fun serveIncoming(path: String): WebResourceResponse? {
+        val x = incoming ?: return null
+        if (path.trimEnd('/') != x.id.toString()) return null
+        return try {
+            val stream = contentResolver.openInputStream(x.uri) ?: return null
+            WebResourceResponse("application/octet-stream", null, 200, "OK", mapOf("Cache-Control" to "no-store"), stream)
+        } catch (_: Exception) { WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), ByteArrayInputStream(ByteArray(0))) }
+    }
+
+    companion object {
+        const val HOST = "appassets.androidplatform.net"
+        private const val REQ_FILE = 17
+    }
+}

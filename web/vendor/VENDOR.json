@@ -1,0 +1,75 @@
+{
+  "note": "Pinned third-party code, shipped unmodified. Update with scripts/vendor-manifest.mjs.",
+  "libs": [
+    {
+      "name": "pdfjs-dist (legacy build)",
+      "version": "4.10.38",
+      "licenseName": "Apache-2.0",
+      "license": "pdfjs/LICENSE",
+      "source": "npm pdfjs-dist",
+      "use": "reading and rendering PDF in a worker"
+    },
+    {
+      "name": "pdf-lib",
+      "version": "1.17.1",
+      "licenseName": "MIT",
+      "license": "pdf-lib.LICENSE.md",
+      "source": "npm pdf-lib",
+      "use": "writing PDF"
+    },
+    {
+      "name": "@pdf-lib/fontkit",
+      "version": "1.1.1",
+      "licenseName": "MIT",
+      "license": "fontkit.LICENSE.md",
+      "source": "npm @pdf-lib/fontkit",
+      "use": "embedding fonts (Hebrew)"
+    },
+    {
+      "name": "fflate",
+      "version": "0.8.4",
+      "licenseName": "MIT",
+      "license": "fflate.LICENSE",
+      "source": "npm fflate",
+      "use": "zip read/write (docx, xlsx, image archives)"
+    },
+    {
+      "name": "Liberation Sans",
+      "version": "2.1",
+      "licenseName": "SIL OFL 1.1",
+      "license": "fonts/LICENSE.txt",
+      "source": "liberationfonts",
+      "use": "text drawn into PDFs (Hebrew + Latin)"
+    }
+  ],
+  "files": {
+    "fflate.LICENSE": "0a1df3a083d0c010560aa342e87959c8c1070e6fd54545741f083f22d0c8b551",
+    "fflate.js": "5b481cfde32ce03ade6f88e8be3561ffacb56962ae4451da4506b0ed3a6c378c",
+    "fontkit.LICENSE.md": "e41ec255a3ccc8737d42bb0f3da0188fbd6ee9aadcdbb0a3d12648b547faaa5e",
+    "fontkit.umd.min.js": "d8df561b9fba98e24f2e5130e40948809281bbbc55a20c412359f1a0a5eb35a6",
+    "fonts/LICENSE.txt": "f32df582a2aab128c07b2f7e36e7b928dc5f6bd82657b905c04f91459f9e5cf9",
+    "fonts/LiberationSans-Bold.ttf": "3973aa5054fb467dd5627245d3dc82e37bf16fe075756156a570455871351582",
+    "fonts/LiberationSans-Regular.ttf": "4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144",
+    "pdf-lib.LICENSE.md": "f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb",
+    "pdf-lib.esm.min.js": "72c052d97b4d5d9fa6cdbdcb7ad709f03d4ddb1122390cb3afeba4d88651d969",
+    "pdfjs/LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "pdfjs/pdf.min.js": "44ec6f011027ee77791386b66c14876a5fc29e20bf0433c07c6726fff7212b72",
+    "pdfjs/pdf.worker.min.js": "bd88805178a26c729db8c0107a5b630cb900ec070f4d8c7529a3e45530afd41d",
+    "pdfjs/standard_fonts/FoxitDingbats.pfb": "845c752392b6c914fb989c75a08b7792b88f542d2499042ef2889f8c814a16ed",
+    "pdfjs/standard_fonts/FoxitFixed.pfb": "b6c8fe53f134b8b6d4578cd2d544df4cee9624c4efa8d51a560fb40ea296101b",
+    "pdfjs/standard_fonts/FoxitFixedBold.pfb": "f1b7159702973f54fc86254ea38bcf3712b2a736eb3a0995751e9f4bb45ad603",
+    "pdfjs/standard_fonts/FoxitFixedBoldItalic.pfb": "8a000945843bd31add06aee63bf9fd41b7578b4f3242a4b7cd46349ad9d24d4d",
+    "pdfjs/standard_fonts/FoxitFixedItalic.pfb": "5007faf8320fa1fcc08b8894b356ad976f60b992ba29ee5272578bbdebaf3876",
+    "pdfjs/standard_fonts/FoxitSerif.pfb": "4f57d2b9d884af8f907bf22df6019b52d86cbf6214fdbd02b1ae05472a543f35",
+    "pdfjs/standard_fonts/FoxitSerifBold.pfb": "0bdf4b04e964139818d51eda03d566ba999fc3ba2421b1c6c51f9dc969022e80",
+    "pdfjs/standard_fonts/FoxitSerifBoldItalic.pfb": "a406cac82583bf98175cb62c87ed5e95c45fbb34eece63a10b0a13e793cb2e10",
+    "pdfjs/standard_fonts/FoxitSerifItalic.pfb": "610ae0687198045c4db5d1a6650fd5e92536631706382eb8b72e38df578d0ae9",
+    "pdfjs/standard_fonts/FoxitSymbol.pfb": "47967d055530e7357088a08403115425643ec2cdfd6201ba8af0fbd7116c1539",
+    "pdfjs/standard_fonts/LICENSE_FOXIT": "b578cdd2345840ada550bd12519533812320d5f1d21cf4c1c7e1b1b0a31c98b7",
+    "pdfjs/standard_fonts/LICENSE_LIBERATION": "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b",
+    "pdfjs/standard_fonts/LiberationSans-Bold.ttf": "361c61b82d575c5c35fd9157fda8b0194bcfcd0d88ea8521a4fb5dd53d33dddc",
+    "pdfjs/standard_fonts/LiberationSans-BoldItalic.ttf": "a224075ac17495ad0a3af3bc0a419ac0704a8b3fd1095456201fb9b095fc281d",
+    "pdfjs/standard_fonts/LiberationSans-Italic.ttf": "832b4406dbef23628800d3aaad21048534ac84d7e3ad955be83b8172ed8ef512",
+    "pdfjs/standard_fonts/LiberationSans-Regular.ttf": "f8ace1f892b2bd9dc1792ba7f097fa7588f84fed48321480e04de5390828221f"
+  }
+}

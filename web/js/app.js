@@ -1,0 +1,49 @@
+// Entry point: shell (top bar, bottom nav), hash router, theme, language, automatic update check, What's New after an update, "open with" files.
+import { h, setChildren, $ } from './util.js';
+import { t, applyLang, setLanguage, getLanguage } from './i18n.js';
+import { getTheme, setTheme } from './store.js';
+import { icon } from './icons.js';
+import { route, go } from './router.js';
+import { registerWorker, checkForUpdate, shouldAutoCheck } from './update.js';
+import { cur, readIncoming } from './doc.js';
+import { homePage, openAny } from './ui/home.js';
+import { viewerPage, unmountViewer } from './ui/viewer.js';
+import { editorPage, unmountEditor } from './ui/editor.js';
+import { convertPage } from './ui/convert.js';
+import { templatesPage } from './ui/templates.js';
+import { settingsPage } from './ui/settings.js';
+import { aboutPage } from './ui/about.js';
+import { guidePage } from './ui/guide.js';
+import { maybeShowWhatsNew } from './ui/whatsnew.js';
+let update = null;
+const applyTheme = () => { const v = getTheme(); if (v === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v; };
+const TITLES = { '/view': 'v.title', '/edit': 'e.title', '/convert': 'c.title', '/templates': 'tpl.title', '/settings': 'set.title', '/about': 'nav.about', '/guide': 'g.title' };
+function shell(r) {
+  const nav = (href, key, ic, on) => h('a', { class: `nav-link${on ? ' on' : ''}`, href, 'aria-current': on ? 'page' : null }, icon(ic), h('span', null, t(key)));
+  const th = getTheme(), inner = r === '/view' || r === '/edit';
+  setChildren($('#topbar'), inner ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('back'), onclick: () => go(r === '/edit' ? '/view' : '/') }, icon('back', 'flip-rtl')) : null,
+    inner || TITLES[r] ? h('span', { class: 'top-title' }, inner ? cur.name : t(TITLES[r])) : h('a', { class: 'brand', href: '#/', 'aria-label': 'pdfOS' }, h('img', { src: 'icons/icon-192.png', width: 32, height: 32, alt: '' }), h('b', null, 'pdf', h('span', null, 'OS'))),
+    h('div', { class: 'top-actions' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': `${t('set.theme')}: ${t(`theme.${th}`)}`, onclick: () => { setTheme(['auto', 'light', 'dark'][(['auto', 'light', 'dark'].indexOf(th) + 1) % 3]); applyTheme(); shell(r); } }, icon(th === 'dark' ? 'moon' : 'sun')),
+      h('button', { class: 'btn btn-ghost btn-sm', type: 'button', lang: getLanguage() === 'he' ? 'en' : 'he', onclick: () => { setLanguage(getLanguage() === 'he' ? 'en' : 'he'); render(); } }, icon('globe'), t('top.lang'))));
+  const nb = $('#bottomnav'); nb.classList.toggle('hidden', inner);
+  setChildren(nb, nav('#/', 'nav.home', 'home', r === '/'), nav('#/convert', 'nav.convert', 'convert', r === '/convert'), nav('#/templates', 'nav.templates', 'stamp', r === '/templates'), nav('#/settings', 'nav.settings', 'settings', r === '/settings' || r === '/about' || r === '/guide'));
+}
+let prev = '';
+function render() {
+  applyLang(); applyTheme(); const r = route(), main = $('#app');
+  if (prev === '/view' && r !== '/view') unmountViewer(); if (prev === '/edit' && r !== '/edit') unmountEditor(); prev = r;
+  main.classList.remove('wide'); shell(r); scrollTo(0, 0);
+  const ctx = { applyTheme, rerender: render };
+  if (r === '/view') viewerPage(main); else if (r === '/edit') editorPage(main); else if (r === '/convert') convertPage(main); else if (r === '/templates') templatesPage(main);
+  else if (r === '/settings') settingsPage(main, ctx); else if (r === '/about') aboutPage(main); else if (r === '/guide') guidePage(main); else homePage(main, update);
+  document.title = 'pdfOS'; main.focus({ preventScroll: true });
+}
+async function checkIncoming() { const f = await readIncoming(); if (f) await openAny(f); }
+async function boot() {
+  applyLang(); applyTheme(); registerWorker(); render();
+  addEventListener('hashchange', render); addEventListener('pdfos-incoming', checkIncoming); checkIncoming();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkIncoming(); });
+  maybeShowWhatsNew().catch(() => {});
+  if (shouldAutoCheck()) { const info = await checkForUpdate(); if (info.state === 'newer') { update = info; if (route() === '/') render(); } }
+}
+boot();

@@ -1,0 +1,34 @@
+// Saved templates (signature, picture/stamp, fixed text, personal fields, date): stored only on this device, sanitised on read, size-capped.
+// Pure apart from the store. A template: {id, kind:'signature'|'image'|'text'|'date', name, field?, value?, data?}. Must not touch the DOM.
+import { readJson, writeJson } from './store.js';
+import { FIELD_KINDS } from './pdf/fields.js';
+export const MAX_TEMPLATES = 40, MAX_IMG_CHARS = 260000, MAX_TEXT = 600;
+const KINDS = ['signature', 'image', 'text', 'date'];
+const IMG = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
+const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f‎‏‪-‮⁦-⁩]/g, '').slice(0, n);
+export function sanitizeTemplate(t) {
+  if (!t || typeof t !== 'object' || !KINDS.includes(t.kind)) return null;
+  const id = typeof t.id === 'string' && /^[a-z0-9]{4,24}$/.test(t.id) ? t.id : null; if (!id) return null;
+  const out = { id, kind: t.kind, name: clean(t.name, 60).trim() || t.kind };
+  if (t.kind === 'signature' || t.kind === 'image') { if (typeof t.data !== 'string' || t.data.length > MAX_IMG_CHARS || !IMG.test(t.data)) return null; out.data = t.data; }
+  if (t.kind === 'text') { out.value = clean(t.value, MAX_TEXT); out.field = FIELD_KINDS.includes(t.field) ? t.field : 'other'; if (out.field === 'signature') out.field = 'other'; }
+  if (t.kind === 'date') out.field = 'date';
+  return out;
+}
+export const getTemplates = () => { const a = readJson('templates', []); return (Array.isArray(a) ? a : []).map(sanitizeTemplate).filter(Boolean).slice(0, MAX_TEMPLATES); };
+const save = (list) => writeJson('templates', list);
+export const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+/** @returns {'ok'|'full'|'invalid'|'storage'} */
+export function addTemplate(t) {
+  const list = getTemplates(); if (list.length >= MAX_TEMPLATES) return 'full';
+  const s = sanitizeTemplate({ ...t, id: newId() }); if (!s) return 'invalid';
+  return save([...list, s]) ? 'ok' : 'storage';
+}
+export function updateTemplate(id, patch) { const list = getTemplates().map((x) => (x.id === id ? sanitizeTemplate({ ...x, ...patch, id }) || x : x)); return save(list); }
+export const removeTemplate = (id) => save(getTemplates().filter((x) => x.id !== id));
+export const clearTemplates = () => save([]);
+/** Personal fields for auto-fill: {name,email,phone,id,address,...} from the text templates (first one per field wins). */
+export function profileFrom(list = getTemplates()) { const p = {}; for (const t of list) if (t.kind === 'text' && t.field !== 'other' && !(t.field in p) && t.value) p[t.field] = t.value; return p; }
+export const firstOf = (kind, list = getTemplates()) => list.find((t) => t.kind === kind) || null;
+/** Decode a data URL to bytes + mime (templates only ever hold png/jpeg). */
+export function dataToBytes(d) { const m = /^data:(image\/(?:png|jpeg));base64,(.+)$/.exec(d); if (!m) return null; const bin = atob(m[2]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return { bytes: u, mime: m[1] }; }

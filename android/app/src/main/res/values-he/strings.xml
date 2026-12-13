@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">pdfOS</string>
+    <string name="chooser_title">שליחה באמצעות</string>
+    <string name="no_app">לא נמצאה אפליקציה לפעולה הזו</string>
+</resources>

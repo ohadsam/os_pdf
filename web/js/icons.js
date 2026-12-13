@@ -1,0 +1,19 @@
+// Inline SVG icons (24x24, stroke). icon(name) -> <svg>. Built with DOM calls only. Directional icons carry .flip-rtl.
+const NS = 'http://www.w3.org/2000/svg';
+const P = {
+  home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', file: 'M6 2h8l5 5v15H6zM14 2v5h5', open: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4', text: 'M5 6V4h14v2M12 4v16M9 20h6', sign: 'M3 18c3-6 5-6 6-2s3 3 5-2 4-3 7 1M3 21h18', image: 'M4 5h16v14H4zM8 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M4 17l5-5 4 4 3-3 4 4',
+  convert: 'M4 8h13l-3-3M20 16H7l3 3', share: 'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6', save: 'M5 3h12l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7', download: 'M12 3v12M7 11l5 5 5-5M5 20h14',
+  whatsapp: 'M4 20l1.5-4.2A8 8 0 1 1 8.2 18.6zM9 9c0 3 3 6 6 6l1-2-2-1-1 1c-1-.4-2-1.4-2.4-2.4l1-1-1-2z', mail: 'M3 6h18v12H3zM3 7l9 7 9-7', sms: 'M4 4h16v12H8l-4 4zM8 9h8M8 12h5',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', check: 'M5 12l5 5 9-10', x: 'M6 6l12 12M18 6L6 18',
+  back: 'M15 5l-7 7 7 7', more: 'M12 6h.01M12 12h.01M12 18h.01', settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19 12l2-1-2-4-2 .6-1.5-1L15 4h-4l-.5 2.6-1.5 1L7 7l-2 4 2 1v1l-2 1 2 4 2-.6 1.5 1L11 20h4l.5-2.6 1.5-1 2 .6 2-4-2-1z',
+  info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5h.01', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5', moon: 'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z',
+  globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3', star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  update: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5', wand: 'M4 20L16 8M14 6l1-3 1 3 3 1-3 1-1 3-1-3-3-1zM18 14l.6-1.8L20 12l-1.4-.2L18 10l-.6 1.8L16 12z', calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', stamp: 'M8 14h8l1 4H7zM9 14v-3a3 3 0 1 1 6 0v3M5 21h14',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4 4-6 8-6s8 2 8 6', pages: 'M7 3h10v14H7zM4 7v14h10', zoomIn: 'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M21 21l-5-5M9 11h4M11 9v4', zoomOut: 'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M21 21l-5-5M9 11h4',
+  book: 'M5 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H5zM19 4h-6', undo: 'M9 14L4 9l5-5M4 9h9a6 6 0 0 1 0 12h-2', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+};
+export function icon(name, cls = '') {
+  const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', `ic ${cls}`.trim()); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', P[name] || P.file); s.append(p); return s;
+}

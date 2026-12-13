@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">pdfOS</string>
+    <string name="chooser_title">Send with</string>
+    <string name="no_app">No app found for this action</string>
+</resources>

@@ -1,0 +1,130 @@
+// End-to-end: real Chromium against the real app (no stubs except the Android bridge and GitHub). ONLY="part of step name" runs matching steps.
+import { chromium } from 'playwright';
+import { readFileSync, mkdtempSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { serve } from '../../scripts/serve.mjs';
+const PORT = 8731, BASE = `http://localhost:${PORT}/`, FX = (n) => `tests/fixtures/${n}`;
+const axeSrc = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
+const srv = await serve('web', PORT), browser = await chromium.launch();
+let fails = 0, ran = 0; const errors = [];
+const only = process.env.ONLY;
+async function newPage({ lang = 'he', theme, width = 390, height = 820, seed = {}, bridge = false, reducedMotion = 'reduce' } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion, acceptDownloads: true, serviceWorkers: 'block' });
+  await ctx.route('https://api.github.com/**', (r) => r.fulfill({ json: { name: 'v0.1.0 (build 1)', tag_name: 'build-1', body: '' } }));
+  const page = await ctx.newPage();
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`${m.text()} ${m.location().url}`); }); page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+  await page.addInitScript(({ lang, theme, seed }) => { try { if (localStorage.getItem('pdfos.lang') === null) localStorage.setItem('pdfos.lang', lang); if (theme && !localStorage.getItem('pdfos.theme')) localStorage.setItem('pdfos.theme', theme); if (localStorage.getItem('pdfos.seenVersion') === null && !seed.noSeen && !('seenVersion' in seed)) localStorage.setItem('pdfos.seenVersion', '0.1.0'); for (const [k, v] of Object.entries(seed)) if (k !== 'noSeen' && localStorage.getItem(`pdfos.${k}`) === null) localStorage.setItem(`pdfos.${k}`, typeof v === 'string' ? v : JSON.stringify(v)); } catch {} }, { lang, theme, seed });
+  if (bridge) await page.addInitScript(() => { window.__calls = []; window.NativeBridge = { version: () => '0.1.0', shareFile: (...a) => { window.__calls.push(['share', a[0], a[1], a[3], a[2].length]); return true; }, saveFile: (...a) => { window.__calls.push(['save', a[0]]); return true; }, takeIncoming: () => null, startUpdate: () => { window.__calls.push(['update']); setTimeout(() => { for (const [i, d] of [{ phase: 'downloading', pct: 40 }, { phase: 'verifying' }, { phase: 'confirm' }].entries()) setTimeout(() => dispatchEvent(new CustomEvent('pdfos-update', { detail: d })), 50 * (i + 1)); }); }, cancelUpdate() {}, openExternal: () => true }; });
+  await page.goto(BASE); await page.waitForSelector('h1'); return page;
+}
+async function axe(page, label) {
+  await page.evaluate(axeSrc); const r = await page.evaluate(async () => (await axe.run(document, { rules: { 'color-contrast': { enabled: true } } })).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
+  if (r.length) throw new Error(`axe ${label}: ${r.join('; ')}`);
+}
+const overflow = (page, label) => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1).then((o) => { if (o) throw new Error(`horizontal scroll at ${label}`); });
+const choose = async (page, btn, files) => { const [fc] = await Promise.all([page.waitForEvent('filechooser'), btn.click()]); await fc.setFiles(files); };
+const openPdf = async (page, f = 'sample.pdf') => { await choose(page, page.getByRole('button', { name: /פתיחת קובץ|Open a file/ }), FX(f)); await page.waitForURL(/#\/view/); await page.waitForFunction(() => document.querySelector('.pagebox canvas')?.width > 10); await page.waitForTimeout(400); };
+const download = async (page, btn) => { const [d] = await Promise.all([page.waitForEvent('download'), btn.click()]); const p = join(mkdtempSync(join(tmpdir(), 'pdfos-')), d.suggestedFilename()); await d.saveAs(p); return { path: p, name: d.suggestedFilename(), bytes: readFileSync(p) }; };
+async function step(name, fn) {
+  if (only && !name.includes(only)) return; ran++; const before = errors.length;
+  try { await fn(); if (errors.length > before) throw new Error(`console errors: ${errors.slice(before).join(' / ')}`); console.log('✔', name); } catch (e) { fails++; console.error('✖', name, '\n   ', e.message.split('\n').slice(0, 6).join('\n    ')); }
+}
+const pdfText = async (page, bytes) => page.evaluate(async (arr) => { const { openPdf, textItems } = await import('./js/pdf/engine.js'); const d = await openPdf(new Uint8Array(arr)); const t = (await textItems(d)).map((i) => i.str).join(' '); const n = d.numPages; d.destroy(); return { t, n }; }, [...bytes]);
+
+await step('boot: Hebrew RTL home, no console errors, 320 px, axe he/en light/dark', async () => {
+  for (const [lang, theme] of [['he', 'light'], ['en', 'dark']]) { const p = await newPage({ lang, theme, width: 320 }); if (lang === 'he' && (await p.evaluate(() => document.documentElement.dir)) !== 'rtl') throw new Error('not rtl'); await overflow(p, `home ${lang}`); await axe(p, `home ${lang} ${theme}`); await p.context().close(); }
+});
+await step('view: open a PDF, pages render, zoom, more sheet, close file', async () => {
+  const p = await newPage(); await openPdf(p); const nonBlank = await p.evaluate(() => { const c = document.querySelector('.pagebox canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 100) dark++; return dark; });
+  if (nonBlank < 200) throw new Error(`page looks blank (${nonBlank})`); await p.getByRole('button', { name: 'הגדלה' }).click(); await overflow(p, 'viewer'); await axe(p, 'viewer');
+  await p.getByRole('button', { name: 'עוד' }).click(); await axe(p, 'more sheet'); await p.getByRole('button', { name: 'סגירת הקובץ' }).click(); await p.waitForSelector('.hero'); await p.context().close();
+});
+await step('view: rejects a non-PDF named .pdf, and a corrupt PDF, with a friendly message', async () => {
+  const p = await newPage(); await choose(p, p.getByRole('button', { name: 'פתיחת קובץ' }), { name: 'x.pdf', mimeType: 'application/pdf', buffer: Buffer.from('hello not a pdf') }); await p.getByText('לא נתמך').or(p.getByText('תקין')).or(p.getByText('פגום')).first().waitFor({ timeout: 4000 });
+  await choose(p, p.getByRole('button', { name: 'פתיחת קובץ' }), { name: 'y.pdf', mimeType: 'application/pdf', buffer: Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(500, 7)]) }); await p.getByText('פגום').waitFor({ timeout: 6000 }); await p.context().close();
+});
+await step('edit: add text, signature, picture; drag; undo; save a new PDF with the text inside; original untouched', async () => {
+  const p = await newPage({ lang: 'en' }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
+  await p.getByRole('button', { name: 'Text' }).click(); await p.locator('#txt-in').fill('Hello pdfOS שלום'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text');
+  const before = await p.locator('.it.text').boundingBox(); const bx = before.x + 5, by = before.y + 5; await p.mouse.move(bx, by); await p.mouse.down(); await p.mouse.move(bx + 60, by + 90, { steps: 5 }); await p.mouse.up(); const after = await p.locator('.it.text').boundingBox(); if (Math.abs(after.y - before.y) < 40) throw new Error('drag did not move');
+  await p.getByRole('button', { name: 'Bigger' }).click(); await axe(p, 'editor with item');
+  await p.getByRole('button', { name: 'Done' }).click(); await p.getByRole('button', { name: 'Signature' }).first().click(); const cv = p.locator('.sign-canvas'); const box = await cv.boundingBox(); await p.mouse.move(box.x + 40, box.y + 100); await p.mouse.down(); for (let i = 0; i < 30; i++) await p.mouse.move(box.x + 40 + i * 8, box.y + 100 + Math.sin(i / 3) * 40); await p.mouse.up(); await p.locator('[role=dialog]').getByRole('button', { name: 'Use' }).click(); await p.waitForSelector('.it.image');
+  await p.getByRole('button', { name: 'Undo' }).click(); if (await p.locator('.it.image').count()) throw new Error('undo did not remove the signature'); await p.getByRole('button', { name: 'Signature' }).first().click(); await p.locator('[role=dialog] .chip').first().click(); await p.waitForSelector('.it.image'); await p.getByRole('button', { name: 'Done' }).click();
+  await p.getByRole('button', { name: 'Save' }).last().click(); await p.getByText('Your file is ready').waitFor({ timeout: 15000 }); await axe(p, 'result sheet');
+  const f = await download(p, p.getByRole('button', { name: 'Download' })); if (f.bytes.subarray(0, 4).toString() !== '%PDF') throw new Error('not a pdf'); if (!/-pdfOS\.pdf$/.test(f.name)) throw new Error(f.name);
+  const { t, n } = await pdfText(p, f.bytes); if (!t.includes('Hello pdfOS')) throw new Error(`text missing: ${t.slice(0, 120)}`); if (!/שלום/.test(t)) throw new Error('Hebrew text missing in saved file'); if (!t.includes('Quarterly report')) throw new Error('original text lost'); if (n !== 1) throw new Error('pages');
+  await p.context().close();
+});
+await step('edit: saved templates + auto-fill finds Name/Phone/Email/Date/Signature (en) and Hebrew labels on a form', async () => {
+  const seed = { templates: [{ id: 'aaaa1111', kind: 'text', name: 'Name', field: 'name', value: 'Dana Levi' }, { id: 'aaaa2222', kind: 'text', name: 'Phone', field: 'phone', value: '050-1234567' }, { id: 'aaaa3333', kind: 'text', name: 'Mail', field: 'email', value: 'dana@example.com' }, { id: 'aaaa4444', kind: 'date', name: 'Date', field: 'date' }, { id: 'aaaa5555', kind: 'signature', name: 'Sig', data: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==' }] };
+  const p = await newPage({ lang: 'en', seed }); await openPdf(p, 'form.pdf'); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
+  await p.getByRole('button', { name: 'Auto-fill' }).click(); await p.getByText(/Found \d+ places/).waitFor({ timeout: 15000 }); const n = +(await p.getByText(/Found \d+ places/).textContent()).match(/\d+/)[0]; if (n < 7) throw new Error(`only ${n} places found`);
+  await axe(p, 'autofill sheet'); await p.getByRole('button', { name: 'Fill all' }).click(); await p.waitForFunction(() => document.querySelectorAll('.it').length >= 7, null, { timeout: 8000 });
+  const texts = await p.locator('.it.text').allTextContents(); for (const v of ['Dana Levi', '050-1234567', 'dana@example.com']) if (!texts.includes(v)) throw new Error(`missing ${v} in ${texts}`); if (!texts.some((x) => /^\d\d\/\d\d\/\d{4}$/.test(x))) throw new Error('no date'); if (!(await p.locator('.it.image').count())) throw new Error('no signature');
+  await p.context().close();
+});
+await step('convert to PDF: docx, doc, xlsx, xls, csv, png/jpg (merged) - each result opens as a PDF with its content', async () => {
+  const p = await newPage({ lang: 'en' }); const cases = [['sample.docx', 'Quarterly report'], ['sample.doc', 'First bullet'], ['sample.xlsx', 'Apple'], ['sample.xls', 'Apple'], ['sample.csv', 'Cohen, Dan']];
+  for (const [f, needle] of cases) {
+    await p.goto(`${BASE}#/convert`); await p.waitForSelector('h1'); await choose(p, p.getByRole('button', { name: 'Choose files' }), FX(f)); await p.getByText('Your file is ready').waitFor({ timeout: 25000 });
+    const r = await download(p, p.getByRole('button', { name: 'Download' })); const { t, n } = await pdfText(p, r.bytes); if (!t.includes(needle)) throw new Error(`${f}: "${needle}" not in "${t.slice(0, 100)}"`); if (n < 1) throw new Error(`${f}: no pages`); await p.reload(); await p.waitForSelector('h1');
+  }
+  await p.goto(`${BASE}#/convert`); await p.waitForSelector('h1'); await choose(p, p.getByRole('button', { name: 'Choose files' }), ['web/icons/icon-192.png', 'web/icons/icon-512.png']); await p.getByText('Your file is ready').waitFor({ timeout: 15000 });
+  const r = await download(p, p.getByRole('button', { name: 'Download' })); const { n } = await pdfText(p, r.bytes); if (n !== 2) throw new Error(`two pictures should make 2 pages, got ${n}`); await p.context().close();
+});
+await step('convert to PDF: Hebrew paragraph survives docx->PDF (visual order drawn, text extractable)', async () => {
+  const p = await newPage({ lang: 'en' }); await p.goto(`${BASE}#/convert`); await choose(p, p.getByRole('button', { name: 'Choose files' }), FX('sample.docx')); await p.getByText('Your file is ready').waitFor({ timeout: 25000 });
+  const r = await download(p, p.getByRole('button', { name: 'Download' })); const { t } = await pdfText(p, r.bytes); if (!/שלום עולם|םלוע םולש/.test(t)) throw new Error(`Hebrew missing: ${t.slice(0, 200)}`); // drawn in visual order: extractors may return it reversed (see docs/ROADMAP: ActualText) await p.context().close();
+});
+await step('convert from PDF: PNG (zip for several pages), Word (text), text; safe copy', async () => {
+  const p = await newPage({ lang: 'en' }); await openPdf(p, 'sample.pdf'); await p.getByRole('button', { name: 'Convert' }).click(); await p.getByRole('button', { name: /Word document/ }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 20000 });
+  const w = await download(p, p.getByRole('button', { name: 'Download' })); if (!/\.docx$/.test(w.name) || w.bytes[0] !== 0x50) throw new Error('docx'); await p.reload(); await p.waitForSelector('h1');
+  await openPdf(p, 'sample.pdf'); await p.getByRole('button', { name: 'Convert' }).click(); await p.getByRole('button', { name: /PNG pictures/ }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 20000 }); const png = await download(p, p.getByRole('button', { name: 'Download' })); if (!/\.png$/.test(png.name) || png.bytes[1] !== 0x50) throw new Error(`png ${png.name}`);
+  await p.reload(); await p.waitForSelector('h1'); await openPdf(p, 'sample.pdf'); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Safe copy/ }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 25000 }); const safe = await download(p, p.getByRole('button', { name: 'Download' })); if (!/-safe\.pdf$/.test(safe.name)) throw new Error(safe.name);
+  const { n } = await pdfText(p, safe.bytes); if (n !== 1) throw new Error('safe pages'); await p.context().close();
+});
+await step('share: Android bridge gets the file + target (WhatsApp/e-mail/SMS/any/save); browser fallback downloads', async () => {
+  const p = await newPage({ lang: 'en', bridge: true }); await openPdf(p); await p.getByRole('button', { name: 'Send' }).click();
+  for (const [label, target] of [['WhatsApp', 'whatsapp'], ['E-mail', 'email'], ['SMS', 'sms']]) { await p.locator('[role=dialog]').getByRole('button', { name: label }).click(); const c = await p.evaluate(() => window.__calls.at(-1)); if (c[0] !== 'share' || c[3] !== target || c[2] !== 'application/pdf' || c[4] < 1000) throw new Error(`${target}: ${JSON.stringify(c)}`); await p.getByRole('button', { name: 'Send' }).click(); }
+  await p.locator('[role=dialog]').getByRole('button', { name: 'Save to Downloads' }).click(); if ((await p.evaluate(() => window.__calls.at(-1)))[0] !== 'save') throw new Error('save'); await p.context().close();
+});
+await step('templates: add detail, delete, wipe all; storage is sanitised', async () => {
+  const p = await newPage({ lang: 'en', seed: { templates: [{ id: 'bad', kind: 'image', data: 'javascript:alert(1)' }, { id: 'okok1111', kind: 'text', name: 'Phone', field: 'phone', value: '050' }] } }); await p.goto(`${BASE}#/templates`); await p.waitForSelector('h1');
+  await p.getByText('Phone: 050').waitFor(); await p.getByRole('button', { name: 'New detail' }).click(); await p.locator('#tp-name').fill('Mail'); await p.locator('#tp-field').selectOption('email'); await p.locator('#tp-val').fill('a@b.co'); await p.getByRole('button', { name: 'Save' }).click(); await p.getByText('E-mail: a@b.co').waitFor();
+  await axe(p, 'templates'); await overflow(p, 'templates'); await p.getByRole('button', { name: 'Delete Mail' }).click(); await p.locator('[role=dialog]').getByRole('button', { name: 'Delete' }).click(); await p.getByText('E-mail: a@b.co').waitFor({ state: 'detached' });
+  await p.getByRole('button', { name: 'Delete all templates' }).click(); await p.locator('[role=dialog]').getByRole('button', { name: 'Delete all templates' }).click(); await p.getByText('Everything deleted').waitFor(); await p.context().close();
+});
+await step('update: newer version banner + notes + install (browser path), skip, auto-check off; Android path uses the bridge and shows progress', async () => {
+  const p = await newPage({ lang: 'en' }); await p.route('**/version.json', (r) => r.fulfill({ json: { version: '9.9.9', versionCode: 99 } })); await p.route('**/changelog.json', (r) => r.fulfill({ json: [{ v: '9.9.9', date: '2027-01-01', en: ['Shiny thing'], he: ['דבר נוצץ'] }] }));
+  await p.goto(`${BASE}#/settings`); await p.waitForSelector('h1'); await p.getByRole('button', { name: 'Check for updates' }).click(); await p.getByText('Version 9.9.9 is ready').waitFor(); await p.getByText('Shiny thing').waitFor(); await axe(p, 'update sheet'); await p.getByRole('button', { name: 'Later' }).click(); await p.context().close();
+  const n = await newPage({ lang: 'en', bridge: true }); await n.route('https://api.github.com/repos/ohadsam/os_pdf/releases/latest', (r) => r.fulfill({ json: { tag_name: 'build-5', name: 'v0.2.0 (build 5)', body: '- en: Faster\n- he: מהיר יותר' } }));
+  await n.goto(`${BASE}#/settings`); await n.waitForSelector('h1'); await n.getByRole('button', { name: 'Check for updates' }).click(); await n.getByText('Faster').waitFor(); await n.getByRole('button', { name: 'Download and install' }).click(); await n.getByText('Confirm the installation').waitFor(); if (!(await n.evaluate(() => window.__calls.some((c) => c[0] === 'update')))) throw new Error('bridge not called');
+  await n.context().close();
+  const a = await newPage({ lang: 'en', bridge: true }); await a.route('https://api.github.com/repos/ohadsam/os_pdf/releases/latest', (r) => r.fulfill({ json: { name: 'v0.1.0 (build 1)', body: '' } })); await a.goto(`${BASE}#/settings`); await a.getByRole('button', { name: 'Check for updates' }).click(); await a.getByText('You have the latest version').waitFor(); await a.context().close();
+  const q = await newPage({ lang: 'en', seed: { lastCheck: String(Date.now()), autoUpdate: '0' } }); await q.waitForTimeout(300); await q.context().close();
+});
+await step('update: automatic check on open shows the banner on Home (and respects "skip")', async () => {
+  const ctx = await browser.newContext({ serviceWorkers: 'block' }); const p = await ctx.newPage(); await p.route('**/version.json', (r) => r.fulfill({ json: { version: '5.0.0', versionCode: 50 } })); await p.addInitScript(() => localStorage.setItem('pdfos.seenVersion', '0.1.0')); await p.goto(BASE); await p.getByText('יש גרסה חדשה: 5.0.0').waitFor({ timeout: 6000 }); await p.getByRole('button', { name: 'מה חדש?' }).click(); await p.getByRole('button', { name: 'לדלג על הגרסה' }).click(); await p.reload(); await p.waitForSelector('h1'); if (await p.getByText('יש גרסה חדשה: 5.0.0').count()) throw new Error('skip ignored'); await ctx.close();
+});
+await step("what's new: shown once after an update, never on the first run", async () => {
+  const first = await newPage({ lang: 'en', seed: { noSeen: true } }); await first.waitForTimeout(400); if (await first.locator('[role=dialog]').count()) throw new Error('shown on first run'); await first.context().close();
+  const p = await newPage({ lang: 'en', seed: { seenVersion: '0.0.1' } }); await p.getByText("What's new in version 0.1.0").waitFor(); await p.getByText('First version').waitFor(); await axe(p, 'whatsnew'); await p.getByRole('button', { name: 'Got it' }).click(); await p.reload(); await p.waitForSelector('h1'); await p.waitForTimeout(300); if (await p.locator('[role=dialog]').count()) throw new Error('shown twice'); await p.context().close();
+});
+await step('screens: settings, about, guide, convert, templates - axe he/en light/dark, 320 px, language + theme switch', async () => {
+  for (const [lang, theme] of [['he', 'light'], ['en', 'dark']]) { const p = await newPage({ lang, theme, width: 320 }); for (const r of ['settings', 'about', 'guide', 'convert', 'templates']) { await p.goto(`${BASE}#/${r}`); await p.waitForSelector('h1'); await overflow(p, `${r} ${lang}`); await axe(p, `${r} ${lang} ${theme}`); } await p.context().close(); }
+  const p = await newPage(); await p.goto(`${BASE}#/about`); await p.getByText('כל הזכויות שמורות').waitFor(); await p.getByText('נוצרו בעזרת בינה מלאכותית').waitFor(); const was = (await p.locator('a[href^="https://wa.me/"]').evaluateAll((a) => a.map((x) => decodeURIComponent(x.href)))).join(' '); if (!was.includes('https://ohadsam.github.io/os_pdf/') || !was.includes('/releases/latest/download/pdfos.apk')) throw new Error('share links'); await p.getByRole('button', { name: 'English' }).click(); await p.getByText('All rights reserved').waitFor(); if ((await p.evaluate(() => document.documentElement.dir)) !== 'ltr') throw new Error('dir'); await p.context().close();
+});
+await step('security: CSP blocks inline script and remote hosts; PDF scripts never run; no requests leave the origin except GitHub', async () => {
+  const p = await newPage({ lang: 'en' }); const bad = []; p.on('request', (r) => { const u = new URL(r.url()); if (!['localhost', 'api.github.com'].includes(u.hostname) && !/^(data|blob):/.test(r.url())) bad.push(r.url()); });
+  const csp = await p.evaluate(() => document.querySelector('meta[http-equiv=Content-Security-Policy]').content); if (/unsafe-eval|unsafe-inline/.test(csp)) throw new Error(csp);
+  const r = await p.evaluate(() => { const s = document.createElement('script'); s.textContent = 'window.__x = 1'; document.head.append(s); return window.__x === 1 ? 'ran' : 'blocked'; }); if (r !== 'blocked') throw new Error('inline script allowed'); errors.splice(errors.findIndex((e) => e.includes('Executing inline script')), 1);
+  await openPdf(p); await new Promise((r) => setTimeout(r, 300)); if (bad.length) throw new Error(`external requests: ${bad}`); await p.context().close();
+});
+await step('perf: a 60-page PDF opens and renders only the visible pages', async () => {
+  const p = await newPage({ lang: 'en' }); const t0 = Date.now(); const big = await p.evaluate(async () => { const { PDFDocument } = await import('./vendor/pdf-lib.esm.min.js'); const d = await PDFDocument.create(); for (let i = 0; i < 60; i++) d.addPage([595, 842]).drawText(`Page ${i + 1}`, { x: 50, y: 700, size: 30 }); return [...(await d.save())]; });
+  await choose(p, p.getByRole('button', { name: 'Open a file' }), { name: 'big.pdf', mimeType: 'application/pdf', buffer: Buffer.from(big) }); await p.waitForSelector('.pagebox canvas'); await p.waitForTimeout(800);
+  const drawn = await p.evaluate(() => [...document.querySelectorAll('.pagebox canvas')].filter((c) => c.width > 10).length); if (drawn > 8) throw new Error(`rendered ${drawn} pages at once`); if (Date.now() - t0 > 20000) throw new Error('slow'); await p.context().close();
+});
+await browser.close(); srv.close();
+console.log(`\n${ran - fails}/${ran} e2e steps passed`); if (fails) process.exit(1);

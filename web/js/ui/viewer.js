@@ -1,0 +1,53 @@
+// Viewer screen: pages, zoom, page indicator, and the actions (edit, share, convert, safe copy, close). Reading only - nothing in the file is executed.
+import { h, setChildren, toast, announce, fmtSize } from '../util.js';
+import { t } from '../i18n.js';
+import { icon } from '../icons.js';
+import { cur, closeDoc } from '../doc.js';
+import { mountPages } from './pages.js';
+import { openSheet } from './sheet.js';
+import { resultSheet } from './shareSheet.js';
+import { pdfToImages, pdfToDocx, pdfToText, safeCopy } from '../convert/fromPdf.js';
+import { pageSizes } from '../pdf/engine.js';
+import { go } from '../router.js';
+let mounted = null;
+export function unmountViewer() { mounted?.destroy(); mounted = null; }
+export async function viewerPage(main) {
+  if (!cur.pdf) { go('/'); return; }
+  main.classList.add('wide'); const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), indWrap = h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind);
+  const bar = h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('v.tools') },
+    tb('edit', t('v.edit'), () => go('/edit'), true), tb('share', t('v.share'), () => resultSheet({ bytes: cur.bytes, name: cur.name, mime: 'application/pdf' }, { title: t('v.share') })),
+    h('span', { class: 'tb-sep' }), tb('zoomOut', t('v.zoomOut'), () => zoom(-0.25)), tb('zoomIn', t('v.zoomIn'), () => zoom(0.25)),
+    h('span', { class: 'tb-sep' }), tb('convert', t('v.convert'), convertSheet), tb('more', t('v.more'), moreSheet));
+  setChildren(main, h('h1', { class: 'sr-only' }, cur.name), bar, host, indWrap);
+  if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
+  mounted?.destroy(); mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { ind.textContent = `${n} / ${cur.sizes.length}`; } });
+  ind.textContent = `1 / ${cur.sizes.length}`; announce(t('v.opened', { name: cur.name, n: cur.sizes.length }));
+  function zoom(d) { const z = mounted.setZoom(mounted.zoom + d); toast(`${Math.round(z * 100)}%`); }
+  function moreSheet() {
+    openSheet((close) => [h('h2', null, t('v.more')),
+      h('dl', { class: 'kv' }, h('dt', null, t('v.file')), h('dd', null, cur.name), h('dt', null, t('v.size')), h('dd', null, fmtSize(cur.bytes.length)), h('dt', null, t('v.pages')), h('dd', null, String(cur.sizes.length))),
+      h('div', { class: 'list' },
+        row('shield', t('v.safe'), t('v.safeHint'), async () => { close(); await run(t('v.making'), (p) => safeCopy(cur.pdf, cur.name, p), true); }),
+        row('x', t('v.close'), t('v.closeHint'), () => { close(); closeDoc(); go('/'); })),
+      h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close'))], { label: t('v.more') });
+  }
+  function convertSheet() {
+    openSheet((close) => [h('h2', null, t('v.convert')), h('p', { class: 'muted' }, t('v.convertHint')),
+      h('div', { class: 'list' },
+        row('image', t('v.toPng'), t('v.toPngHint'), () => { close(); run(t('v.making'), (p) => pdfToImages(cur.pdf, cur.name, 'image/png', p)); }),
+        row('image', t('v.toJpg'), t('v.toJpgHint'), () => { close(); run(t('v.making'), (p) => pdfToImages(cur.pdf, cur.name, 'image/jpeg', p)); }),
+        row('file', t('v.toDocx'), t('v.toDocxHint'), () => { close(); run(t('v.making'), () => pdfToDocx(cur.pdf, cur.name)); }),
+        row('text', t('v.toTxt'), t('v.toTxtHint'), () => { close(); run(t('v.making'), () => pdfToText(cur.pdf, cur.name)); })),
+      h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close'))], { label: t('v.convert') });
+  }
+}
+const tb = (ic, label, fn, on = false) => h('button', { class: `tb${on ? ' on' : ''}`, type: 'button', onclick: fn, 'aria-label': label }, icon(ic), h('span', null, label));
+export const row = (ic, title, hint, fn) => h('button', { class: 'item', type: 'button', onclick: fn }, icon(ic), h('span', { class: 'grow' }, h('b', null, title), h('br'), h('span', { class: 'muted' }, hint)));
+/** Runs a conversion with a busy sheet; shows the result sheet (or a friendly error). */
+export async function run(label, job, openable = false) {
+  const bar = h('i'), s = openSheet(() => [h('h2', null, label), h('div', { class: 'progress', role: 'progressbar', 'aria-label': label }, bar)], { label });
+  try {
+    const r = await job((i, n) => { bar.style.inlineSize = `${Math.round((i / n) * 100)}%`; }); s.close();
+    resultSheet(r, { onOpen: openable ? async () => { const { openDoc } = await import('../doc.js'); await openDoc(r.name, r.bytes); go('/view'); } : null });
+  } catch (e) { s.close(); toast(t(e.message === 'no-text' ? 'err.noText' : e.message === 'too-big' ? 'err.tooBig' : 'err.convert')); }
+}

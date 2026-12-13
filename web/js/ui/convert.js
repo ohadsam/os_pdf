@@ -1,0 +1,26 @@
+// Convert screen: any supported file -> PDF (several pictures merge into one), and the current PDF -> pictures / Word / text.
+import { h, setChildren, toast } from '../util.js';
+import { t } from '../i18n.js';
+import { icon } from '../icons.js';
+import { pickFiles, readFile, cur } from '../doc.js';
+import { convertToPdf, ACCEPT } from '../convert/toPdf.js';
+import { pdfToImages, pdfToDocx, pdfToText } from '../convert/fromPdf.js';
+import { run, row } from './viewer.js';
+import { go } from '../router.js';
+import { openAny } from './home.js';
+const E = { unsupported: 'err.unsupported', 'too-big': 'err.tooBig', encrypted: 'err.encrypted', broken: 'err.broken' };
+export function convertPage(main) {
+  const toPdf = async () => {
+    const files = await pickFiles({ accept: ACCEPT, multiple: true }); if (!files.length) return;
+    try { const read = await Promise.all(files.map(readFile)); await run(t('c.converting'), async () => ({ ...(await convertToPdf(read)), mime: 'application/pdf' }), true); } catch (e) { toast(t(E[e.message] || 'err.convert')); }
+  };
+  const fromPdf = async (fn) => { if (!cur.pdf) { const [f] = await pickFiles({ accept: '.pdf,application/pdf' }); if (!f) return; await openAny(f); if (!cur.pdf) return; } await run(t('v.making'), fn); };
+  setChildren(main, h('section', { class: 'page' }, h('h1', null, t('c.title')), h('p', { class: 'lead' }, t('c.lead')),
+    h('div', { class: 'card' }, h('h2', null, t('c.toPdf')), h('p', { class: 'muted' }, t('c.toPdfHint')), h('div', { class: 'seg', 'aria-label': t('c.types') }, ...['Word', 'PNG / JPG', 'Excel', 'CSV', 'TXT'].map((x) => h('span', { class: 'chip' }, x))),
+      h('button', { class: 'btn btn-primary', type: 'button', onclick: toPdf }, icon('open'), t('c.choose'))),
+    h('div', { class: 'card' }, h('h2', null, t('c.fromPdf')), h('p', { class: 'muted' }, cur.pdf ? t('c.fromCurrent', { name: cur.name }) : t('c.fromPick')),
+      h('div', { class: 'list' },
+        row('image', t('v.toPng'), t('v.toPngHint'), () => fromPdf((p) => pdfToImages(cur.pdf, cur.name, 'image/png', p))), row('image', t('v.toJpg'), t('v.toJpgHint'), () => fromPdf((p) => pdfToImages(cur.pdf, cur.name, 'image/jpeg', p))),
+        row('file', t('v.toDocx'), t('v.toDocxHint'), () => fromPdf(() => pdfToDocx(cur.pdf, cur.name))), row('text', t('v.toTxt'), t('v.toTxtHint'), () => fromPdf(() => pdfToText(cur.pdf, cur.name))))),
+    h('p', { class: 'note' }, t('c.limits')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => go('/') }, t('back'))));
+}

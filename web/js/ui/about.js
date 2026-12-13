@@ -1,0 +1,27 @@
+// About: version, share the app (WhatsApp / e-mail / share sheet / copy), what's new, rights + AI notice + contact. The notices must never be removed (owner's rule).
+import { h, setChildren, toast } from '../util.js';
+import { t, getLanguage } from '../i18n.js';
+import { icon } from '../icons.js';
+import { runningVersion, REPO, APK_NAME } from '../update.js';
+import { whatsNewSheet } from './whatsnew.js';
+import { isNative, openExternal } from '../native.js';
+import { go } from '../router.js';
+export const SITE = 'https://ohadsam.github.io/os_pdf/', APK = `https://github.com/${REPO}/releases/latest/download/${APK_NAME}`, CONTACT = 'https://github.com/ohadsam/os_pdf/issues';
+/** Pure: the share links for the app in a language. */
+export function shareLinks(kind, lang) {
+  const url = kind === 'apk' ? APK : SITE, text = t(kind === 'apk' ? 'share.apk' : 'share.web', { url }, lang), subject = t('share.subject', {}, lang);
+  return { url, text, subject, whatsapp: `https://wa.me/?text=${encodeURIComponent(text)}`, mail: `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}` };
+}
+export function aboutPage(main) {
+  const lang = getLanguage(), block = (kind) => { const l = shareLinks(kind, lang);
+    return h('div', { class: 'card' }, h('h2', null, t(`share.${kind}Title`)), h('p', { class: 'muted' }, t(`share.${kind}Hint`)),
+      h('div', { class: 'row' }, h('a', { class: 'btn btn-ghost', href: l.whatsapp, target: '_blank', rel: 'noopener' }, icon('whatsapp'), 'WhatsApp'), h('a', { class: 'btn btn-ghost', href: l.mail }, icon('mail'), t('share.mail')),
+        navigator.share && h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => navigator.share({ title: 'pdfOS', text: l.text }).catch(() => {}) }, icon('share'), t('share.more')),
+        h('button', { class: 'btn btn-ghost', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(l.url); toast(t('share.copied')); } catch { toast(l.url); } } }, t('share.copy')))); };
+  setChildren(main, h('section', { class: 'page' }, h('h1', null, 'pdfOS'), h('p', { class: 'lead' }, t('about.lead')), h('p', { class: 'muted' }, t('upd.version', { v: runningVersion() })),
+    h('div', { class: 'row' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => whatsNewSheet() }, icon('star'), t('wn.open')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => go('/guide') }, icon('book'), t('home.guide'))),
+    !isNative() && block('apk'), block('web'),
+    h('div', { class: 'card' }, h('h2', null, icon('shield'), ' ', t('about.security')), h('ul', { class: 'bul' }, ...[1, 2, 3, 4, 5].map((i) => h('li', null, t(`about.sec${i}`))))),
+    h('div', { class: 'card' }, h('p', null, t('footer.rights', { year: new Date().getFullYear() })), h('p', null, t('footer.ai')), h('p', null, t('footer.contact'), ' ', h('a', { href: CONTACT, target: '_blank', rel: 'noopener', onclick: (e) => { if (isNative() && openExternal(CONTACT)) e.preventDefault(); } }, t('footer.contactLink'))),
+      h('p', { class: 'muted' }, t('about.licenses')))));
+}

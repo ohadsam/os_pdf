@@ -1,0 +1,21 @@
+{
+  "name": "pdfos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "pdfOS - a fast, private PDF viewer, editor and converter (PWA + Android app)",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "check": "node scripts/static-checks.mjs",
+    "e2e": "node tests/e2e/smoke.mjs",
+    "journey": "node tests/e2e/journey.mjs",
+    "serve": "node scripts/serve.mjs",
+    "bump": "node scripts/bump-version.mjs",
+    "changelog": "node scripts/make-changelog.mjs",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.2",
+    "playwright": "1.63.0"
+  }
+}
