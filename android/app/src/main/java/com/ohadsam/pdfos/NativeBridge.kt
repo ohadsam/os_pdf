@@ -9,6 +9,8 @@ import android.net.Uri
 import android.print.PrintAttributes
 import android.print.PrintManager
 import android.provider.MediaStore
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.provider.Telephony
 import android.util.Base64
 import android.webkit.JavascriptInterface
@@ -87,6 +89,19 @@ class NativeBridge(private val activity: MainActivity) {
     /** A file the system handed over ("Open with" / "Share to"), as JSON {name,mime,size,url}; served from the app's own origin. null when none. */
     @JavascriptInterface
     fun takeIncoming(): String? = activity.takeIncomingJson()
+
+    /** A short vibration for confirmations ("tap" | "ok" | "warn"); needs only the normal VIBRATE permission. */
+    @JavascriptInterface
+    fun haptic(kind: String): Boolean {
+        if (!BridgeLimits.hapticOk(kind)) return false
+        val effect = when (kind) {
+            "ok" -> VibrationEffect.createWaveform(longArrayOf(0, 16, 50, 16), -1)
+            "warn" -> VibrationEffect.createWaveform(longArrayOf(0, 40, 70, 40), -1)
+            else -> VibrationEffect.createOneShot(14, VibrationEffect.DEFAULT_AMPLITUDE)
+        }
+        val vibrator = activity.getSystemService(Vibrator::class.java) ?: return false
+        return try { vibrator.vibrate(effect); true } catch (_: Exception) { false }
+    }
 
     @JavascriptInterface fun startUpdate() { activity.updater.start() }
     @JavascriptInterface fun cancelUpdate() { activity.updater.cancel() }

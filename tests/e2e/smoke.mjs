@@ -1,6 +1,6 @@
 // End-to-end: real Chromium against the real app (no stubs except the Android bridge and GitHub). ONLY="part of step name" runs matching steps.
 import { chromium } from 'playwright';
-import { readFileSync, mkdtempSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { serve } from '../../scripts/serve.mjs';
@@ -254,7 +254,7 @@ await step('marks: highlight, underline, strike, pen draw and save; black-out re
   await p.getByRole('button', { name: 'Save' }).last().click(); await p.getByText('Your file is ready').waitFor({ timeout: 30000 }); const g = await download(p, p.getByRole('button', { name: 'Download' })); const gone = await pdfText(p, g.bytes);
   if (!/Quarterly report/.test(base.t)) throw new Error('fixture text changed'); if (/Quarterly/.test(gone.t)) throw new Error('text survived the black-out'); if (gone.n !== base.n) throw new Error('page count changed'); const pagesInFile = await p.evaluate(async (arr) => { const { PDFDocument, PDFName, PDFDict } = await import('./vendor/pdf-lib.esm.min.js'); const d = await PDFDocument.load(new Uint8Array(arr)); let n = 0; for (const [, o] of d.context.enumerateIndirectObjects()) if (o instanceof PDFDict && o.get(PDFName.of('Type')) === PDFName.of('Page')) n++; return n; }, [...g.bytes]); if (pagesInFile !== gone.n) throw new Error(`the file still holds ${pagesInFile - gone.n} old page object(s) with the hidden text`); await p.context().close();
 });
-await step('pages: organise (rotate, move, delete, extract, merge), page numbers + watermark, smaller file, scan to PDF, merge tile', async () => {
+await step('pages: organise (rotate, move, delete, extract, merge), page numbers + watermark, smaller file, merge tile', async () => {
   const save = async (p, name = 'Download') => { await p.getByText('Your file is ready').waitFor({ timeout: 30000 }); return download(p, p.getByRole('button', { name })); };
   const meta = (p, bytes) => p.evaluate(async (arr) => { const { PDFDocument } = await import('./vendor/pdf-lib.esm.min.js'); const d = await PDFDocument.load(new Uint8Array(arr)); return d.getPages().map((x) => [Math.round(x.getWidth()), x.getRotation().angle]); }, [...bytes]);
   let p = await newPage({ lang: 'en', width: 900 }); await openPdf(p, 'toc.pdf'); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Organise pages/ }).click(); await p.waitForSelector('.org-cell'); await axe(p, 'organise');
@@ -268,9 +268,32 @@ await step('pages: organise (rotate, move, delete, extract, merge), page numbers
   p = await newPage({ lang: 'en', width: 900 }); await openPdf(p, 'toc.pdf'); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Numbers and watermark/ }).click(); await p.locator('#st-fmt').selectOption('n/N'); await p.locator('#st-head').fill('Header שלום'); await p.locator('#st-wm').fill('DRAFT'); await axe(p, 'stamp sheet'); await p.getByRole('button', { name: 'Create the file' }).click(); f = await save(p);
   const st = await pdfText(p, f.bytes); if (!/3 \/ 6/.test(st.t) || !/DRAFT/.test(st.t) || !/Header/.test(st.t) || !/Page 3/.test(st.t)) throw new Error(`stamp text: ${st.t.slice(0, 200)}`); await p.context().close();
   p = await newPage({ lang: 'en', width: 900 }); await openPdf(p, 'sample.pdf'); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Smaller file/ }).click(); await p.getByRole('button', { name: /^Smallest/ }).click(); await Promise.race([p.getByText('Your file is ready').waitFor({ timeout: 30000 }), p.getByText('already small').waitFor({ timeout: 30000 })]); await p.context().close();
-  p = await newPage({ lang: 'en', width: 900 }); await p.getByRole('button', { name: /Scan to PDF/ }).click(); await axe(p, 'scan sheet');
-  const jpg = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 600; c.height = 800; const x = c.getContext('2d'); x.fillStyle = '#b8b0a0'; x.fillRect(0, 0, 600, 800); x.fillStyle = '#222'; x.font = '40px sans-serif'; x.fillText('Scan test', 60, 120); const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9)); return [...new Uint8Array(await b.arrayBuffer())]; });
-  await choose(p, p.getByRole('button', { name: /Choose pictures/ }), { name: 'a.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpg) }); await p.getByText('1 pages added').waitFor(); await p.getByRole('button', { name: 'Create PDF' }).click(); f = await save(p); m = await meta(p, f.bytes); if (m.length !== 1) throw new Error('scan pdf'); await p.context().close();
+});
+await step('scanner: live camera finds the page, auto-capture, edges, 2 pages, modes, PDF + PNG, widget route', async () => {
+  const { renderScene, toY4M, encodePng } = await import('../helpers/scene.js'), dir = mkdtempSync(join(tmpdir(), 'pdfos-cam-')), y4m = join(dir, 'cam.y4m');
+  const scene = renderScene({ quad: [{ x: 240, y: 25 }, { x: 570, y: 45 }, { x: 620, y: 575 }, { x: 180, y: 555 }] }); writeFileSync(y4m, toY4M(scene, 20));
+  const cb = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${y4m}`] });
+  try {
+    const ctx = await cb.newContext({ viewport: { width: 390, height: 820 }, permissions: ['camera'], acceptDownloads: true, serviceWorkers: 'block', reducedMotion: 'reduce' }), p = await ctx.newPage();
+    p.on('console', (m) => { if (m.type() === 'error') errors.push(`${m.text()} ${m.location().url}`); }); p.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+    await p.addInitScript(({ ver }) => { localStorage.setItem('pdfos.lang', 'en'); localStorage.setItem('pdfos.seenVersion', ver); localStorage.setItem('pdfos.tour', '1'); }, { ver: VER });
+    await p.goto(`${BASE}#/scan`); await p.getByText('Page found').or(p.getByText('Hold steady...')).waitFor({ timeout: 20000 }); await overflow(p, 'scanner camera'); await axe(p, 'scanner camera');
+    if (!(await p.locator('.cam-frame.found').count())) throw new Error('no outline drawn');
+    await p.getByRole('button', { name: 'Auto capture' }).click(); await p.getByRole('button', { name: /^Done \(1\)/ }).waitFor({ timeout: 20000 }); // auto capture fired by itself
+    await p.getByRole('button', { name: 'Auto capture' }).click(); await p.getByRole('button', { name: 'Take photo' }).click(); await p.getByRole('button', { name: /^Done \(2\)/ }).waitFor({ timeout: 20000 });
+    await p.getByRole('button', { name: /^Done \(2\)/ }).click(); await p.locator('.scan-img').waitFor(); await overflow(p, 'scanner review'); await axe(p, 'scanner review');
+    const paper = await p.evaluate(async () => { const im = document.querySelector('.scan-img'); await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(4, 4, 24, c.height - 8).data; let s = 0, n = 0; for (let i = 0; i < d.length; i += 4) { s += d[i]; n++; } return { mean: s / n, w: c.width, h: c.height }; });
+    if (paper.mean < 235 || paper.h < paper.w) throw new Error(`result not a clean upright page: ${JSON.stringify(paper)}`);
+    await p.getByRole('button', { name: 'Edges' }).click(); await p.locator('.handle').nth(2).focus(); await p.keyboard.press('ArrowLeft'); await axe(p, 'scanner edges'); await p.getByRole('button', { name: 'Result' }).click();
+    await p.getByRole('radio', { name: 'Black and white' }).click(); await p.getByRole('button', { name: 'Rotate right' }).click(); await p.getByRole('button', { name: 'Page 2 of 2' }).click();
+    await p.getByRole('button', { name: 'Save as PDF' }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 60000 }); const f = await download(p, p.getByRole('button', { name: 'Download' }));
+    const n = await p.evaluate(async (arr) => { const { PDFDocument } = await import('./vendor/pdf-lib.esm.min.js'); return (await PDFDocument.load(new Uint8Array(arr))).getPageCount(); }, [...readFileSync(f.path)]); if (n !== 2) throw new Error(`scan pdf pages ${n}`);
+    await p.keyboard.press('Escape'); await p.getByRole('button', { name: 'Save as PNG' }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 60000 }); const z = await download(p, p.getByRole('button', { name: 'Download' }));
+    if (!/\.zip$/.test(z.name) || readFileSync(z.path).subarray(0, 2).toString() !== 'PK') throw new Error(`png export ${z.name}`);
+    await ctx.close();
+    const q = await newPage({ lang: 'en', width: 320 }); await q.goto(`${BASE}#/scan`); await q.getByRole('link', { name: 'Scan' }).waitFor({ state: 'detached' }).catch(() => {}); await q.context().close(); // route opens directly (home-screen shortcut / widget)
+    const h = await newPage({ lang: 'en', width: 320 }); await h.getByRole('link', { name: 'Scan' }).waitFor(); await overflow(h, 'nav with scan'); await h.getByRole('button', { name: 'Scan a document' }).first().click(); await h.waitForURL(/#\/scan/); await h.context().close();
+  } finally { await cb.close(); }
 });
 await step('italic: the Italic button and *markdown italics* are really drawn in an italic font', async () => {
   let p = await newPage({ lang: 'en', width: 900 }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');

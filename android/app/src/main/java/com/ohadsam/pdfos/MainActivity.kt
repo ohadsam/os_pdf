@@ -1,10 +1,13 @@
 package com.ohadsam.pdfos
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -22,6 +25,7 @@ class MainActivity : Activity() {
     lateinit var updater: Updater
     private var chooser: ValueCallback<Array<Uri>>? = null
     private val ids = AtomicInteger(0)
+    private var pendingCamera: PermissionRequest? = null
     @Volatile private var incoming: Incoming? = null
     private data class Incoming(val id: Int, val uri: Uri, val name: String, val mime: String, val size: Long)
 
@@ -54,6 +58,15 @@ class MainActivity : Activity() {
             }
         }
         web.webChromeClient = object : WebChromeClient() {
+            /** The scanner asks for the camera (video only, never the microphone) and only our own page may get it. */
+            override fun onPermissionRequest(request: PermissionRequest) {
+                val video = request.resources.filter { it == PermissionRequest.RESOURCE_VIDEO_CAPTURE }.toTypedArray()
+                if (video.isEmpty() || request.origin.host != HOST) { request.deny(); return }
+                runOnUiThread {
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) request.grant(video)
+                    else { pendingCamera?.deny(); pendingCamera = request; requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_CAMERA) }
+                }
+            }
             override fun onShowFileChooser(view: WebView, cb: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
                 chooser?.onReceiveValue(null); chooser = cb
                 return try {
@@ -61,7 +74,7 @@ class MainActivity : Activity() {
                 } catch (_: Exception) { chooser = null; false }
             }
         }
-        if (savedInstanceState == null) web.loadUrl("https://$HOST/index.html") else web.restoreState(savedInstanceState)
+        if (savedInstanceState == null) web.loadUrl("https://$HOST/index.html" + if (intent?.action == ACTION_SCAN) "#/scan" else "") else web.restoreState(savedInstanceState)
         handle(intent)
     }
 
@@ -69,6 +82,7 @@ class MainActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent); setIntent(intent)
+        if (intent.action == ACTION_SCAN) web.evaluateJavascript("location.hash='#/scan'", null)
         if (handle(intent)) web.evaluateJavascript("dispatchEvent(new Event('pdfos-incoming'))", null)
     }
 
@@ -77,6 +91,12 @@ class MainActivity : Activity() {
         if (requestCode == REQ_FILE) {
             chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); chooser = null
         } else @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        if (requestCode != REQ_CAMERA) { super.onRequestPermissionsResult(requestCode, permissions, grantResults); return }
+        val request = pendingCamera ?: return; pendingCamera = null
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) else request.deny()
     }
 
     @Deprecated("Deprecated in Java")
@@ -117,5 +137,8 @@ class MainActivity : Activity() {
     companion object {
         const val HOST = "appassets.androidplatform.net"
         private const val REQ_FILE = 17
+        private const val REQ_CAMERA = 18
+        /** Sent by the launcher shortcut and the home-screen widget: open straight into the scanner. */
+        const val ACTION_SCAN = "com.ohadsam.pdfos.SCAN"
     }
 }

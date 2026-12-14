@@ -7,6 +7,12 @@
     <!-- In-app update: lets the person approve installing the verified new version of THIS app. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- CAMERA: only for the document scanner (live preview of the page; the picture never leaves the device). Asked when the scanner opens. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- VIBRATE: a short buzz when a page is captured or a file is saved (normal permission, no prompt). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <queries>
         <package android:name="com.whatsapp" />
         <package android:name="com.whatsapp.w4b" />
@@ -30,6 +36,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <!-- "Open with pdfOS" -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -60,6 +67,16 @@
                 <data android:mimeType="image/jpeg" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".ScanWidget"
+            android:exported="true"
+            android:label="@string/widget_scan_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/scan_widget_info" />
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"

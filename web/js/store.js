@@ -33,3 +33,9 @@ export const getNight = () => get('night') === '1';
 export const setNight = (on) => set('night', on ? '1' : '0');
 export const getTourSeen = () => get('tour') === '1';
 export const setTourSeen = () => set('tour', '1');
+
+/** Vibration feedback (on by default) and the scanner's auto-capture choice. */
+export const getHaptics = () => get('haptics') !== '0';
+export const setHaptics = (on) => set('haptics', on ? '1' : '0');
+export const getScanAuto = () => get('scanAuto') === '1';
+export const setScanAuto = (on) => set('scanAuto', on ? '1' : '0');

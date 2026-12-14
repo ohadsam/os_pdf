@@ -20,3 +20,5 @@ export function takeIncoming() { try { const j = B()?.takeIncoming(); return j ?
 export const startUpdate = () => { try { B()?.startUpdate(); return true; } catch { return false; } };
 export const cancelUpdate = () => { try { B()?.cancelUpdate(); } catch { /* ignore */ } };
 export const openExternal = (url) => { try { return !!B()?.openExternal(url); } catch { return false; } };
+/** A short system vibration: 'tap' | 'ok' | 'warn'. false when not in the app. */
+export const hapticNative = (kind) => { const b = B(); if (!b || typeof b.haptic !== 'function') return false; try { return !!b.haptic(kind); } catch { return false; } };

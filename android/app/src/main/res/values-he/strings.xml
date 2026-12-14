@@ -2,4 +2,8 @@
     <string name="app_name">pdfOS</string>
     <string name="chooser_title">שליחה באמצעות</string>
     <string name="no_app">לא נמצאה אפליקציה לפעולה הזו</string>
+    <string name="shortcut_scan">סריקה</string>
+    <string name="shortcut_scan_long">סריקת מסמך</string>
+    <string name="widget_scan_label">סריקה</string>
+    <string name="widget_scan_desc">לחיצה אחת פותחת את pdfOS בסורק המסמכים</string>
 </resources>

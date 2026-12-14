@@ -104,3 +104,14 @@ html[data-text=large]{font-size:125%}
 /* night reading */
 .viewer.night{background:#0d0c0c}.viewer.night .pagebox{box-shadow:0 0 0 1px #333}.viewer.night .pagebox canvas{filter:invert(1) hue-rotate(180deg)}
 .pagebox .hit{position:absolute;background:rgba(255,213,0,.45);mix-blend-mode:multiply;border-radius:2px;pointer-events:none}
+/* document scanner */
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}.scan-cta{background:var(--ink);color:var(--bg)}
+.scan{display:flex;flex-direction:column;gap:12px;padding:12px;max-inline-size:760px;margin-inline:auto}.scan-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cam-frame,.edges{position:relative;inline-size:100%;background:#000;border-radius:12px;overflow:hidden;direction:ltr;aspect-ratio:4/3;max-block-size:62vh;margin-inline:auto}
+.cam-video,.edges img{display:block;inline-size:100%;block-size:100%;object-fit:fill}.cam-ov{position:absolute;inset:0;inline-size:100%;block-size:100%;pointer-events:none}
+.cam-poly{fill:rgba(15,160,110,.18);stroke:#3ddc97;stroke-width:.008;vector-effect:non-scaling-stroke;stroke-linejoin:round}.cam-frame:not(.found) .cam-poly{display:none}
+.cam-frame.flash::after{content:"";position:absolute;inset:0;background:#fff;opacity:.7}.cam-status{text-align:center;color:var(--muted);min-block-size:1.4em}
+.cam-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}.shoot{inline-size:72px;block-size:72px;border-radius:50%;border:4px solid var(--surface);outline:3px solid var(--brand);background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;cursor:pointer}.shoot:disabled{opacity:.5}.shoot .ic{inline-size:30px;block-size:30px}
+.scan-stage{display:flex;flex-direction:column;gap:8px;align-items:center}.scan-img{max-inline-size:100%;max-block-size:60vh;border-radius:6px;box-shadow:var(--shadow);background:#fff}
+.edges .handle{position:absolute;inline-size:44px;block-size:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #3ddc97;background:rgba(0,0,0,.25);touch-action:none;cursor:grab;padding:0}.edges .handle:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.scan-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.strip{display:flex;gap:8px;overflow-x:auto;padding-block:4px}.thumb{flex:none;inline-size:56px;block-size:76px;padding:0;border:2px solid var(--line);border-radius:6px;background:var(--surface);overflow:hidden;cursor:pointer}.thumb.cur{border-color:var(--brand)}.thumb img{inline-size:100%;block-size:100%;object-fit:cover}

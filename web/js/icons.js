@@ -16,6 +16,7 @@ const P = {
   toc: 'M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11', expand: 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4', swap: 'M4 8h14l-3-3M20 16H6l3 3',
   italic: 'M10 4h8M6 20h8M14 4l-4 16',
   bold: 'M7 4h6a3.5 3.5 0 0 1 0 7H7zM7 11h7a3.5 3.5 0 0 1 0 7H7z', alignL: 'M4 6h16M4 10h10M4 14h16M4 18h10', alignC: 'M4 6h16M7 10h10M4 14h16M7 18h10', alignR: 'M4 6h16M10 10h10M4 14h16M10 18h10', alignA: 'M4 6h16M4 10h10M4 14h16M20 18H10M12 16l-2 2 2 2', bookmark: 'M6 3h12v18l-6-4-6 4z', style: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
+  scan: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10', camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7', sound: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11', play: 'M7 4l12 8-12 8z', pause: 'M7 4h4v16H7zM13 4h4v16h-4z', stop: 'M6 6h12v12H6z',
   print: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5',
 };
 export function icon(name, cls = '') {

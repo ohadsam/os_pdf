@@ -8,7 +8,6 @@ import { detectKind, convertToPdf } from '../convert/toPdf.js';
 import { openSheet } from './sheet.js';
 import { updateBanner } from './updateUi.js';
 import { run } from './viewer.js';
-import { scanSheet } from './scan.js';
 import { getSafeOpen } from '../store.js';
 const ERR = { 'not-pdf': 'err.notPdf', 'too-big': 'err.tooBig', broken: 'err.broken', password: 'err.password' };
 /** Opens a File/{name,bytes}: a PDF opens in the viewer, any other supported type is offered for conversion. */
@@ -39,8 +38,8 @@ export function homePage(main, update) {
   drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer?.files?.[0]; if (f) openAny(f); });
   const tile = (ic, title, hint, fn) => h('button', { class: 'tile', type: 'button', onclick: fn }, icon(ic), h('b', null, title), h('span', null, hint));
   setChildren(main, h('section', { class: 'page' }, update && updateBanner(update),
-    h('div', { class: 'hero' }, h('h1', null, t('home.title')), h('p', { class: 'lead' }, t('home.lead')), h('button', { class: 'btn btn-primary', type: 'button', onclick: choose }, icon('open'), t('home.open')),
+    h('div', { class: 'hero' }, h('h1', null, t('home.title')), h('p', { class: 'lead' }, t('home.lead')), h('div', { class: 'hero-actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: choose }, icon('open'), t('home.open')), h('button', { class: 'btn btn-primary scan-cta', type: 'button', onclick: () => go('/scan') }, icon('scan'), t('home.scan'))),
       cur.pdf && h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('/view') }, icon('file'), t('home.continue', { name: cur.name.slice(0, 30) }))),
-    h('div', { class: 'tiles' }, tile('edit', t('home.write'), t('home.writeHint'), () => go('/write')), tile('convert', t('home.convert'), t('home.convertHint'), () => go('/convert')), tile('copy', t('home.merge'), t('home.mergeHint'), mergeFiles), tile('image', t('home.scan'), t('home.scanHint'), scanSheet), tile('stamp', t('home.templates'), t('home.templatesHint'), () => go('/templates')), tile('book', t('home.guide'), t('home.guideHint'), () => go('/guide'))),
+    h('div', { class: 'tiles' }, tile('edit', t('home.write'), t('home.writeHint'), () => go('/write')), tile('convert', t('home.convert'), t('home.convertHint'), () => go('/convert')), tile('copy', t('home.merge'), t('home.mergeHint'), mergeFiles), tile('scan', t('home.scan'), t('home.scanHint'), () => go('/scan')), tile('stamp', t('home.templates'), t('home.templatesHint'), () => go('/templates')), tile('book', t('home.guide'), t('home.guideHint'), () => go('/guide'))),
     matchMedia('(pointer:fine)').matches && drop, h('p', { class: 'muted' }, icon('lock'), ' ', t('home.privacy'))));
 }

@@ -30,4 +30,9 @@ class BridgeLimitsTest {
         assertTrue(BridgeLimits.paperOk("a4")); assertTrue(BridgeLimits.paperOk("letter")); assertFalse(BridgeLimits.paperOk("a0")); assertFalse(BridgeLimits.paperOk(""))
         assertTrue(BridgeLimits.looksPdf("%PDF-1.7\n".toByteArray())); assertFalse(BridgeLimits.looksPdf("<html>......".toByteArray())); assertFalse(BridgeLimits.looksPdf(ByteArray(3)))
     }
+
+    @Test
+    fun hapticKindsAreFixed() {
+        assertTrue(BridgeLimits.hapticOk("tap")); assertTrue(BridgeLimits.hapticOk("warn")); assertFalse(BridgeLimits.hapticOk("")); assertFalse(BridgeLimits.hapticOk("buzz forever"))
+    }
 }

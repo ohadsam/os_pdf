@@ -29,6 +29,9 @@ object BridgeLimits {
         return "$stem.$ext"
     }
 
+    val HAPTICS = setOf("tap", "ok", "warn")
+    fun hapticOk(k: String) = k in HAPTICS
+
     val PAPERS = setOf("a4", "a5", "letter", "legal")
     fun paperOk(p: String) = p in PAPERS
     fun looksPdf(b: ByteArray) = b.size > 8 && b[0] == 0x25.toByte() && b[1] == 0x50.toByte() && b[2] == 0x44.toByte() && b[3] == 0x46.toByte()

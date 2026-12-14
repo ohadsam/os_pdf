@@ -1,5 +1,4 @@
-// Scan to PDF: turns phone photos of paper into clean pages. The maths is pure (levels + Otsu threshold on a gray histogram); the canvas part only moves pixels.
-export const MODES = ['photo', 'document', 'bw'];
+// Image-size guard and the small histogram helpers (levels + Otsu) shared by the scanner (docscan.js). Pure.
 export const MAX_PIXELS_IN = 40e6;
 /** Width and height from the file header (PNG IHDR / JPEG SOF) without decoding - so a "decompression bomb" is refused before the browser allocates memory. null = unreadable. */
 export function imageSize(b) {
@@ -23,12 +22,4 @@ export function enhance(d, mode) {
     d[i] = d[i + 1] = d[i + 2] = v;
   }
   return d;
-}
-/** Picture bytes -> enhanced JPEG bytes (max 2200 px on the long side). Browser only. */
-export async function enhanceImage(bytes, mime, mode) {
-  checkImage(bytes);
-  const bmp = await createImageBitmap(new Blob([bytes], { type: mime })), k = Math.min(1, 2200 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
-  const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
-  if (mode !== 'photo') { const im = ctx.getImageData(0, 0, c.width, c.height); enhance(im.data, mode); ctx.putImageData(im, 0, 0); }
-  const blob = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('broken'))), 'image/jpeg', mode === 'bw' ? 0.8 : 0.85)); c.width = c.height = 1; return new Uint8Array(await blob.arrayBuffer());
 }
