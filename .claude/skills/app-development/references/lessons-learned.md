@@ -31,3 +31,12 @@ Welcome/empty states with art · Settings (collapsed sections, one-line summarie
 | Motion in screenshots | animated charts caught half-grown in the tour | run the journey with `reducedMotion: 'reduce'` |
 | Auto start | a movement detector must tell travel from GPS wander | require distance, speed AND straightness over a short window, ignore inaccurate fixes, back-date to the first qualifying fix, always offer "start now" and fall back when there is no GPS |
 
+
+## From pdfOS 0.2 - 0.3 (2026-12-14)
+* **Never hard-code the app version in e2e tests.** Every version bump re-opened What's New and broke every step (a sheet covered the page). Read `web/version.json` / `web/changelog.json` in the test and derive "the next version" for update stubs.
+* **A first-run tour is a dialog**: the "What's New is not shown on first run" test must look for that text, not for "any dialog".
+* **Fuzz every parser** with a seeded byte-damage test (`tests/unit/fuzz.test.js`): it found a real hang (a regex scanning the rest of the text for every `[`). Use sticky regexes with `lastIndex`, never `slice(i)` inside a loop, and bound every scan.
+* **Refuse picture "decompression bombs" before decoding**: read width x height from the PNG/JPEG header (`convert/scan.js imageSize`) and cap the pixel count; `createImageBitmap` allocates first and asks later.
+* **A reviewer pass by a fresh agent** over the whole diff (security + correctness) is cheap and catches what the author's own five reviews miss; run it before the final push.
+* **Sticky headers and `scrollIntoView`**: give targets `scroll-margin-block-start` equal to the sticky bars, and define "current page" as the top-most page that is at least 45% visible.
+* **Resizable side panels in RTL**: compute the physical side once (`rtl === swapped`) and derive drag direction and arrow keys from it; give the separator `aria-valuenow/min/max` (axe requires them for a focusable separator).
