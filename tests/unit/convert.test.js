@@ -123,3 +123,11 @@ test('image header size is read without decoding, and huge pictures are refused'
   const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 11, 8, 0x03, 0x20, 0x02, 0x58, 3, 0, 0, 0, 0, 0]); assert.deepEqual(imageSize(jpg), { w: 600, h: 800 });
   const bomb = new Uint8Array(png); bomb.set([0, 0, 0x75, 0x30, 0, 0, 0x75, 0x30], 16); assert.throws(() => checkImage(bomb), /too-big/); assert.throws(() => checkImage(new Uint8Array([1, 2, 3])), /too-big/); assert.equal(checkImage(png).w, 600);
 });
+
+test('organize keeps shared resources shared (no per-page copies) and pen strokes keep both ends', async () => {
+  const lib = await import('../../web/vendor/pdf-lib.esm.min.js'), { buildFrom } = await import('../../web/js/pdf/organize.js');
+  const d = await lib.PDFDocument.create(), f = await d.embedFont(lib.StandardFonts.Helvetica); for (let i = 0; i < 30; i++) d.addPage([200, 200]).drawText(`p${i}`, { font: f, size: 12 });
+  const bytes = await d.save({ useObjectStreams: false }), out = await buildFrom(lib, [bytes], Array.from({ length: 30 }, (_, i) => ({ src: 0, n: i + 1, rot: 0 }))), count = async (b) => { let n = 0; for (const [, o] of (await lib.PDFDocument.load(b)).context.enumerateIndirectObjects()) if (o instanceof lib.PDFDict && o.get(lib.PDFName.of('BaseFont'))) n++; return n; };
+  assert.equal(await count(out), 1);
+  const twice = await lib.PDFDocument.load(await buildFrom(lib, [bytes], [{ src: 0, n: 1, rot: 0 }, { src: 0, n: 1, rot: 90 }])); assert.deepEqual(twice.getPages().map((p) => p.getRotation().angle), [0, 90]);
+});

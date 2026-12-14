@@ -18,7 +18,7 @@ export async function stampPdf(bytes, o) {
     pg.drawText(safe(ln.text), { x, y, size, font, color, rotate: degrees(rot) });
   };
   pages.forEach((pg, i) => {
-    if (o.header) put(pg, o.header, 10, 'tc'); if (o.footer) put(pg, o.footer, 10, o.numbers && o.numbers.pos === 'bc' ? 'bl' : 'bc');
+    if (o.header) put(pg, o.header, 10, o.numbers && o.numbers.pos === 'tc' ? 'tl' : 'tc'); if (o.footer) put(pg, o.footer, 10, o.numbers && o.numbers.pos === 'bc' ? 'bl' : 'bc');
     if (o.numbers) put(pg, numberText(o.numbers.fmt, i + (o.numbers.start || 1), total + (o.numbers.start || 1) - 1, o.lang), 11, POSITIONS.includes(o.numbers.pos) ? o.numbers.pos : 'bc');
     if (o.watermark) { const { width: W, height: H } = pg.getSize(), size = Math.min(W, H) / 6, lay = layoutText({ text: o.watermark, size, align: 'left', w: 0 }, (s) => font.widthOfTextAtSize(safe(s), size), W), ln = lay.lines[0]; if (ln?.text.trim()) { const a = Math.atan2(H, W) * 0.9; pg.drawText(safe(ln.text), { x: W / 2 - (lay.width / 2) * Math.cos(a), y: H / 2 - (lay.width / 2) * Math.sin(a) - size / 3, size, font, color: rgb(0.6, 0.6, 0.6), opacity: 0.28, rotate: degrees((a * 180) / Math.PI) }); } }
   });

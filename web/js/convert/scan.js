@@ -1,6 +1,6 @@
 // Scan to PDF: turns phone photos of paper into clean pages. The maths is pure (levels + Otsu threshold on a gray histogram); the canvas part only moves pixels.
 export const MODES = ['photo', 'document', 'bw'];
-export const MAX_PIXELS_IN = 100e6;
+export const MAX_PIXELS_IN = 40e6;
 /** Width and height from the file header (PNG IHDR / JPEG SOF) without decoding - so a "decompression bomb" is refused before the browser allocates memory. null = unreadable. */
 export function imageSize(b) {
   if (b.length > 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return { w: ((b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19]) >>> 0, h: ((b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23]) >>> 0 };

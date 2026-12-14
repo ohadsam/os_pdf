@@ -49,12 +49,12 @@ export function dataToBytes(d) { const m = /^data:(image\/(?:png|jpeg));base64,(
 export const exportTemplates = () => JSON.stringify({ app: 'pdfos', kind: 'templates', v: 1, templates: getTemplates() });
 /** Merges a backup into the saved templates (skips duplicates, respects the limit). @returns {{added:number, skipped:number}|null} null = not a pdfOS backup */
 export function importTemplates(text) {
-  let d; try { if (String(text).length > 4e6) return null; d = JSON.parse(text); } catch { return null; }
+  let d; try { if (String(text).length > 14e6) return null; d = JSON.parse(text); } catch { return null; }
   if (!d || d.app !== 'pdfos' || d.kind !== 'templates' || !Array.isArray(d.templates)) return null;
   const list = getTemplates(), key = (x) => `${x.kind}|${x.field || ''}|${x.name}|${x.value || ''}|${(x.data || '').slice(-64)}`, have = new Set(list.map(key)); let added = 0, skipped = 0;
   for (const raw of d.templates.slice(0, 200)) {
     const s = sanitizeTemplate({ ...raw, id: newId() }); if (!s || have.has(key(s)) || list.length >= MAX_TEMPLATES) { skipped++; continue; }
     list.push(s); have.add(key(s)); added++;
   }
-  save(list); return { added, skipped };
+  if (!save(list)) return null; return { added, skipped };
 }
