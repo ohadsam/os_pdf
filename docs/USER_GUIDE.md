@@ -17,3 +17,13 @@
 15. **Print.** In the viewer tap Print: paper size, orientation, pages per sheet (1, 2, 4, 6, 9), colour / grayscale / black and white, quality (draft saves ink), margins, scaling and page range. On Android the system print dialog opens; in a browser the print-ready PDF opens in a new tab. "Save a print-ready file" keeps it.
 16. **More conversions.** To PDF: HTML, Markdown, PowerPoint (pptx, and ppt as text). From PDF: HTML, Markdown, PowerPoint (each page becomes a slide picture).
 17. **Search.** The magnifier at the top (or press `/`) searches features, templates, guide steps and the text inside the open file; tap a result to go there.
+
+## New in 0.3.0
+18. **Navigation panel.** In an open file tap **Navigate**: the file's table of contents and its pages (thumbnails). It opens on the reading side (right in Hebrew, left in English). Use the buttons at its top to move it to the other side, widen or narrow it (you can also drag its edge, or use the arrow keys while the edge is focused) and to hide it completely; **Navigate** brings it back. On a phone it opens as a drawer from the bottom.
+19. **Mark up.** In Edit, the **Mark up** tool: highlight, underline, strike-through and pen. Drag on the page; tap the tool again to stop. **Black out** hides information for real: those pages are saved as pictures, so the text underneath is gone from the file.
+20. **Organise pages.** More -> Organise pages: tap pages to select, then rotate, delete, move earlier or later, or extract them into a new file. **Add a file** appends pages from another PDF. On the home screen **Merge PDFs** starts the same screen with several files.
+21. **Numbers and watermark, smaller file.** More -> Numbers and watermark (page numbers, header, footer, a diagonal watermark such as DRAFT). More -> Smaller file saves every page as a lower-quality picture (text is no longer selectable).
+22. **Scan to PDF.** Home -> Scan to PDF: photograph pages or pick pictures, choose As photographed / Clean document / Black and white, and create one PDF.
+23. **Italic, templates for writing, night reading.** The Style panel has an Italic button; in New document, "Start from a template" offers a letter, CV, invoice, meeting notes, checklist and report; More -> Night reading darkens pages. When you open a search result, the words are highlighted on the page.
+24. **Safety and comfort.** A yellow bar warns when a file contains scripts, launch actions or attachments, with a **Safe copy** button. Settings -> Protected mode opens every file as a safe copy. Settings -> Reading comfort has larger text and high contrast. Templates -> Back up and restore saves all templates in one file. About -> Diagnostics shows local facts for support (nothing is sent).
+

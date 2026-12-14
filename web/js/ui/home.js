@@ -9,12 +9,13 @@ import { openSheet } from './sheet.js';
 import { updateBanner } from './updateUi.js';
 import { run } from './viewer.js';
 import { scanSheet } from './scan.js';
+import { getSafeOpen } from '../store.js';
 const ERR = { 'not-pdf': 'err.notPdf', 'too-big': 'err.tooBig', broken: 'err.broken', password: 'err.password' };
 /** Opens a File/{name,bytes}: a PDF opens in the viewer, any other supported type is offered for conversion. */
 export async function openAny(file) {
   try {
     const f = file instanceof File ? await readFile(file) : file, kind = detectKind(f.name, f.bytes);
-    if (kind === 'pdf') { await openDoc(f.name, f.bytes, askPassword); go('/view'); return; }
+    if (kind === 'pdf') { await openDoc(f.name, f.bytes, askPassword); if (getSafeOpen()) { const { safeCopy } = await import('../convert/fromPdf.js'), s = await safeCopy(cur.pdf, f.name); await openDoc(s.name, s.bytes, askPassword); toast(t('set.safeOpened')); } go('/view'); return; }
     if (kind === 'md') { const { setDraft } = await import('./compose.js'); setDraft({ name: f.name.replace(/\.[^.]+$/, ''), text: new TextDecoder().decode(f.bytes).replace(/^\ufeff/, ''), images: {} }); go('/write'); return; }
     if (!kind) { toast(t('err.unsupported')); return; }
     await run(t('c.converting'), async () => { const r = await convertToPdf([f]); return { ...r, mime: 'application/pdf' }; }, true);

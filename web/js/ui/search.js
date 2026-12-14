@@ -30,7 +30,7 @@ export function searchPage(main) {
     const draw = (hits, searching) => setChildren(out,
       group(t('s.features'), feats.map((f) => row(f.ic, f.title, f.hint, () => runFeature(f)))), group(t('s.templates'), tpls.map((x) => row(x.data ? 'image' : 'stamp', x.name, x.value?.slice(0, 60), () => go('/templates')))),
       group(t('s.guide'), steps.map((f) => row('book', f.title, null, () => go('/guide')))),
-      cur.pdf && group(t('s.inFile', { name: cur.name }), hits.map((r) => row('file', t('s.page', { n: r.page }), r.snippet, () => { cur.jump = r.page; go('/view'); }))),
+      cur.pdf && group(t('s.inFile', { name: cur.name }), hits.map((r) => row('file', t('s.page', { n: r.page }), r.snippet, () => { cur.jump = r.page; cur.find = { q, pages: hits.map((x) => x.page) }; go('/view'); }))),
       searching && h('p', { class: 'muted' }, t('s.searching')), !searching && !feats.length && !tpls.length && !steps.length && !hits.length && h('p', { class: 'note' }, t('s.none', { q })));
     draw([], !!cur.pdf);
     if (cur.pdf) { try { const hits = searchText(q, await fileText()); if (my === seq) draw(hits, false); } catch { if (my === seq) draw([], false); } }

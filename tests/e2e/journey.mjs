@@ -10,7 +10,7 @@ const seed = { templates: [{ id: 'aaaa1111', kind: 'text', name: 'Name', field: 
 for (const lang of ['he', 'en']) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, reducedMotion: 'reduce', serviceWorkers: 'block' }), p = await ctx.newPage();
   await ctx.route('https://api.github.com/**', (r) => r.fulfill({ json: { name: 'v0.1.0 (build 1)', body: '' } }));
-  await p.addInitScript(({ lang, seed }) => { if (!localStorage.getItem('pdfos.lang')) { localStorage.setItem('pdfos.lang', lang); localStorage.setItem('pdfos.seenVersion', '0.2.0'); localStorage.setItem('pdfos.theme', 'light'); localStorage.setItem('pdfos.templates', JSON.stringify(seed.templates)); } }, { lang, seed });
+  await p.addInitScript(({ lang, seed }) => { if (!localStorage.getItem('pdfos.lang')) { localStorage.setItem('pdfos.lang', lang); localStorage.setItem('pdfos.seenVersion', '0.3.0'); localStorage.setItem('pdfos.theme', 'light'); localStorage.setItem('pdfos.templates', JSON.stringify(seed.templates)); } }, { lang, seed });
   const shot = async (name, gid) => { await p.waitForTimeout(450); await p.screenshot({ path: `${out}/${lang}-${name}.png` }); if (guide && gid) await p.screenshot({ path: `${guide}/${lang}-${gid}.jpg`, type: 'jpeg', quality: 72 }); };
   const L = (he, en) => (lang === 'he' ? he : en), choose = async (btn, f) => { const [fc] = await Promise.all([p.waitForEvent('filechooser'), btn.click()]); await fc.setFiles(f); };
   await p.goto(BASE); await p.waitForSelector('h1'); await shot('01-home', 'open');
@@ -29,6 +29,10 @@ for (const lang of ['he', 'en']) {
   await p.goto(`${BASE}#/search`); await p.locator('#q').fill(L('חתימה', 'sign')); await p.waitForTimeout(500); await shot('14-search', 'search');
   await p.goto(`${BASE}#/view`); await p.getByRole('button', { name: L('עריכה', 'Edit') }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: L('טקסט', 'Text') }).click(); await p.locator('#txt-in').fill(L('שלום עולם\nHello', 'Hello world\nשלום')); await p.getByRole('button', { name: L('אישור', 'OK') }).click(); await p.waitForSelector('.it.text');
   await p.getByRole('button', { name: L('עיצוב', 'Style') }).click(); await p.getByRole('button', { name: L('מודגש', 'Bold') }).click(); await shot('15-style', 'style');
+  await p.goto(BASE); await p.waitForSelector('h1'); await choose(p.getByRole('button', { name: L('פתיחת קובץ', 'Open a file') }), 'tests/fixtures/toc.pdf'); await p.waitForSelector('.pagebox canvas'); await p.getByRole('button', { name: L('ניווט', 'Navigate') }).click(); await p.waitForTimeout(400); await shot('16-nav', 'nav');
+  await p.getByRole('button', { name: L('ניווט', 'Navigate') }).click(); await p.getByRole('button', { name: L('עוד', 'More') }).click(); await p.getByRole('button', { name: L('סידור עמודים', 'Organise pages') }).click(); await p.waitForSelector('.org-cell canvas'); await p.waitForTimeout(600); await shot('17-organize', 'pages');
+  await p.goto(BASE); await p.waitForSelector('h1'); await choose(p.getByRole('button', { name: L('פתיחת קובץ', 'Open a file') }), 'tests/fixtures/sample.pdf'); await p.waitForSelector('.pagebox canvas'); await p.getByRole('button', { name: L('עריכה', 'Edit') }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: L('סימון', 'Mark up') }).click(); await shot('18-mark', 'mark'); await p.keyboard.press('Escape');
+  await p.goto(BASE); await p.waitForSelector('h1'); await p.getByRole('button', { name: L('סריקה ל-PDF', 'Scan to PDF') }).click(); await shot('19-scan', 'scan'); await p.keyboard.press('Escape');
   await ctx.close();
 }
 await browser.close(); srv.close(); console.log(`screens written to ${out}${guide ? ` and guide images to ${guide}` : ''}`);

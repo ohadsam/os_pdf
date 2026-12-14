@@ -2,6 +2,25 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.3.0
+
+_2026-12-14_
+
+- en: Navigation panel in the viewer: contents and page thumbnails, on the reading side. Move it to the other side, widen or narrow it, or hide it.
+- en: Mark up: highlight, underline, strike-through, pen - and Black out, which really removes the hidden text from the file.
+- en: Organise pages: rotate, delete, move, extract, add pages from other files. Merge PDFs from the home screen.
+- en: Page numbers, header, footer and watermark; a smaller file; scan paper to a clean PDF with the camera.
+- en: Italic text; letter, CV, invoice and notes templates in the writer; night reading; search hits highlighted on the page.
+- en: Safer: warning for scripts and attachments, optional protected mode (safe copy), damaged-file tests for every reader.
+- en: Comfort: larger text, high contrast, first-run tour, template backup and restore, local diagnostics.
+- he: תפריט ניווט בצפייה: תוכן עניינים ותמונות עמודים, בצד הקריאה. אפשר להעביר לצד השני, להרחיב, לצמצם או להסתיר.
+- he: סימון: מרקר, קו תחתון, קו חוצה, עט - והשחרה שמסירה באמת את הטקסט המוסתר מהקובץ.
+- he: סידור עמודים: סיבוב, מחיקה, הזזה, חילוץ והוספה מקבצים אחרים. מיזוג קבצי PDF מהמסך הראשי.
+- he: מספרי עמודים, כותרות וסימן מים; קובץ קטן יותר; סריקת נייר ל-PDF נקי בעזרת המצלמה.
+- he: טקסט נטוי; תבניות למכתב, קורות חיים, חשבונית וסיכום פגישה; קריאה בלילה; תוצאות חיפוש מודגשות על העמוד.
+- he: בטוח יותר: אזהרה על סקריפטים וקבצים מצורפים, מצב מוגן אופציונלי (עותק בטוח), בדיקות קבצים פגומים לכל הקוראים.
+- he: נוחות: טקסט גדול, ניגודיות גבוהה, סיור ראשון, גיבוי ושחזור תבניות ואבחון מקומי.
+
 ## 0.2.0
 
 _2026-12-14_

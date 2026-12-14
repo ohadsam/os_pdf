@@ -1,7 +1,9 @@
 // Browser-side image helpers: downscale a picked picture to a small PNG/JPEG data URL that fits a template, crop transparent margins of a drawing.
 import { MAX_IMG_CHARS } from '../templates.js';
+import { checkImage } from '../convert/scan.js';
 export async function fileToDataUrl(file, maxDim = 700) {
   if (!/^image\/(png|jpeg)$/.test(file.type) && !/\.(png|jpe?g)$/i.test(file.name)) throw new Error('type');
+  checkImage(new Uint8Array(await file.slice(0, 262144).arrayBuffer())); // refuse a decompression bomb before decoding
   const bmp = await createImageBitmap(file), png = /png$/i.test(file.type) || /\.png$/i.test(file.name);
   for (let dim = maxDim; dim >= 200; dim = Math.floor(dim * 0.7)) {
     const k = Math.min(1, dim / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));

@@ -1,5 +1,27 @@
 [
   {
+    "v": "0.3.0",
+    "date": "2026-12-14",
+    "en": [
+      "Navigation panel in the viewer: contents and page thumbnails, on the reading side. Move it to the other side, widen or narrow it, or hide it.",
+      "Mark up: highlight, underline, strike-through, pen - and Black out, which really removes the hidden text from the file.",
+      "Organise pages: rotate, delete, move, extract, add pages from other files. Merge PDFs from the home screen.",
+      "Page numbers, header, footer and watermark; a smaller file; scan paper to a clean PDF with the camera.",
+      "Italic text; letter, CV, invoice and notes templates in the writer; night reading; search hits highlighted on the page.",
+      "Safer: warning for scripts and attachments, optional protected mode (safe copy), damaged-file tests for every reader.",
+      "Comfort: larger text, high contrast, first-run tour, template backup and restore, local diagnostics."
+    ],
+    "he": [
+      "תפריט ניווט בצפייה: תוכן עניינים ותמונות עמודים, בצד הקריאה. אפשר להעביר לצד השני, להרחיב, לצמצם או להסתיר.",
+      "סימון: מרקר, קו תחתון, קו חוצה, עט - והשחרה שמסירה באמת את הטקסט המוסתר מהקובץ.",
+      "סידור עמודים: סיבוב, מחיקה, הזזה, חילוץ והוספה מקבצים אחרים. מיזוג קבצי PDF מהמסך הראשי.",
+      "מספרי עמודים, כותרות וסימן מים; קובץ קטן יותר; סריקת נייר ל-PDF נקי בעזרת המצלמה.",
+      "טקסט נטוי; תבניות למכתב, קורות חיים, חשבונית וסיכום פגישה; קריאה בלילה; תוצאות חיפוש מודגשות על העמוד.",
+      "בטוח יותר: אזהרה על סקריפטים וקבצים מצורפים, מצב מוגן אופציונלי (עותק בטוח), בדיקות קבצים פגומים לכל הקוראים.",
+      "נוחות: טקסט גדול, ניגודיות גבוהה, סיור ראשון, גיבוי ושחזור תבניות ואבחון מקומי."
+    ]
+  },
+  {
     "v": "0.2.0",
     "date": "2026-12-14",
     "en": [

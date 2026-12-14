@@ -10,13 +10,13 @@ import { buildFrom, moveSelected, turn, MAX_PAGES_OUT } from '../pdf/organize.js
 import { run } from './viewer.js';
 import { confirmSheet } from './sheet.js';
 import { go } from '../router.js';
-let io = null, alive = false;
-export function unmountOrganize() { alive = false; io?.disconnect(); io = null; }
+let io = null, alive = false, held = [];
+export function unmountOrganize() { alive = false; io?.disconnect(); io = null; for (const s of held) if (!s.own) { try { s.pdf.destroy(); } catch { /* already gone */ } } held = []; }
 const uid = () => Math.random().toString(36).slice(2, 9);
 export async function organizePage(main) {
   if (!cur.pdf) { go('/'); return; }
   alive = true; const sources = [{ name: cur.name, bytes: cur.bytes, pdf: cur.pdf, sizes: cur.sizes.length ? cur.sizes : await pageSizes(cur.pdf), own: true }];
-  let entries = sources[0].sizes.map((s, i) => ({ id: uid(), src: 0, n: i + 1, rot: 0 })), sel = new Set(), hist = [], q = Promise.resolve();
+  held = sources; let entries = sources[0].sizes.map((s, i) => ({ id: uid(), src: 0, n: i + 1, rot: 0 })), sel = new Set(), hist = [], q = Promise.resolve();
   const grid = h('div', { class: 'org-grid', role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': t('o.pages') }), info = h('p', { class: 'muted', role: 'status' });
   const snap = () => { hist.push(entries.map((e) => ({ ...e }))); if (hist.length > 40) hist.shift(); };
   const bt = (ic, label, fn, id) => h('button', { class: 'tb', type: 'button', onclick: fn, 'aria-label': label, 'data-act': id }, icon(ic), h('span', null, label));

@@ -115,3 +115,11 @@ test('scan: levels stretch a grey page, Otsu separates ink from paper, modes beh
   const bw = enhance(px(vals), 'bw'); assert.equal(bw[0], 255); assert.equal(bw[200 * 4], 0);
   const doc = enhance(px(vals), 'document'); assert.ok(doc[0] > 200, `paper should turn near white, got ${doc[0]}`); const same = px(vals); assert.deepEqual(enhance(same, 'photo'), px(vals));
 });
+
+test('image header size is read without decoding, and huge pictures are refused', async () => {
+  const { imageSize, checkImage } = await import('../../web/js/convert/scan.js');
+  const png = new Uint8Array(33); png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0x02, 0x58, 0, 0, 0x03, 0x20]);
+  assert.deepEqual(imageSize(png), { w: 600, h: 800 });
+  const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 11, 8, 0x03, 0x20, 0x02, 0x58, 3, 0, 0, 0, 0, 0]); assert.deepEqual(imageSize(jpg), { w: 600, h: 800 });
+  const bomb = new Uint8Array(png); bomb.set([0, 0, 0x75, 0x30, 0, 0, 0x75, 0x30], 16); assert.throws(() => checkImage(bomb), /too-big/); assert.throws(() => checkImage(new Uint8Array([1, 2, 3])), /too-big/); assert.equal(checkImage(png).w, 600);
+});

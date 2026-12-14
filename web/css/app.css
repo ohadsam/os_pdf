@@ -103,3 +103,4 @@ html[data-text=large]{font-size:125%}
 .org-thumb{display:flex;align-items:center;justify-content:center;inline-size:100%;block-size:140px;overflow:hidden}.org-thumb canvas{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .15s}.org-n{font-weight:700}
 /* night reading */
 .viewer.night{background:#0d0c0c}.viewer.night .pagebox{box-shadow:0 0 0 1px #333}.viewer.night .pagebox canvas{filter:invert(1) hue-rotate(180deg)}
+.pagebox .hit{position:absolute;background:rgba(255,213,0,.45);mix-blend-mode:multiply;border-radius:2px;pointer-events:none}

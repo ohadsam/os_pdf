@@ -1,9 +1,9 @@
 // The document currently open (bytes, pdf.js handle, additions made in the editor) and file intake (picker, drag-drop, "open with"). UI-free except the hidden file input.
 import { openPdf, MAX_BYTES } from './pdf/engine.js';
 import { takeIncoming } from './native.js';
-export const cur = { name: '', bytes: null, pdf: null, items: [], sizes: [], jump: 0, merge: null };
+export const cur = { name: '', bytes: null, pdf: null, items: [], sizes: [], jump: 0, merge: null, find: null };
 export const hasDoc = () => !!cur.pdf;
-export function closeDoc() { try { cur.pdf?.destroy(); } catch { /* already gone */ } cur.name = ''; cur.bytes = null; cur.pdf = null; cur.items = []; cur.sizes = []; }
+export function closeDoc() { try { cur.pdf?.destroy(); } catch { /* already gone */ } cur.name = ''; cur.bytes = null; cur.pdf = null; cur.items = []; cur.sizes = []; cur.find = null; }
 /** Opens PDF bytes as the current document. askPassword(retry) -> Promise<string|null>. */
 export async function openDoc(name, bytes, askPassword) {
   const pdf = await openPdf(bytes, askPassword); closeDoc();
