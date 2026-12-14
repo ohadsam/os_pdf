@@ -13,6 +13,7 @@ import { printSheet } from './print.js';
 import { mountSidebar } from './sidebar.js';
 import { scanRisks } from '../pdf/risk.js';
 import { stampSheet, shrinkSheet } from './pagetools.js';
+import { getNight, setNight } from '../store.js';
 let mounted = null, side = null;
 export function unmountViewer() { mounted?.destroy(); mounted = null; side?.destroy(); side = null; }
 export async function viewerPage(main) {
@@ -22,6 +23,7 @@ export async function viewerPage(main) {
     tb('toc', t('nav.title'), () => side?.toggle(), false, 'nav'), tb('edit', t('v.edit'), () => go('/edit'), true), tb('share', t('v.share'), () => resultSheet({ bytes: cur.bytes, name: cur.name, mime: 'application/pdf' }, { title: t('v.share') })), tb('print', t('v.print'), printSheet),
     h('span', { class: 'tb-sep' }), tb('zoomOut', t('v.zoomOut'), () => zoom(-0.25)), tb('zoomIn', t('v.zoomIn'), () => zoom(0.25)),
     h('span', { class: 'tb-sep' }), tb('convert', t('v.convert'), convertSheet), tb('more', t('v.more'), moreSheet));
+  host.classList.toggle('night', getNight());
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
   unmountViewer(); side = mountSidebar({ host, pdf: cur.pdf, count: cur.sizes.length, goto: (n) => mounted?.scrollTo(n), onToggle: (on) => bar.querySelector('[data-role=nav]')?.setAttribute('aria-pressed', String(on)) });
   const risk = scanRisks(cur.bytes), why = [risk.js && t('risk.js'), risk.launch && t('risk.launch'), risk.embedded && t('risk.embedded')].filter(Boolean);
@@ -34,6 +36,7 @@ export async function viewerPage(main) {
       h('dl', { class: 'kv' }, h('dt', null, t('v.file')), h('dd', null, cur.name), h('dt', null, t('v.size')), h('dd', null, fmtSize(cur.bytes.length)), h('dt', null, t('v.pages')), h('dd', null, String(cur.sizes.length))),
       h('div', { class: 'list' },
         row('shield', t('v.safe'), t('v.safeHint'), async () => { close(); await run(t('v.making'), (p) => safeCopy(cur.pdf, cur.name, p), true); }),
+        row('moon', t('v.night'), t('v.nightHint'), () => { setNight(!getNight()); host.classList.toggle('night', getNight()); close(); toast(t(getNight() ? 'v.nightOn' : 'v.nightOff')); }),
         row('copy', t('o.title'), t('o.hint'), () => { close(); go('/organize'); }),
         row('stamp', t('st.title'), t('st.hint'), () => { close(); stampSheet(); }),
         row('download', t('cp.title'), t('cp.hint'), () => { close(); shrinkSheet(); }),

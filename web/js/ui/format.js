@@ -15,7 +15,7 @@ export function formatPanel(it, change, done) {
   const sw = COLORS.map(([c, n]) => { const b = h('button', { class: 'swatch', type: 'button', 'aria-label': t(`c.${n}`), 'aria-pressed': String(it.color === c), onclick: () => set({ color: c }) }); b.style.background = c; /* CSSOM, not a style attribute (CSP) */ btns.push(() => b.setAttribute('aria-pressed', String(it.color === c))); return b; });
   return h('div', { class: 'itbar fmt', role: 'toolbar', 'aria-label': t('e.format') },
     h('div', { class: 'fmt-row' }, h('button', { class: 'tb', type: 'button', 'aria-label': t('e.smaller'), onclick: () => step(-1) }, icon('minus'), h('span', null, t('e.smaller'))), h('span', { class: 'fmt-val', dir: 'ltr' }, size, ' pt'), h('button', { class: 'tb', type: 'button', 'aria-label': t('e.bigger'), onclick: () => step(1) }, icon('plus'), h('span', null, t('e.bigger'))),
-      toggle('bold', () => !!it.bold, t('e.bold'), 'bold', () => ({ bold: !it.bold }))),
+      toggle('bold', () => !!it.bold, t('e.bold'), 'bold', () => ({ bold: !it.bold })), toggle('italic', () => !!it.italic, t('e.italic'), 'italic', () => ({ italic: !it.italic }))),
     h('div', { class: 'fmt-row' }, ...aligns), h('div', { class: 'fmt-row' }, ...sw, it.w > 0 && h('button', { class: 'tb', type: 'button', onclick: () => set({ w: 0 }) }, h('span', null, t('e.fitWidth')))),
     h('button', { class: 'btn btn-primary', type: 'button', onclick: done }, icon('check'), t('e.done')));
 }

@@ -14,6 +14,7 @@ const P = {
   book: 'M5 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H5zM19 4h-6', undo: 'M9 14L4 9l5-5M4 9h9a6 6 0 0 1 0 12h-2', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
   copy: 'M8 8h11v13H8zM5 16V3h11',
   toc: 'M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11', expand: 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4', swap: 'M4 8h14l-3-3M20 16H6l3 3',
+  italic: 'M10 4h8M6 20h8M14 4l-4 16',
   bold: 'M7 4h6a3.5 3.5 0 0 1 0 7H7zM7 11h7a3.5 3.5 0 0 1 0 7H7z', alignL: 'M4 6h16M4 10h10M4 14h16M4 18h10', alignC: 'M4 6h16M7 10h10M4 14h16M7 18h10', alignR: 'M4 6h16M10 10h10M4 14h16M10 18h10', alignA: 'M4 6h16M4 10h10M4 14h16M20 18H10M12 16l-2 2 2 2', bookmark: 'M6 3h12v18l-6-4-6 4z', style: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
   print: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5',
 };

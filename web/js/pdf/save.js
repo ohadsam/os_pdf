@@ -8,7 +8,7 @@ export async function applyItems(bytes, items) {
   const { PDFDocument, rgb, degrees } = await loadPdfLib();
   const doc = await PDFDocument.load(bytes, { ignoreEncryption: false, updateMetadata: false, throwOnInvalidObject: false });
   doc.registerFontkit(await loadFontkit());
-  const fonts = {}, fontOf = async (bold) => (fonts[bold ? 'b' : 'r'] ||= await doc.embedFont(await fontBytes(bold), { subset: true })), sets = new Map();
+  const fonts = {}, fontOf = async (bold, italic) => (fonts[`${bold ? 'b' : 'r'}${italic ? 'i' : ''}`] ||= await doc.embedFont(await fontBytes(bold, italic), { subset: true })), sets = new Map();
   const pages = doc.getPages(), cache = new Map();
   for (const it of items) {
     const pg = pages[it.page - 1]; if (!pg) continue;
@@ -17,7 +17,7 @@ export async function applyItems(bytes, items) {
     const map = (vx, vy) => (rot === 0 ? [vx, H0 - vy] : rot === 90 ? [vy, vx] : rot === 180 ? [W0 - vx, vy] : [W0 - vy, H0 - vx]);
     const vx = it.x * sw, vy = it.y * sh, rotate = degrees(rot); // a /Rotate n page shows its content turned n deg clockwise, so we turn our upright items n deg counter-clockwise
     if (it.kind === 'text') {
-      const size = it.size, [r, g, b] = rgbOf(it.color), font = await fontOf(it.bold), has = sets.get(font) || sets.set(font, new Set(font.getCharacterSet())).get(font);
+      const size = it.size, [r, g, b] = rgbOf(it.color), font = await fontOf(it.bold, it.italic), has = sets.get(font) || sets.set(font, new Set(font.getCharacterSet())).get(font);
       const lay = layoutText(it, (s) => font.widthOfTextAtSize([...s].map((c) => (has.has(c.codePointAt(0)) ? c : '?')).join(''), size), sw);
       lay.lines.forEach((ln, i) => {
         const safe = [...ln.text].map((c) => (has.has(c.codePointAt(0)) ? c : '?')).join(''), [x, y] = map(vx + ln.x, vy + size * 0.97 + i * lay.lineH);

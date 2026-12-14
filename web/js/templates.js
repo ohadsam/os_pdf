@@ -7,7 +7,7 @@ export const MAX_TEMPLATES = 40, MAX_IMG_CHARS = 260000, MAX_TEXT = 600;
 const KINDS = ['signature', 'image', 'text', 'date'];
 const num = (v, lo, hi, d) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, +v)) : d);
 /** Look of a text/picture template (size, bold, alignment, colour, box width) - sanitised like everything else. */
-const sanitizeStyle = (s) => (s && typeof s === 'object' ? { size: num(s.size, 6, 96, 14), bold: s.bold === true, align: ALIGNS.includes(s.align) ? s.align : 'auto', color: /^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#111111', w: num(s.w, 0, 0.95, 0) } : null);
+const sanitizeStyle = (s) => (s && typeof s === 'object' ? { size: num(s.size, 6, 96, 14), bold: s.bold === true, italic: s.italic === true, align: ALIGNS.includes(s.align) ? s.align : 'auto', color: /^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#111111', w: num(s.w, 0, 0.95, 0) } : null);
 const IMG = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f‎‏‪-‮⁦-⁩]/g, '').slice(0, n);
 export function sanitizeTemplate(t) {

@@ -1,7 +1,7 @@
 // "New document" screen: a simple Markdown writing tool (formatting buttons, pictures, live preview) that saves a styled PDF or a .md file. The draft is kept on the device, so nothing is lost on reload.
 // Markdown is the file format; the person never has to learn it: the buttons insert it. Hebrew/English text takes its own direction (dir=auto).
 import { h, setChildren, toast, baseName } from '../util.js';
-import { t } from '../i18n.js';
+import { t, getLanguage } from '../i18n.js';
 import { icon } from '../icons.js';
 import { readJson, writeJson } from '../store.js';
 import { parseMd } from '../convert/markdown.js';
@@ -9,7 +9,7 @@ import { blocksToPdf } from '../pdf/build.js';
 import { renderMd } from './mdPreview.js';
 import { run } from './viewer.js';
 import { resultSheet } from './shareSheet.js';
-import { confirmSheet } from './sheet.js';
+import { confirmSheet, openSheet } from './sheet.js';
 import { pickFiles } from '../doc.js';
 import { fileToDataUrl } from './imageTools.js';
 import { go } from '../router.js';
@@ -42,10 +42,11 @@ export function composePage(main) {
   const asPdf = async () => { if (!ta.value.trim()) { toast(t('w.empty')); return; } save(); await run(t('v.making'), async () => ({ bytes: await blocksToPdf(parseMd(ta.value, d.images)), name: `${baseName(name0())}.pdf`, mime: 'application/pdf' }), true); };
   const asMd = () => { if (!ta.value.trim()) { toast(t('w.empty')); return; } save(); resultSheet({ bytes: new TextEncoder().encode(inlineImages(ta.value, d.images)), name: `${baseName(name0())}.md`, mime: 'text/markdown' }, { title: t('w.saveMd') }); };
   const openMd = async () => { const [f] = await pickFiles({ accept: '.md,.markdown,.txt,text/markdown,text/plain' }); if (!f) return; if (f.size > 3e6) { toast(t('err.tooBig')); return; } ta.value = (await f.text()).replace(/^﻿/, ''); name.value = baseName(f.name); d.images = {}; save(); changed(); renderPrev(); };
+  const fromTpl = async () => { const { MD_TEMPLATES } = await import('./mdTemplates.js'), lang = getLanguage(); openSheet((close) => [h('h2', null, t('w.tpl')), h('p', { class: 'muted' }, t('w.tplHint')), h('div', { class: 'list' }, ...MD_TEMPLATES.map((m) => h('button', { class: 'item', type: 'button', onclick: async () => { if (ta.value.trim() && !(await confirmSheet({ title: t('w.newQ'), text: t('w.newText'), ok: t('w.tplUse'), cancel: t('cancel'), danger: true }))) return; close(); ta.value = m[lang].text; name.value = m[lang].name; d.images = {}; save(); renderPrev(); ta.focus(); } }, icon('file'), h('span', { class: 'grow' }, h('b', null, m[lang].name), h('br'), h('span', { class: 'muted' }, m[lang].hint))))), h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('cancel'))], { label: t('w.tpl') }); };
   const fresh = async () => { if (ta.value.trim() && !(await confirmSheet({ title: t('w.newQ'), text: t('w.newText'), ok: t('w.new'), cancel: t('cancel'), danger: true }))) return; ta.value = ''; name.value = ''; d.images = {}; save(); renderPrev(); };
   setChildren(main, h('section', { class: 'page wide-page' }, h('h1', null, t('w.title')), h('label', { class: 'f', for: 'md-name' }, t('w.name'), name), bar,
     h('div', { class: 'seg tabs', role: 'group', 'aria-label': t('w.view') }, ...tabs.map(([, b]) => b)), pane,
-    h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: asPdf }, icon('save'), t('w.savePdf')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: asMd }, icon('file'), t('w.saveMd')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: openMd }, icon('open'), t('w.open')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: fresh }, icon('plus'), t('w.new'))),
+    h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: asPdf }, icon('save'), t('w.savePdf')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: asMd }, icon('file'), t('w.saveMd')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: openMd }, icon('open'), t('w.open')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: fromTpl }, icon('stamp'), t('w.tpl')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: fresh }, icon('plus'), t('w.new'))),
     h('p', { class: 'muted' }, t('w.hint')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => go('/') }, t('back'))));
   pane.append(wrap, prev); showTab('write'); renderPrev();
 }

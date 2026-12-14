@@ -8,7 +8,7 @@ export const LINE_HEIGHT = 1.25;
 /** @param {{text:string,size:number,bold?:boolean,align?:string,w?:number}} it @param {(s:string,bold:boolean)=>number} measure width in pt @param {number} pageW
  *  @returns {{lines:{text:string,x:number,w:number,rtl:boolean}[], width:number, height:number, lineH:number}} */
 export function layoutText(it, measure, pageW) {
-  const size = it.size, bold = !!it.bold, lineH = size * LINE_HEIGHT, m = (s) => measure(s, bold);
+  const size = it.size, bold = !!it.bold, italic = !!it.italic, lineH = size * LINE_HEIGHT, m = (s) => measure(s, bold, italic);
   const limit = it.w > 0 ? it.w * pageW : Infinity, rows = [];
   for (const para of String(it.text ?? '').split(/\r?\n/)) {
     const rtl = isRtlText(para);

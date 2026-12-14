@@ -27,5 +27,7 @@ export const getTextSize = () => (get('textSize') === 'large' ? 'large' : 'norma
 export const setTextSize = (v) => set('textSize', v === 'large' ? 'large' : 'normal');
 export const getContrast = () => get('contrast') === 'high';
 export const setContrast = (on) => set('contrast', on ? 'high' : 'normal');
+export const getNight = () => get('night') === '1';
+export const setNight = (on) => set('night', on ? '1' : '0');
 export const getTourSeen = () => get('tour') === '1';
 export const setTourSeen = () => set('tour', '1');

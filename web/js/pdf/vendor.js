@@ -12,7 +12,7 @@ export async function loadFontkit() {
 }
 export async function loadZip() { return (zip ||= await import('../../vendor/fflate.js')); }
 const fontCache = {};
-export async function fontBytes(bold) {
-  const k = bold ? 'Bold' : 'Regular';
+export async function fontBytes(bold, italic = false) {
+  const k = bold ? (italic ? 'BoldItalic' : 'Bold') : (italic ? 'Italic' : 'Regular');
   return (fontCache[k] ||= new Uint8Array(await (await fetch(new URL(`../../vendor/fonts/LiberationSans-${k}.ttf`, import.meta.url))).arrayBuffer()));
 }

@@ -90,3 +90,8 @@ test('markdown: a huge line of brackets does not freeze the parser', async () =>
   parseMd('['.repeat(1e6)); parseMd('[a'.repeat(5e5) + ']'); assert.ok(Date.now() - t0 < 3000);
   assert.equal(parseMd('see [x](https://e.com)')[0].runs.map((r) => r.text).join(''), 'see x (https://e.com)');
 });
+
+test('sbom: every vendored library is listed with version and licence (CycloneDX)', async () => {
+  const { buildSbom } = await import('../../scripts/make-sbom.mjs'), { readFileSync } = await import('node:fs'), vendor = JSON.parse(readFileSync(new URL('../../web/vendor/VENDOR.json', import.meta.url), 'utf8'));
+  const s = buildSbom(vendor, '9.9.9'); assert.equal(s.bomFormat, 'CycloneDX'); assert.equal(s.components.length, vendor.libs.length); assert.ok(s.components.every((c) => c.name && c.version && c.licenses[0].license.name)); assert.equal(s.metadata.component.version, '9.9.9');
+});

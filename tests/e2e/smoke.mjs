@@ -32,6 +32,7 @@ async function step(name, fn) {
 }
 const pdfText = async (page, bytes) => page.evaluate(async (arr) => { const { openPdf, textItems } = await import('./js/pdf/engine.js'); const d = await openPdf(new Uint8Array(arr)); const t = (await textItems(d)).map((i) => i.str).join(' '); const n = d.numPages; d.destroy(); return { t, n }; }, [...bytes]);
 
+const fontNames = (page, bytes) => page.evaluate(async (arr) => { const { PDFDocument, PDFName, PDFDict } = await import('./vendor/pdf-lib.esm.min.js'); const d = await PDFDocument.load(new Uint8Array(arr)), out = []; for (const [, o] of d.context.enumerateIndirectObjects()) if (o instanceof PDFDict && o.get(PDFName.of('BaseFont'))) out.push(String(o.get(PDFName.of('BaseFont')))); return out.join(' '); }, [...bytes]);
 await step('boot: Hebrew RTL home, no console errors, 320 px, axe he/en light/dark', async () => {
   for (const [lang, theme] of [['he', 'light'], ['en', 'dark']]) { const p = await newPage({ lang, theme, width: 320 }); if (lang === 'he' && (await p.evaluate(() => document.documentElement.dir)) !== 'rtl') throw new Error('not rtl'); await overflow(p, `home ${lang}`); await axe(p, `home ${lang} ${theme}`); await p.context().close(); }
 });
@@ -268,6 +269,19 @@ await step('pages: organise (rotate, move, delete, extract, merge), page numbers
   p = await newPage({ lang: 'en', width: 900 }); await p.getByRole('button', { name: /Scan to PDF/ }).click(); await axe(p, 'scan sheet');
   const jpg = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 600; c.height = 800; const x = c.getContext('2d'); x.fillStyle = '#b8b0a0'; x.fillRect(0, 0, 600, 800); x.fillStyle = '#222'; x.font = '40px sans-serif'; x.fillText('Scan test', 60, 120); const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9)); return [...new Uint8Array(await b.arrayBuffer())]; });
   await choose(p, p.getByRole('button', { name: /Choose pictures/ }), { name: 'a.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpg) }); await p.getByText('1 pages added').waitFor(); await p.getByRole('button', { name: 'Create PDF' }).click(); f = await save(p); m = await meta(p, f.bytes); if (m.length !== 1) throw new Error('scan pdf'); await p.context().close();
+});
+await step('italic: the Italic button and *markdown italics* are really drawn in an italic font', async () => {
+  let p = await newPage({ lang: 'en', width: 900 }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
+  await p.getByRole('button', { name: 'Text' }).click(); await p.locator('#txt-in').fill('Slanted words'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text'); await p.getByRole('button', { name: 'Style' }).click(); await p.getByRole('button', { name: 'Italic' }).click();
+  if ((await p.locator('.it.text').evaluate((e) => getComputedStyle(e).fontStyle)) !== 'italic') throw new Error('not italic on screen'); await p.getByRole('button', { name: 'Done' }).click(); await p.getByRole('button', { name: 'Done' }).click();
+  await p.getByRole('button', { name: 'Save' }).last().click(); await p.getByText('Your file is ready').waitFor({ timeout: 15000 }); const f = await download(p, p.getByRole('button', { name: 'Download' })); if (!/LiberationSans-Italic/.test(await fontNames(p, f.bytes))) throw new Error('editor italic font missing'); await p.context().close();
+  p = await newPage({ lang: 'en', width: 900 }); await p.goto(`${BASE}#/write`); await p.locator('textarea').first().fill('A *leaning* word and **bold** one'); await p.getByRole('button', { name: /Save as PDF/ }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 15000 });
+  const g = await download(p, p.getByRole('button', { name: 'Download' })); const s = await fontNames(p, g.bytes); if (!/LiberationSans-Italic/.test(s) || !/LiberationSans-Bold/.test(s)) throw new Error('markdown italic font missing'); await p.context().close();
+});
+await step('writer templates + night reading', async () => {
+  let p = await newPage({ lang: 'he', width: 900 }); await p.goto(`${BASE}#/write`); await p.getByRole('button', { name: 'התחלה מתבנית' }).click(); await axe(p, 'md templates'); await p.locator('button.item', { hasText: 'חשבונית' }).click(); const v = await p.locator('textarea').first().inputValue(); if (!/\| תיאור \|/.test(v)) throw new Error('template not applied');
+  await p.getByRole('button', { name: /^שמירה כ-PDF|שמירה כ/ }).first().click().catch(() => {}); await p.context().close();
+  p = await newPage({ lang: 'en', width: 900 }); await openPdf(p, 'toc.pdf'); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Night reading/ }).click(); if (!(await p.locator('.viewer.night').count())) throw new Error('night off'); await p.reload(); await p.waitForSelector('h1', { state: 'attached' }); await p.context().close();
 });
 await step('perf: a 60-page PDF opens and renders only the visible pages', async () => {
   const p = await newPage({ lang: 'en' }); const t0 = Date.now(); const big = await p.evaluate(async () => { const { PDFDocument } = await import('./vendor/pdf-lib.esm.min.js'); const d = await PDFDocument.create(); for (let i = 0; i < 60; i++) d.addPage([595, 842]).drawText(`Page ${i + 1}`, { x: 50, y: 700, size: 30 }); return [...(await d.save())]; });

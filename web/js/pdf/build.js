@@ -4,11 +4,12 @@ import { tokenize, wrap, paginate } from './layout.js';
 import { visualTokens, toVisual, isRtlText } from './bidi.js';
 import { layoutText } from './textlayout.js';
 export const A4 = { w: 595.28, h: 841.89 };
-async function newDoc() {
+async function newDoc(italic = false) {
   const { PDFDocument } = await loadPdfLib(); const doc = await PDFDocument.create(); doc.registerFontkit(await loadFontkit());
   const regular = await doc.embedFont(await fontBytes(false), { subset: true }), bold = await doc.embedFont(await fontBytes(true), { subset: true });
   doc.setProducer('pdfOS'); doc.setCreator('pdfOS');
-  return { doc, fonts: { regular, bold } };
+  const fonts = { regular, bold }; if (italic) { fonts.italic = await doc.embedFont(await fontBytes(false, true), { subset: true }); fonts.boldItalic = await doc.embedFont(await fontBytes(true, true), { subset: true }); }
+  return { doc, fonts };
 }
 const hex = (c) => (/^[0-9a-f]{6}$/i.test(c || '') ? [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) : [0, 0, 0]);
 /** Images (Blob/bytes of PNG/JPEG, or {bytes,type}) -> one PDF page per image, fitted to A4 (keeping orientation). */
@@ -29,9 +30,10 @@ export async function flattenToPdf(pages) {
   return doc.save();
 }
 /** Blocks -> PDF. Text only draws what the font has; unknown glyphs are replaced by '?'. */
+const usesItalic = (blocks) => blocks.some((b) => (b.type === 'p' && b.runs?.some((r) => r.italic)) || (b.type === 'table' && b.rows?.some((r) => r.some((c) => c.some((p) => p.runs?.some((x) => x.italic))))));
 export async function blocksToPdf(blocks, { margin = 56 } = {}) {
-  const { PDFDocument } = await loadPdfLib(); const { doc, fonts } = await newDoc(); void PDFDocument;
-  const fontOf = (t) => (t.bold ? fonts.bold : fonts.regular), usable = A4.w - 2 * margin;
+  const { PDFDocument } = await loadPdfLib(); const { doc, fonts } = await newDoc(usesItalic(blocks)); void PDFDocument;
+  const fontOf = (t) => (t.bold ? (t.italic && fonts.boldItalic) || fonts.bold : (t.italic && fonts.italic) || fonts.regular), usable = A4.w - 2 * margin;
   const measure = (text, tok) => safeWidth(fontOf(tok), text, tok.size || 11);
   const items = [];
   const addPara = (b, width, x0, push) => {

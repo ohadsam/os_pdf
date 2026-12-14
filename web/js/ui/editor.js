@@ -64,7 +64,7 @@ function place(it) {
   if (it.kind === 'mark') { renderMark(el, it); return; }
   if (it.kind === 'text') {
     const tx = el.querySelector('.tx') || el.insertBefore(h('div', { class: 'tx' }), el.firstChild);
-    el.style.fontSize = `${(it.size / s.w) * 100}cqw`; el.style.color = it.color; el.style.fontWeight = it.bold ? '700' : '400'; el.style.textAlign = it.align && it.align !== 'auto' ? it.align : 'start'; el.style.inlineSize = it.w > 0 ? `${it.w * 100}%` : 'max-content';
+    el.style.fontSize = `${(it.size / s.w) * 100}cqw`; el.style.color = it.color; el.style.fontWeight = it.bold ? '700' : '400'; el.style.fontStyle = it.italic ? 'italic' : 'normal'; el.style.textAlign = it.align && it.align !== 'auto' ? it.align : 'start'; el.style.inlineSize = it.w > 0 ? `${it.w * 100}%` : 'max-content';
     if (el._txt !== it.text) { el._txt = it.text; tx.replaceChildren(...String(it.text).split('\n').map((l) => h('div', { dir: 'auto' }, l || '​'))); } // each line picks its own direction: Hebrew lines start on the right
     el.setAttribute('aria-label', `${t('e.text')}: ${it.text}`);
   } else { el.style.width = `${it.w * 100}%`; if (!el.querySelector('img')) el.prepend(h('img', { src: it.src, alt: t('e.image') })); }
@@ -92,7 +92,7 @@ async function editText() { const it = item(sel), v = await textSheet(it.text); 
 function undo() { const prev = hist.pop(); if (!prev) { toast(t('e.nothing')); return; } select(null); els.forEach((el) => el.remove()); els = new Map(); cur.items = prev; cur.items.forEach(draw); }
 function center(w = 0.2, hgt = 0.05) { const p = visible; return { page: p, x: clamp(0.5 - w / 2), y: clamp(0.4 - hgt / 2) }; }
 function addItem(it) { snap(); cur.items.push(it); draw(it); select(it.id); announce(t('e.added')); }
-function textItem(text, at, st = {}) { return { id: uid(), kind: 'text', text, size: st.size || 14, color: st.color || '#111111', bold: !!st.bold, align: st.align || 'auto', w: st.w || 0, ...at }; }
+function textItem(text, at, st = {}) { return { id: uid(), kind: 'text', text, size: st.size || 14, color: st.color || '#111111', bold: !!st.bold, italic: !!st.italic, align: st.align || 'auto', w: st.w || 0, ...at }; }
 function imageItem(src, at, w) { const d = dataToBytes(src); return d ? { id: uid(), kind: 'image', src, data: d.bytes, mime: d.mime, w, x: 0, y: 0, page: 1, ...at } : null; }
 /** Sheet to type text; chips insert the saved personal details. Resolves to text or null. */
 export function textSheet(initial = '') {
@@ -140,7 +140,7 @@ function saveTemplate() {
     const name = h('input', { type: 'text', id: 'st-name', maxlength: 60, autofocus: true, value: txt ? String(it.text).split('\n')[0].slice(0, 30) : t(it.w > 0.2 ? 'sig.name' : 'e.image') }), kind = h('select', { id: 'st-kind' }, ...(txt ? FIELDS.map((k) => h('option', { value: k }, t(`f.${k}`))) : ['signature', 'image'].map((k) => h('option', { value: k }, t(k === 'signature' ? 'f.signature' : 'e.image')))));
     return [h('h2', null, t('e.saveTpl')), h('p', { class: 'muted' }, t('e.saveTplHint')), h('label', { class: 'f', for: 'st-name' }, t('tpl.name'), name), h('label', { class: 'f', for: 'st-kind' }, t('tpl.kind'), kind),
       h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('cancel')), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { close();
-        const r = txt ? addTemplate({ kind: 'text', name: name.value, field: kind.value, value: it.text, style: { size: it.size, bold: it.bold, align: it.align, color: it.color, w: it.w } }) : addTemplate({ kind: kind.value, name: name.value, data: it.src, w: it.w });
+        const r = txt ? addTemplate({ kind: 'text', name: name.value, field: kind.value, value: it.text, style: { size: it.size, bold: it.bold, italic: !!it.italic, align: it.align, color: it.color, w: it.w } }) : addTemplate({ kind: kind.value, name: name.value, data: it.src, w: it.w });
         toast(t(r === 'ok' ? 'tpl.saved' : r === 'full' ? 'tpl.full' : 'tpl.notSaved', { n: 40 })); } }, icon('bookmark'), t('save')))];
   }, { label: t('e.saveTpl') });
 }

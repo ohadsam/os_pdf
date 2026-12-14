@@ -103,7 +103,8 @@ jobs:
           # release notes = "- en: ..." / "- he: ..." lines from web/changelog.json (the in-app update screen parses exactly this)
           node scripts/make-changelog.mjs --notes "$VERSION" > notes.md
           [ -s notes.md ] || echo "- en: pdfOS $VERSION" > notes.md
-          gh release create "$TAG" dist/pdfos.apk dist/pdfos.apk.sha256 \
+          node scripts/make-sbom.mjs > dist/pdfos-sbom.cdx.json
+          gh release create "$TAG" dist/pdfos.apk dist/pdfos.apk.sha256 dist/pdfos-sbom.cdx.json \
             --title "v$VERSION (build ${GITHUB_RUN_NUMBER})" --notes-file notes.md --target "$GITHUB_SHA" --latest
           # keep the release list tidy: newest 10 stay
           gh release list --limit 100 --json tagName --jq '.[10:][].tagName' | while read -r old; do
