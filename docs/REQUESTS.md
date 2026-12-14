@@ -35,4 +35,4 @@
 31. (2026-12-14) Native AcroForm, read aloud and vibration. **done (0.4.0)**: `pdf/acroform.js`, `ui/formfields.js`, `speak.js`, `haptic.js`.
 32. (2026-12-14) Give the full ChatGPT design prompt. **done**: `docs/prompts/PDFOS_DESIGN_ASSETS_PROMPT.md` (printed in the reply).
 33. (2026-12-14) Implement every other suggestion; run the release checklist at the end of each stage with emphasis on comfort, simplicity, looks, speed, security, correctness and reuse. **done (0.4.0)** except the items listed with reasons in `docs/ROADMAP.md`: OCR, compare, seal + phone lock, voice typing, sign-and-send, smart names, strict CSP, device-test workflow, text cache.
-
+34. (2026-12-14) Polish existing documents and scans (sharpen, colours, crop, fit, page size), rescan one page, scan-quality advice and auto-improve, shadow removal, share/print; pictures and screenshots to PDF easily. **done (0.5.0)**: scanner screen reused for imports (`importFlow`, `polishOpen`), `assess/advice/layoutPixels/adjust` in `docscan.js`, Print button on results.

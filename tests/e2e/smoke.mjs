@@ -295,6 +295,23 @@ await step('scanner: live camera finds the page, auto-capture, edges, 2 pages, m
     const h = await newPage({ lang: 'en', width: 320 }); await h.getByRole('link', { name: 'Scan' }).waitFor(); await overflow(h, 'nav with scan'); await h.getByRole('button', { name: 'Scan a document' }).first().click(); await h.waitForURL(/#\/scan/); await h.context().close();
   } finally { await cb.close(); }
 });
+await step('polish: pictures to PDF (screenshots), polish a PDF and a photo, retake, page size, quality advice, print from the result', async () => {
+  const { renderScene, encodePng } = await import('../helpers/scene.js'), dir = mkdtempSync(join(tmpdir(), 'pdfos-pol-')), shot = (n, bg) => { const f = join(dir, n); const s = renderScene({ w: 400, h: 800, quad: [{ x: 0, y: 0 }, { x: 400, y: 0 }, { x: 400, y: 800 }, { x: 0, y: 800 }], bg, shadow: 0 }); writeFileSync(f, encodePng(s)); return f; };
+  const a = shot('shot-a.png', 90), b = shot('shot-b.png', 160), photo = join(dir, 'photo.png'); writeFileSync(photo, encodePng(renderScene({ quad: [{ x: 240, y: 25 }, { x: 570, y: 45 }, { x: 620, y: 575 }, { x: 180, y: 555 }] })));
+  const p = await newPage({ lang: 'en', width: 390 });
+  await choose(p, p.getByRole('button', { name: /Pictures to PDF/ }), [a, b]); await p.locator('.scan-img').waitFor({ timeout: 30000 }); await p.waitForURL(/#\/scan/); if ((await p.locator('.quality').count()) !== 0) throw new Error('screenshots must not get scan advice');
+  await overflow(p, 'pictures to pdf'); await axe(p, 'pictures to pdf');
+  await p.getByRole('button', { name: 'Move later' }).waitFor().catch(() => {}); await p.getByRole('button', { name: 'Page 2 of 2' }).click(); await p.getByRole('button', { name: 'Move earlier' }).click();
+  await p.locator('summary', { hasText: 'Page size and adjustments' }).click(); await p.getByLabel('Paper size').selectOption('letter'); await p.getByLabel('Orientation').selectOption('landscape'); await p.waitForTimeout(800); await axe(p, 'adjust panel'); await overflow(p, 'adjust panel');
+  await p.getByRole('button', { name: 'Retake' }).click(); await p.getByRole('button', { name: 'Use the camera app' }).waitFor(); await choose(p, p.getByRole('button', { name: 'Use the camera app' }), photo); await p.locator('.scan-img').waitFor({ timeout: 30000 });
+  if (!(await p.locator('.quality').count())) throw new Error('a photographed page gets quality advice');
+  await p.getByRole('button', { name: 'Save as PDF' }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 60000 }); if (!(await p.getByRole('button', { name: 'Print' }).count())) throw new Error('no print button on the result');
+  const f = await download(p, p.getByRole('button', { name: 'Download' })); const info = await p.evaluate(async (arr) => { const { PDFDocument } = await import('./vendor/pdf-lib.esm.min.js'); const d = await PDFDocument.load(new Uint8Array(arr)); return { n: d.getPageCount(), s: d.getPage(0).getSize() }; }, [...f.bytes]);
+  if (info.n !== 2 || Math.round(info.s.width) !== 792 || Math.round(info.s.height) !== 612) throw new Error(`letter landscape expected: ${JSON.stringify(info)}`);
+  await p.keyboard.press('Escape'); await p.getByRole('button', { name: 'Improve automatically' }).click().catch(() => {}); await p.context().close();
+  const q = await newPage({ lang: 'en', width: 390 }); await choose(q, q.getByRole('button', { name: /Polish a document/ }), FX('sample.pdf')); await q.locator('.scan-img').waitFor({ timeout: 30000 }); if (!(await q.getByRole('button', { name: /Page 1 of/ }).count())) throw new Error('polish pages'); await q.context().close();
+  const v = await newPage({ lang: 'en', width: 390 }); await openPdf(v, 'sample.pdf'); await v.getByRole('button', { name: 'More' }).click(); await v.getByRole('button', { name: /Polish the pages/ }).click(); await v.waitForURL(/#\/scan/); await v.locator('.scan-img').waitFor({ timeout: 30000 }); await v.context().close();
+});
 await step('forms: real AcroForm fields are typed into on the page, filled from saved details, and saved as real values (Hebrew too)', async () => {
   const seed = { templates: [{ id: 'aaaa1111', kind: 'text', name: 'Name', field: 'name', value: 'Dana Levi' }, { id: 'aaaa3333', kind: 'text', name: 'Mail', field: 'email', value: 'dana@example.com' }] };
   const p = await newPage({ lang: 'en', seed, width: 900 }); await openPdf(p, 'acroform.pdf'); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.locator('.ff').first().waitFor({ timeout: 15000 });

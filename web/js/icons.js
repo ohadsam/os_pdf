@@ -2,7 +2,7 @@
 const NS = 'http://www.w3.org/2000/svg';
 const P = {
   home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', file: 'M6 2h8l5 5v15H6zM14 2v5h5', open: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
-  edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4', text: 'M5 6V4h14v2M12 4v16M9 20h6', sign: 'M3 18c3-6 5-6 6-2s3 3 5-2 4-3 7 1M3 21h18', image: 'M4 5h16v14H4zM8 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M4 17l5-5 4 4 3-3 4 4',
+  sparkle: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4', edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4', text: 'M5 6V4h14v2M12 4v16M9 20h6', sign: 'M3 18c3-6 5-6 6-2s3 3 5-2 4-3 7 1M3 21h18', image: 'M4 5h16v14H4zM8 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M4 17l5-5 4 4 3-3 4 4',
   convert: 'M4 8h13l-3-3M20 16H7l3 3', share: 'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6', save: 'M5 3h12l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7', download: 'M12 3v12M7 11l5 5 5-5M5 20h14',
   whatsapp: 'M4 20l1.5-4.2A8 8 0 1 1 8.2 18.6zM9 9c0 3 3 6 6 6l1-2-2-1-1 1c-1-.4-2-1.4-2.4-2.4l1-1-1-2z', mail: 'M3 6h18v12H3zM3 7l9 7 9-7', sms: 'M4 4h16v12H8l-4 4zM8 9h8M8 12h5',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', check: 'M5 12l5 5 9-10', x: 'M6 6l12 12M18 6L6 18',

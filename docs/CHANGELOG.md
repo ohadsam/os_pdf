@@ -2,6 +2,19 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.5.0
+
+_2026-12-14_
+
+- en: Polish any document: sharpen, fix colours, remove shadows, crop and fit to a page size (A4, A5, Letter, Legal, portrait or landscape) - for PDFs, pictures and scans.
+- en: Pictures to PDF: screenshots and gallery pictures into one file in a few taps; reorder, rotate, choose a page size.
+- en: Scanner: retake any single page, advice on scan quality with one-tap automatic improvement, brightness, contrast and sharpness sliders.
+- en: Print straight from the result of any scan or conversion.
+- he: שיפור כל מסמך: חידוד, תיקון צבעים, הסרת צללים, חיתוך והתאמה לגודל עמוד (A4, A5, Letter, Legal, לאורך או לרוחב) - ל-PDF, לתמונות ולסריקות.
+- he: תמונות ל-PDF: צילומי מסך ותמונות מהגלריה לקובץ אחד בכמה לחיצות; סידור, סיבוב ובחירת גודל עמוד.
+- he: סורק: צילום מחדש של עמוד אחד, המלצות על איכות הסריקה עם שיפור אוטומטי בלחיצה, וסליידרים לבהירות, ניגודיות וחדות.
+- he: הדפסה ישירות מתוצאת כל סריקה או המרה.
+
 ## 0.4.0
 
 _2026-12-14_

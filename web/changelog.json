@@ -1,5 +1,21 @@
 [
   {
+    "v": "0.5.0",
+    "date": "2026-12-14",
+    "en": [
+      "Polish any document: sharpen, fix colours, remove shadows, crop and fit to a page size (A4, A5, Letter, Legal, portrait or landscape) - for PDFs, pictures and scans.",
+      "Pictures to PDF: screenshots and gallery pictures into one file in a few taps; reorder, rotate, choose a page size.",
+      "Scanner: retake any single page, advice on scan quality with one-tap automatic improvement, brightness, contrast and sharpness sliders.",
+      "Print straight from the result of any scan or conversion."
+    ],
+    "he": [
+      "שיפור כל מסמך: חידוד, תיקון צבעים, הסרת צללים, חיתוך והתאמה לגודל עמוד (A4, A5, Letter, Legal, לאורך או לרוחב) - ל-PDF, לתמונות ולסריקות.",
+      "תמונות ל-PDF: צילומי מסך ותמונות מהגלריה לקובץ אחד בכמה לחיצות; סידור, סיבוב ובחירת גודל עמוד.",
+      "סורק: צילום מחדש של עמוד אחד, המלצות על איכות הסריקה עם שיפור אוטומטי בלחיצה, וסליידרים לבהירות, ניגודיות וחדות.",
+      "הדפסה ישירות מתוצאת כל סריקה או המרה."
+    ]
+  },
+  {
     "v": "0.4.0",
     "date": "2026-12-14",
     "en": [

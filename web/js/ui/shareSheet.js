@@ -8,7 +8,7 @@ import { toast, announce, baseName, fmtSize } from '../util.js';
 import { isNative } from '../native.js';
 import { buzz } from '../haptic.js';
 /** result = {bytes, name, mime}; opts.openable: offer "Open" (PDF only). */
-export function resultSheet(result, { title = t('res.title'), onOpen } = {}) {
+export function resultSheet(result, { title = t('res.title'), onOpen, onPrint } = {}) {
   const ext = /\.[a-z0-9]+$/i.exec(result.name)?.[0] || '', nameIn = h('input', { type: 'text', value: baseName(result.name), id: 'res-name', 'aria-label': t('res.name'), autocomplete: 'off', maxlength: 80 });
   const cur = () => `${baseName(nameIn.value)}${ext}`;
   const go = async (target, close) => {
@@ -25,6 +25,7 @@ export function resultSheet(result, { title = t('res.title'), onOpen } = {}) {
     h('div', { class: 'actions' },
       h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('save', close) }, icon('download'), t(isNative() ? 'res.save' : 'res.download')),
       onOpen && h('button', { class: 'btn btn-ghost', type: 'button', onclick: async () => { close(); onOpen(cur()); } }, icon('open'), t('res.open')),
+      onPrint && h('button', { class: 'btn btn-ghost', type: 'button', onclick: async () => { close(); onPrint(cur()); } }, icon('print'), t('res.print')),
       h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close'))),
   ], { label: title });
 }

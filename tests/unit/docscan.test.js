@@ -39,3 +39,20 @@ test('helpers: corner order, blur keeps a flat area flat, modes list', () => {
   assert.deepEqual(orderCorners([{ x: 9, y: 9 }, { x: 0, y: 9 }, { x: 9, y: 0 }, { x: 0, y: 0 }]), [{ x: 0, y: 0 }, { x: 9, y: 0 }, { x: 9, y: 9 }, { x: 0, y: 9 }]);
   assert.ok(blur(new Float32Array(100).fill(7), 10, 10, 3).every((v) => Math.abs(v - 7) < 1e-4)); assert.ok(SCAN_MODES.includes('bw'));
 });
+
+import { layoutPixels, adjust, assess, advice, PAGE_SIZES } from '../../web/js/convert/docscan.js';
+test('page size: A4 landscape/portrait, fit keeps everything, fill covers, auto keeps the shape', () => {
+  const img = { data: new Uint8ClampedArray(200 * 100 * 4).fill(0), w: 200, h: 100 }; for (let i = 3; i < img.data.length; i += 4) img.data[i] = 255;
+  const a = layoutPixels(img, 'a4', 'portrait', 'fit'); assert.deepEqual(a.page, PAGE_SIZES.a4); assert.ok(Math.abs(a.h / a.w - 842 / 595) < 0.01); assert.equal(a.data[0], 255, 'white margin'); assert.equal(a.data[(Math.floor(a.h / 2) * a.w + Math.floor(a.w / 2)) * 4], 0, 'picture in the middle');
+  const l = layoutPixels(img, 'a4', 'auto', 'fill'); assert.deepEqual(l.page, [842, 595]); assert.equal(l.data[0], 0, 'fill leaves no margin');
+  const u = layoutPixels(img, 'auto'); assert.ok(Math.abs(u.page[0] / u.page[1] - 2) < 0.02);
+  assert.equal(adjust({ data: new Uint8ClampedArray([100, 100, 100, 255]), w: 1, h: 1 }, { bright: 20 }).data[0], 151);
+});
+test('quality advice: a sharp page is good, a blurred / dark / unfound one gets tips', () => {
+  const r = scanPixels(scene, { mode: 'document', corners: detectQuad(scene.data, scene.w, scene.h).corners, found: true }); assert.ok(r.quality.sharp > 20, `sharp ${r.quality.sharp}`);
+  const a = advice(r.quality, r.srcLong); assert.ok(!a.tips.includes('blur'), a.tips.join());
+  const soft = { data: new Uint8ClampedArray(scene.data), w: scene.w, h: scene.h }, g = blur(soft.data.filter((_, i) => i % 4 === 0), scene.w, scene.h, 6); for (let i = 0; i < g.length; i++) { soft.data[i * 4] = soft.data[i * 4 + 1] = soft.data[i * 4 + 2] = g[i]; }
+  const qs = assess(soft, [{ x: 0.1, y: 0.1 }, { x: 0.9, y: 0.1 }, { x: 0.9, y: 0.9 }, { x: 0.1, y: 0.9 }], true); assert.ok(advice(qs).tips.includes('blur'), `blurred ${qs.sharp}`);
+  assert.ok(advice({ found: false, sharp: 99, light: 200, shadow: 0, tilt: 0, cut: false }).tips.includes('nopage')); assert.ok(advice({ found: true, sharp: 99, light: 60, shadow: 0.5, tilt: 0.3, cut: false }, 3000).tips.join() === 'dark,shadow,angle');
+  const dark = scanPixels(scene, { mode: 'document', bright: -40 }); assert.ok(dark.data[0] < 255);
+});

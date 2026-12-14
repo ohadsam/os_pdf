@@ -17,8 +17,8 @@ export async function imagesToPdf(images, { fit = true } = {}) {
   const { PDFDocument } = await loadPdfLib(); const doc = await PDFDocument.create(); doc.setProducer('pdfOS');
   for (const im of images) {
     const bytes = im.bytes, img = im.type === 'image/png' ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
-    const land = img.width > img.height, W = fit ? (land ? A4.h : A4.w) : img.width, H = fit ? (land ? A4.w : A4.h) : img.height, m = fit ? 18 : 0;
-    const s = Math.min((W - 2 * m) / img.width, (H - 2 * m) / img.height, fit ? 4 : 1), w = img.width * s, h = img.height * s;
+    const land = img.width > img.height, pg = im.page, W = pg ? pg[0] : fit ? (land ? A4.h : A4.w) : img.width, H = pg ? pg[1] : fit ? (land ? A4.w : A4.h) : img.height, m = fit && !pg ? 18 : 0;
+    const s = Math.min((W - 2 * m) / img.width, (H - 2 * m) / img.height, pg ? 99 : fit ? 4 : 1), w = img.width * s, h = img.height * s;
     doc.addPage([W, H]).drawImage(img, { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h });
   }
   return doc.save();

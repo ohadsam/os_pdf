@@ -11,3 +11,6 @@ Unit: outline resolution, markdown scan bounds, page building/ordering/rotation 
 
 ## 0.4.0 tests
 Unit: `docscan` (synthetic photographed page: corners found, straightened, shadow removed), `acroform` (text/Hebrew/checkbox/radio/dropdown/flatten round-trip), `speak` (language pick, chunking), `seal` (create/verify/tamper), compare + smart names (`pdflogic`). E2E steps: scanner with a fake camera (y4m made by `tests/helpers/scene.js`: live outline, auto-capture, edges, 2 pages, modes, PDF + PNG), forms, read aloud, OCR, and `more` (compare, seal + verify, sign-and-send, voice typing stub, strict CSP). Phone-only: camera permission flow, widget and launcher shortcut, BiometricPrompt, RecognizerIntent, vibration, Hebrew TTS voice. `.github/workflows/device-tests.yml` can run a Robo test on real devices (needs `GCP_SA_KEY`, `GCP_PROJECT`).
+
+## 0.5.0 tests
+Unit: page layout (A4 portrait/landscape, fit/fill, auto), manual adjust, quality advice (sharp vs blurred, dark, shadow, angle, no page). E2E step `polish`: pictures to PDF without scan advice, reorder, Letter landscape read back from the saved PDF, retake with a photo (advice shown), Print on the result, polish a PDF and the viewer's Polish the pages. Real-phone only: how the advice thresholds feel on real photos.

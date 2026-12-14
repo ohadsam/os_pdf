@@ -43,6 +43,7 @@ export async function viewerPage(main) {
       h('div', { class: 'list' },
         row('shield', t('v.safe'), t('v.safeHint'), async () => { close(); await run(t('v.making'), (p) => safeCopy(cur.pdf, cur.name, p), true); }),
         row('moon', t('v.night'), t('v.nightHint'), () => { setNight(!getNight()); host.classList.toggle('night', getNight()); close(); toast(t(getNight() ? 'v.nightOn' : 'v.nightOff')); }),
+        row('sparkle', t('v.polish'), t('v.polishHint'), async () => { close(); const { polishOpen } = await import('./scan.js'); await polishOpen(cur.pdf); go('/scan'); }),
         row('text', t('ocr.title'), t('ocr.hint'), () => { close(); ocrFlow(cur.name, async () => (await pagesToBlobs(cur.pdf, { width: 1800, only: Array.from({ length: Math.min(cur.sizes.length, 30) }, (_, k) => k + 1) })).map((x) => x.blob)); }),
         row('lock', t('seal.title'), t('seal.hint'), () => { close(); sealSheet(); }),
         row('convert', t('cmp.title'), t('cmp.hint'), () => { close(); go('/compare'); }),
@@ -72,6 +73,6 @@ export async function run(label, job, openable = false) {
   const bar = h('i'), s = openSheet(() => [h('h2', null, label), h('div', { class: 'progress', role: 'progressbar', 'aria-label': label }, bar)], { label });
   try {
     const r = await job((i, n) => { bar.style.inlineSize = `${Math.round((i / n) * 100)}%`; }); s.close();
-    resultSheet(r, { onOpen: openable ? async () => { const { openDoc } = await import('../doc.js'); await openDoc(r.name, r.bytes); go('/view'); } : null });
+    const open = async () => { const { openDoc } = await import('../doc.js'); await openDoc(r.name, r.bytes); go('/view'); }; resultSheet(r, { onOpen: openable ? open : null, onPrint: openable ? async () => { await open(); printSheet(); } : null });
   } catch (e) { s.close(); toast(t(e.message === 'already-small' ? 'cp.already' : e.message === 'no-text' ? 'err.noText' : e.message === 'too-big' ? 'err.tooBig' : 'err.convert')); }
 }

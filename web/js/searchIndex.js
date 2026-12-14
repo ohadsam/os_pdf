@@ -11,6 +11,8 @@ export const FEATURES = [
   { id: 'mark', ic: 'edit', to: '/edit', doc: true, kw: 'סימון מרקר קו תחתון קו חוצה עט ציור הדגשה highlight underline strike pen draw mark annotate' },
   { id: 'redact', ic: 'shield', to: '/edit', doc: true, kw: 'השחרה הסתרה מידע רגיש צנזור redact black out hide sensitive censor' },
   { id: 'scan', ic: 'scan', to: '/scan', kw: 'סריקה סורק מצלמה צילום מסמך נייר יישור צללים סורק מסמכים scan scanner camera photo paper document straighten shadow png' },
+  { id: 'polish', ic: 'sparkle', to: '/', kw: 'שיפור מסמך חידוד ליטוש צבעים חיתוך התאמה לעמוד גודל עמוד polish enhance sharpen crop colours colors fit page size a4 letter' },
+  { id: 'pics', ic: 'image', to: '/', kw: 'תמונות לpdf צילום מסך גלריה תמונה ל-pdf screenshot pictures images gallery photos to pdf jpg png' },
   { id: 'forms', ic: 'edit', to: '/', kw: 'טופס טפסים שדות מילוי תיבת סימון form forms fields fill acroform checkbox' },
   { id: 'listen', ic: 'sound', to: '/', kw: 'הקראה הקראת קול דיבור האזנה read aloud speak listen text to speech tts' },
   { id: 'ocr', ic: 'text', to: '/', kw: 'זיהוי טקסט ocr סרוק לטקסט עריכה סרוקים recognise recognize text ocr scanned' },

@@ -168,10 +168,10 @@ export function colorShare(d) {
   return ink ? col / ink : 0;
 }
 /** Scanner finish, in place on an RGBA picture. mode: auto | color | document | bw | photo (= untouched). Returns the mode actually used. */
-export function finish(img, mode = 'auto') {
+export function finish(img, mode = 'auto', { shadows = true, sharp = 1 } = {}) {
   const { data: d, w, h } = img; if (mode === 'photo') return 'photo';
   let m = mode; if (m === 'auto') { const probe = downscale(d, w, h, 300); m = colorShare(probe.data) > 0.05 ? 'color' : 'document'; }
-  flatten(d, w, h, m === 'color'); sharpen(d, w, h, m === 'bw' ? 0.5 : 0.9);
+  if (shadows) flatten(d, w, h, m === 'color'); if (sharp > 0) sharpen(d, w, h, (m === 'bw' ? 0.5 : 0.9) * sharp);
   const hs = lumaHist(d), lo = Math.min(percentile(hs, 0.004), 150);
   if (m === 'bw' || m === 'document') for (let i = 0; i < d.length; i += 4) { const v = clamp(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]); d[i] = d[i + 1] = d[i + 2] = v; }
   if (m === 'bw') {
@@ -183,11 +183,61 @@ export function finish(img, mode = 'auto') {
   if (m === 'color') for (let i = 0; i < d.length; i += 4) { const y = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; for (let k = 0; k < 3; k++) d[i + k] = clamp(y + (d[i + k] - y) * 1.15); } // a little more colour, like a flatbed scanner
   return m;
 }
+
+// ---------- page size, manual adjustments, quality advice ----------
+/** Paper sizes in PDF points (portrait). 'auto' keeps the shape of the scan. */
+export const PAGE_SIZES = { auto: null, a4: [595, 842], a5: [420, 595], letter: [612, 792], legal: [612, 1008] };
+export const ORIENTS = ['auto', 'portrait', 'landscape'], FITS = ['fit', 'fill'];
+/** Puts a picture on a page of the chosen size: `fit` keeps all of it (white margin), `fill` fills the page and trims the edges. Returns {data,w,h,page:[pointsW, pointsH]}. */
+export function layoutPixels(img, size = 'auto', orient = 'auto', fit = 'fit') {
+  const base = PAGE_SIZES[size]; let pw, ph;
+  if (!base) { const long = 842; if (img.w >= img.h) { pw = long; ph = Math.round((long * img.h) / img.w); } else { ph = long; pw = Math.round((long * img.w) / img.h); } return { ...img, page: [pw, ph] }; }
+  const land = orient === 'landscape' || (orient === 'auto' && img.w > img.h); [pw, ph] = land ? [base[1], base[0]] : base;
+  const ratio = pw / ph, long = Math.max(img.w, img.h), cw = ratio >= 1 ? long : Math.round(long * ratio), ch = ratio >= 1 ? Math.round(long / ratio) : long, out = new Uint8ClampedArray(cw * ch * 4).fill(255);
+  const k = fit === 'fill' ? Math.max(cw / img.w, ch / img.h) : Math.min((cw * 0.96) / img.w, (ch * 0.96) / img.h), nw = Math.round(img.w * k), nh = Math.round(img.h * k);
+  const sc = Math.abs(k - 1) < 0.002 ? img : downOrUp(img, nw, nh), ox = Math.round((cw - nw) / 2), oy = Math.round((ch - nh) / 2);
+  for (let y = 0; y < ch; y++) { const sy = y - oy; if (sy < 0 || sy >= sc.h) continue; for (let x = 0; x < cw; x++) { const sx = x - ox; if (sx < 0 || sx >= sc.w) continue; const i = (sy * sc.w + sx) * 4, o = (y * cw + x) * 4; out[o] = sc.data[i]; out[o + 1] = sc.data[i + 1]; out[o + 2] = sc.data[i + 2]; } }
+  return { data: out, w: cw, h: ch, page: [pw, ph] };
+}
+/** Bilinear resize to nw x nh (used by the page layout; downscale uses area average first). */
+function downOrUp(img, nw, nh) {
+  let s = img; if (nw < img.w * 0.75) s = downscale(img.data, img.w, img.h, Math.max(nw, nh));
+  const out = new Uint8ClampedArray(nw * nh * 4);
+  for (let y = 0; y < nh; y++) { const sy = Math.min(s.h - 1, Math.max(0, ((y + 0.5) * s.h) / nh - 0.5)), y0 = Math.floor(sy), y1 = Math.min(s.h - 1, y0 + 1), fy = sy - y0;
+    for (let x = 0; x < nw; x++) { const sx = Math.min(s.w - 1, Math.max(0, ((x + 0.5) * s.w) / nw - 0.5)), x0 = Math.floor(sx), x1 = Math.min(s.w - 1, x0 + 1), fx = sx - x0, o = (y * nw + x) * 4;
+      for (let c = 0; c < 3; c++) out[o + c] = (s.data[(y0 * s.w + x0) * 4 + c] * (1 - fx) + s.data[(y0 * s.w + x1) * 4 + c] * fx) * (1 - fy) + (s.data[(y1 * s.w + x0) * 4 + c] * (1 - fx) + s.data[(y1 * s.w + x1) * 4 + c] * fx) * fy;
+      out[o + 3] = 255; } }
+  return { data: out, w: nw, h: nh };
+}
+/** Manual touch-ups after the automatic look: bright and contrast in -50..50 (percent-like), in place. */
+export function adjust(img, { bright = 0, contrast = 0 } = {}) {
+  if (!bright && !contrast) return img; const d = img.data, k = 1 + contrast / 100, add = bright * 2.55;
+  for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) d[i + c] = clamp((d[i + c] - 128) * k + 128 + add);
+  return img;
+}
+/** What was wrong with the photo, measured on the straightened page BEFORE clean-up. All numbers are cheap (small copy). */
+export function assess(img, corners, found) {
+  const s = downscale(img.data, img.w, img.h, 900), n = s.w * s.h, g = grayOf(s.data, n); let lap = 0, cnt = 0;
+  for (let y = 1; y < s.h - 1; y++) for (let x = 1; x < s.w - 1; x++) { const i = y * s.w + x, v = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - s.w] - g[i + s.w]; lap += v * v; cnt++; }
+  const hs = lumaHist(s.data), t = downscale(img.data, img.w, img.h, 120), tg = grayOf(t.data, t.w * t.h), bg = blur(maxFilter(tg, t.w, t.h, 4), t.w, t.h, 3), hb = new Uint32Array(256); for (const v of bg) hb[clamp(Math.round(v), 0, 255)]++;
+  const p95 = percentile(hb, 0.95), p5 = percentile(hb, 0.05), c = corners, dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), side = (a, b) => Math.abs(a - b) / Math.max(a, b, 1e-6);
+  return { found: !!found, sharp: Math.sqrt(lap / Math.max(1, cnt)), light: percentile(hs, 0.9), shadow: p95 ? (p95 - p5) / p95 : 0, tilt: Math.max(side(dist(c[0], c[1]), dist(c[3], c[2])), side(dist(c[0], c[3]), dist(c[1], c[2]))), cut: found && c.some((p) => p.x < 0.012 || p.x > 0.988 || p.y < 0.012 || p.y > 0.988) };
+}
+export const FIXABLE = ['blur', 'dark', 'shadow'];
+/** Advice keys for a measurement (see i18n `sc.tip.*`) and an overall level: good | fair | poor. */
+export function advice(q, px = 2000) {
+  if (!q) return { level: 'good', tips: [] };
+  const tips = []; if (!q.found) tips.push('nopage'); if (q.cut) tips.push('cut'); if (q.sharp < SHARP_MIN) tips.push('blur'); if (q.light < 120) tips.push('dark'); if (q.shadow > 0.3) tips.push('shadow'); if (q.tilt > 0.18) tips.push('angle'); if (px < 1100) tips.push('small');
+  const hard = tips.filter((k) => ['nopage', 'cut', 'blur', 'small'].includes(k)).length; return { level: tips.length === 0 ? 'good' : hard >= 2 || tips.includes('blur') && tips.length > 2 ? 'poor' : 'fair', tips };
+}
+export const SHARP_MIN = 14;
 /** Moves each corner a little towards the centre (fraction of the distance). */
 export function trim(c, k) { const cx = c.reduce((s, p) => s + p.x, 0) / 4, cy = c.reduce((s, p) => s + p.y, 0) / 4; return c.map((p) => ({ x: p.x + (cx - p.x) * k * 2, y: p.y + (cy - p.y) * k * 2 })); }
-/** The whole job on pixels: crop to `corners` (0..1 fractions), straighten, rotate by quarter turns, clean up. Returns {data,w,h,mode}. */
-export function scanPixels(src, { corners, mode = 'auto', turns = 0, max = 2600 } = {}) {
-  let q = corners; if (!q) { const f = detectQuad(src.data, src.w, src.h); q = f.found ? trim(f.corners, 0.012) : f.corners; } // detected edges get a hair of margin so no table shows at the border
+/** The whole job on pixels: crop to `corners` (0..1 fractions), straighten, rotate by quarter turns, clean up, adjust, lay out on the page size. Returns {data,w,h,mode,page,quality}. */
+export function scanPixels(src, { corners, mode = 'auto', turns = 0, max = 2600, found, shadows = true, sharp = 1, bright = 0, contrast = 0, size = 'auto', orient = 'auto', fit = 'fit' } = {}) {
+  let q = corners, ok = found; if (!q) { const f = detectQuad(src.data, src.w, src.h); ok = f.found; q = f.found ? trim(f.corners, 0.012) : f.corners; } // detected edges get a hair of margin so no table shows at the border
   const c = q.map((p) => ({ x: p.x * src.w, y: p.y * src.h })), { w, h } = outputSize(c, max);
-  let img = warp(src.data, src.w, src.h, c, w, h); if (turns) img = rotate(img, turns); const used = finish(img, mode); return { ...img, mode: used };
+  let img = warp(src.data, src.w, src.h, c, w, h); if (turns) img = rotate(img, turns);
+  const quality = assess(img, q, ok ?? true), used = finish(img, mode, { shadows, sharp }); adjust(img, { bright, contrast });
+  const laid = layoutPixels(img, size, orient, fit); return { ...laid, mode: used, quality, srcLong: Math.max(...[1, 2].map((i) => Math.hypot(c[i].x - c[i - 1].x, c[i].y - c[i - 1].y))) };
 }
