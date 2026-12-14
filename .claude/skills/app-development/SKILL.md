@@ -75,5 +75,7 @@ Outbound network is proxied; only the session's repo is writable (others are rea
 ## 6b. The store
 Every app of the owner is listed in the store "OS APPs & Downs" (`ohadsam/os_app_store`, https://ohadsam.github.io/os_app_store/). Shipping a version or creating a new app includes updating its catalog entry (release-checklist step "Store - update ..."; how-to in the store repo's `docs/CATALOG.md`).
 
+- Lessons (pdfOS 0.4.0): heavy pixel maths (camera scan, OCR) = pure functions + module Worker + in-thread fallback, tested with a synthetic photographed page and a Chromium fake camera (`--use-fake-device-for-media-stream --use-file-for-fake-video-capture=x.y4m`); vendor big libs (e.g. Tesseract) with hashes in VENDOR.json and keep them out of the service-worker SHELL; whitelist every native bridge argument; strict CSP `default-src 'none'`; optional images must not log console errors in tests.
+
 ## 7. Skill hygiene
 This skill and the app's release-checklist are living documents: when a step was missing or a claim wrong, fix the file in the same change (release-checklist §5). Keep this file short; details belong in `references/`.
