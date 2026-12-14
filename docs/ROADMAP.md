@@ -27,3 +27,16 @@ Not done, and why:
 - **Real-device tests (Firebase Test Lab)**: needs a Google Cloud project and credentials from the owner.
 - **Reproducible builds and per-user signing keys**: the repository still ships one shared, documented signing key (owner's decision); rotation would break updates for installed copies.
 - **Recent files list, undo across sessions, drag a page between files**: the app deliberately keeps no copy of the person's files; a list of names without the files would not help.
+
+## Third round - status after 0.4.0
+Done (0.4.0): document scanner (live outline, auto capture, straightening, shadow removal, sharpening, many pages, PDF/PNG) with Worker offload and cancel; Scan button, Android widget and shortcut; native AcroForm filling; read aloud; haptics; OCR (Hebrew + English, vendored Tesseract, no CSP change needed); compare versions; tamper-evident seal (detached ECDSA signature, device key) and optional phone-lock gate (BiometricPrompt, Android); voice typing (system speech service, opt-in per use); sign-and-send flow; smart output names; stricter CSP (`default-src 'none'`); per-document text cache; manual Firebase Test Lab workflow (`.github/workflows/device-tests.yml`, needs the owner's Google Cloud project).
+
+Still not done, and why:
+- **Full PAdES / CMS digital signatures inside the PDF**: the seal is a detached signature, not an in-file one; a legally recognised signature needs a certificate authority and a decision on the trust model.
+- **Password protect / encrypt**: the vendored pdf-lib cannot encrypt.
+- **Worker offload for the document converters** (docx, xlsx...): scanning and OCR run in Workers with cancel; the converters are fast enough and share DOM-free code but would need each library loaded in the worker.
+- **ChatGPT illustrations and animations**: waiting for the files (`docs/prompts/PDFOS_DESIGN_ASSETS_PROMPT.md`); the icon is still the placeholder.
+- **Real-device test results**: the workflow exists but has never run; it needs `GCP_SA_KEY` and `GCP_PROJECT` from the owner.
+- **Per-user signing keys / reproducible builds**: the shared documented key stays so installed copies keep updating.
+- **Tablet two-pane layout**: the side panel covers navigation; a dedicated two-pane mode was not built.
+

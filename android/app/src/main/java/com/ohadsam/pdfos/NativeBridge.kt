@@ -103,6 +103,14 @@ class NativeBridge(private val activity: MainActivity) {
         return try { vibrator.vibrate(effect); true } catch (_: Exception) { false }
     }
 
+    /** Asks for the phone's fingerprint / face / screen lock; the answer comes back to the page as a 'pdfos-auth' event with the same id. */
+    @JavascriptInterface
+    fun authenticate(reason: String, id: Int): Boolean { activity.runOnUiThread { activity.authenticate(reason.take(80), id) }; return true }
+
+    /** Speech to text through Android's speech service ('he-IL' or 'en-US'); the text comes back as a 'pdfos-speech' event with the same id. */
+    @JavascriptInterface
+    fun dictate(lang: String, id: Int): Boolean { if (!BridgeLimits.langOk(lang)) return false; activity.runOnUiThread { activity.dictate(lang, id) }; return true }
+
     @JavascriptInterface fun startUpdate() { activity.updater.start() }
     @JavascriptInterface fun cancelUpdate() { activity.updater.cancel() }
 

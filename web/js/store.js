@@ -39,3 +39,5 @@ export const getHaptics = () => get('haptics') !== '0';
 export const setHaptics = (on) => set('haptics', on ? '1' : '0');
 export const getScanAuto = () => get('scanAuto') === '1';
 export const setScanAuto = (on) => set('scanAuto', on ? '1' : '0');
+export const getLock = () => get('lock') === '1';
+export const setLock = (on) => set('lock', on ? '1' : '0');

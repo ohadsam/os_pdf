@@ -17,6 +17,7 @@ import { getNight, setNight } from '../store.js';
 import { markHits } from './hits.js';
 import { readAloud } from './readaloud.js';
 import { ocrFlow } from './ocr.js';
+import { sealSheet } from './seal.js';
 import { pagesToBlobs } from '../pdf/engine.js';
 import { canSpeak } from '../speak.js';
 let mounted = null, side = null, reader = null, shown = 1;
@@ -43,6 +44,8 @@ export async function viewerPage(main) {
         row('shield', t('v.safe'), t('v.safeHint'), async () => { close(); await run(t('v.making'), (p) => safeCopy(cur.pdf, cur.name, p), true); }),
         row('moon', t('v.night'), t('v.nightHint'), () => { setNight(!getNight()); host.classList.toggle('night', getNight()); close(); toast(t(getNight() ? 'v.nightOn' : 'v.nightOff')); }),
         row('text', t('ocr.title'), t('ocr.hint'), () => { close(); ocrFlow(cur.name, async () => (await pagesToBlobs(cur.pdf, { width: 1800, only: Array.from({ length: Math.min(cur.sizes.length, 30) }, (_, k) => k + 1) })).map((x) => x.blob)); }),
+        row('lock', t('seal.title'), t('seal.hint'), () => { close(); sealSheet(); }),
+        row('convert', t('cmp.title'), t('cmp.hint'), () => { close(); go('/compare'); }),
         row('copy', t('o.title'), t('o.hint'), () => { close(); go('/organize'); }),
         row('stamp', t('st.title'), t('st.hint'), () => { close(); stampSheet(); }),
         row('download', t('cp.title'), t('cp.hint'), () => { close(); shrinkSheet(); }),

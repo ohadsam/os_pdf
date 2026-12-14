@@ -2,6 +2,23 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.4.0
+
+_2026-12-14_
+
+- en: Document scanner: live camera that outlines the page, auto capture, straightening, shadow removal and sharpening. Many pages; save as PDF or PNG.
+- en: Scan button in the menu and on Home; Android home-screen widget and long-press shortcut open the scanner directly.
+- en: Forms: real form fields are filled on the page (text, ticks, choices), also from your saved details, and saved as real values.
+- en: Recognise text (OCR) in Hebrew and English, on the device. Read aloud with pause and speed. Voice typing and short vibrations.
+- en: Compare two versions of a file, seal a file so changes show, optional phone lock for saved signatures, and "Sign and send" in one flow.
+- en: Smarter file names (…-signed.pdf), a stricter security policy, and a device-test workflow for real phones.
+- he: סורק מסמכים: מצלמה חיה שמסמנת את הדף, צילום אוטומטי, יישור, הסרת צללים וחידוד. כמה עמודים; שמירה כ-PDF או PNG.
+- he: לחצן סריקה בתפריט ובמסך הראשי; ווידג׳ט וקיצור בלחיצה ארוכה באנדרואיד פותחים ישר את הסורק.
+- he: טפסים: שדות אמיתיים בטופס מתמלאים על העמוד (טקסט, סימון, בחירה), גם מהפרטים השמורים, ונשמרים כערכים אמיתיים.
+- he: זיהוי טקסט (OCR) בעברית ובאנגלית, במכשיר. הקראה בקול עם השהיה ומהירות. הקלדה בקול ורטט קצר.
+- he: השוואה בין שתי גרסאות, חותמת אימות לקובץ, נעילת טלפון אופציונלית לחתימות שמורות, ו"חתום ושלח" בזרימה אחת.
+- he: שמות קבצים חכמים (…-signed.pdf), מדיניות אבטחה מחמירה יותר, ובדיקות על מכשירים אמיתיים.
+
 ## 0.3.0
 
 _2026-12-14_

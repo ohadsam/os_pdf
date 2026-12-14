@@ -4,6 +4,12 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
+import android.os.Build
+import android.os.CancellationSignal
+import android.speech.RecognizerIntent
+import org.json.JSONObject
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -26,6 +32,7 @@ class MainActivity : Activity() {
     private var chooser: ValueCallback<Array<Uri>>? = null
     private val ids = AtomicInteger(0)
     private var pendingCamera: PermissionRequest? = null
+    private var speechId = 0
     @Volatile private var incoming: Incoming? = null
     private data class Incoming(val id: Int, val uri: Uri, val name: String, val mime: String, val size: Long)
 
@@ -90,6 +97,9 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == REQ_FILE) {
             chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data)); chooser = null
+        } else if (requestCode == REQ_SPEECH) {
+            val said = if (resultCode == RESULT_OK) data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty() else ""
+            web.evaluateJavascript("dispatchEvent(new CustomEvent('pdfos-speech',{detail:{id:$speechId,text:${JSONObject.quote(said.take(2000))}}}))", null)
         } else @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
     }
 
@@ -101,6 +111,31 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() { if (web.canGoBack()) web.goBack() else @Suppress("DEPRECATION") super.onBackPressed() }
+
+    /** Voice typing through the system speech service (it may use the internet; the app itself sends nothing). */
+    fun dictate(lang: String, id: Int) {
+        speechId = id
+        val ask = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+        try { startActivityForResult(ask, REQ_SPEECH) } catch (_: Exception) { web.evaluateJavascript("dispatchEvent(new CustomEvent('pdfos-speech',{detail:{id:$id,text:\"\"}}))", null) }
+    }
+
+    /** Fingerprint / face / screen-lock check. Reports ok=true when approved, and also when the phone has no lock at all (nothing to ask). */
+    fun authenticate(reason: String, id: Int) {
+        val reply = { ok: Boolean -> runOnUiThread { web.evaluateJavascript("dispatchEvent(new CustomEvent('pdfos-auth',{detail:{id:$id,ok:$ok}}))", null) } }
+        try {
+            val builder = BiometricPrompt.Builder(this).setTitle(getString(R.string.app_name)).setSubtitle(reason)
+            if (Build.VERSION.SDK_INT >= 30) builder.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL) else allowDeviceCredentialLegacy(builder)
+            builder.build().authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) { reply(true) }
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) { reply(errorCode in NO_LOCK_ERRORS) }
+            })
+        } catch (_: Exception) { reply(true) }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun allowDeviceCredentialLegacy(b: BiometricPrompt.Builder) { b.setDeviceCredentialAllowed(true) }
 
     /** Remembers the file an "open with" / "share to" intent carries. Returns true when there is one. */
     private fun handle(i: Intent?): Boolean {
@@ -138,6 +173,9 @@ class MainActivity : Activity() {
         const val HOST = "appassets.androidplatform.net"
         private const val REQ_FILE = 17
         private const val REQ_CAMERA = 18
+        private const val REQ_SPEECH = 19
+        /** BiometricPrompt errors that mean the phone has nothing to check against (no lock screen / no sensor): not a refusal. */
+        private val NO_LOCK_ERRORS = setOf(1, 11, 12, 14)
         /** Sent by the launcher shortcut and the home-screen widget: open straight into the scanner. */
         const val ACTION_SCAN = "com.ohadsam.pdfos.SCAN"
     }

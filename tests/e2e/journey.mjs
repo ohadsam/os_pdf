@@ -2,10 +2,15 @@
 // GUIDE_DIR=web/art/guide also writes the compact JPEGs the in-app guide shows (<lang>-<step>.jpg). Never edited by hand.
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { renderScene, toY4M } from '../helpers/scene.js';
 import { serve } from '../../scripts/serve.mjs';
 const out = process.argv[2] || '.tmp/journey', guide = process.env.GUIDE_DIR; mkdirSync(out, { recursive: true }); if (guide) mkdirSync(guide, { recursive: true });
 const srv = await serve('web', 8741), browser = await chromium.launch(), BASE = 'http://localhost:8741/';
+const y4m = join(mkdtempSync(join(tmpdir(), 'pdfos-cam-')), 'cam.y4m'); writeFileSync(y4m, toY4M(renderScene({ quad: [{ x: 240, y: 25 }, { x: 570, y: 45 }, { x: 620, y: 575 }, { x: 180, y: 555 }] }), 20));
+const camBrowser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${y4m}`] });
 const SIG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const seed = { templates: [{ id: 'aaaa1111', kind: 'text', name: 'Name', field: 'name', value: 'Dana Levi' }, { id: 'aaaa2222', kind: 'text', name: 'Phone', field: 'phone', value: '050-1234567' }, { id: 'aaaa3333', kind: 'text', name: 'Mail', field: 'email', value: 'dana@example.com' }, { id: 'aaaa4444', kind: 'date', name: 'Date', field: 'date' }, { id: 'aaaa5555', kind: 'signature', name: 'Sig', data: SIG }] };
 for (const lang of ['he', 'en']) {
@@ -33,7 +38,11 @@ for (const lang of ['he', 'en']) {
   await p.goto(BASE); await p.waitForSelector('h1'); await choose(p.getByRole('button', { name: L('פתיחת קובץ', 'Open a file') }), 'tests/fixtures/toc.pdf'); await p.waitForSelector('.pagebox canvas'); await p.getByRole('button', { name: L('ניווט', 'Navigate') }).click(); await p.waitForTimeout(400); await shot('16-nav', 'nav');
   await p.getByRole('button', { name: L('ניווט', 'Navigate') }).click(); await p.getByRole('button', { name: L('עוד', 'More') }).click(); await p.getByRole('button', { name: L('סידור עמודים', 'Organise pages') }).click(); await p.waitForSelector('.org-cell canvas'); await p.waitForTimeout(600); await shot('17-organize', 'pages');
   await p.goto(BASE); await p.waitForSelector('h1'); await choose(p.getByRole('button', { name: L('פתיחת קובץ', 'Open a file') }), 'tests/fixtures/sample.pdf'); await p.waitForSelector('.pagebox canvas'); await p.getByRole('button', { name: L('עריכה', 'Edit') }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: L('סימון', 'Mark up') }).click(); await shot('18-mark', 'mark'); await p.keyboard.press('Escape');
-  await p.goto(BASE); await p.waitForSelector('h1'); await p.getByRole('button', { name: L('סריקה ל-PDF', 'Scan to PDF') }).click(); await shot('19-scan', 'scan'); await p.keyboard.press('Escape');
+  await p.goto(BASE); await p.waitForSelector('h1'); await choose(p.getByRole('button', { name: L('פתיחת קובץ', 'Open a file') }), 'tests/fixtures/acroform.pdf'); await p.waitForSelector('.pagebox canvas'); await p.getByRole('button', { name: L('עריכה', 'Edit') }).first().click(); await p.locator('.ff').first().waitFor(); await p.getByRole('textbox', { name: 'full_name' }).fill(L('דנה לוי', 'Dana Levi')); await p.getByRole('checkbox', { name: 'agree' }).click(); await shot('20-forms', 'forms');
+  const cctx = await camBrowser.newContext({ viewport: { width: 390, height: 760 }, reducedMotion: 'reduce', serviceWorkers: 'block', permissions: ['camera'] }), c = await cctx.newPage();
+  await c.addInitScript(({ lang, ver }) => { localStorage.setItem('pdfos.lang', lang); localStorage.setItem('pdfos.seenVersion', ver); localStorage.setItem('pdfos.theme', 'light'); localStorage.setItem('pdfos.tour', '1'); }, { lang, ver: JSON.parse(readFileSync('web/version.json', 'utf8')).version });
+  await c.goto(`${BASE}#/scan`); await c.locator('.cam-frame.found').waitFor({ timeout: 20000 }); await c.waitForTimeout(600); await c.screenshot({ path: `${out}/${lang}-19-scan.png` }); if (guide) await c.screenshot({ path: `${guide}/${lang}-scan.jpg`, type: 'jpeg', quality: 72 });
+  await c.locator('.shoot').click(); await c.getByRole('button', { name: /\(1\)/ }).click(); await c.locator('.scan-img').waitFor(); await c.waitForTimeout(500); await c.screenshot({ path: `${out}/${lang}-21-scan-result.png` }); await cctx.close();
   await ctx.close();
 }
-await browser.close(); srv.close(); console.log(`screens written to ${out}${guide ? ` and guide images to ${guide}` : ''}`);
+await browser.close(); await camBrowser.close(); srv.close(); console.log(`screens written to ${out}${guide ? ` and guide images to ${guide}` : ''}`);

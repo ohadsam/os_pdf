@@ -60,3 +60,10 @@ export async function pagesToBlobs(doc, { width = 1240, type = 'image/jpeg', qua
   }
   c.width = c.height = 1; return out;
 }
+const textCache = new WeakMap();
+/** The text of page n as one string (line ends kept), cached per document: reading aloud, comparing and OCR-free search all reuse it. */
+export async function pageText(doc, n) {
+  let m = textCache.get(doc); if (!m) textCache.set(doc, (m = new Map())); if (m.has(n)) return m.get(n);
+  const p = await doc.getPage(n), c = await p.getTextContent(); p.cleanup();
+  const s = c.items.map((i) => i.str + (i.hasEOL ? '\n' : ' ')).join('').replace(/[ \t]+/g, ' ').trim(); m.set(n, s); return s;
+}

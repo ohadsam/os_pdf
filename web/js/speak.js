@@ -1,4 +1,5 @@
 // Read aloud with the device's own speech engine (window.speechSynthesis): nothing is sent anywhere by the app. Pure helpers (chunking, language) + a small page-by-page reader.
+import { pageText } from './pdf/engine.js';
 const HEB = /[֐-׿]/g, LAT = /[A-Za-z]/g;
 /** 'he-IL' when most letters are Hebrew, else 'en-US'. */
 export function langOf(text) { const he = (text.match(HEB) || []).length, la = (text.match(LAT) || []).length; return he > la ? 'he-IL' : 'en-US'; }
@@ -14,8 +15,6 @@ export function chunk(text, max = 220) {
 }
 export const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
 const voiceFor = (lang) => { const v = speechSynthesis.getVoices(), base = lang.slice(0, 2), alt = base === 'he' ? ['he', 'iw'] : [base]; return v.find((x) => x.lang === lang) || v.find((x) => alt.some((a) => x.lang.toLowerCase().startsWith(a))) || null; };
-/** The page's text as one string (pdf.js text items, line ends kept). */
-export async function pageText(pdf, n) { const p = await pdf.getPage(n), c = await p.getTextContent(); p.cleanup(); return c.items.map((i) => i.str + (i.hasEOL ? '\n' : ' ')).join('').replace(/[ \t]+/g, ' ').trim(); }
 /** Reads pages one after another. cb: {onPage(n), onState('playing'|'paused'|'idle'), onNoVoice(lang)}. */
 export function createReader(pdf, count, cb) {
   let run = 0, rate = 1, page = 1, paused = false;

@@ -31,4 +31,8 @@
 27. (2026-12-14) Pages are deployed from `main`. **done**: the owner changed the Pages environment; CI deploys from `main`.
 28. (2026-12-14) Implement all the suggested upgrades one after another. **done (0.3.0)** for everything feasible - see the status list in `docs/ROADMAP.md`; the rest is listed there with the reason.
 29. (2026-12-14) A navigation side panel with the table of contents: Hebrew on the right, English on the left, expandable, movable, can be hidden completely. **done (0.3.0)**: `ui/sidebar.js`, contents + page thumbnails, resize by buttons/drag/keys, swap side, hide/show, remembered; drawer on phones.
+30. (2026-12-14) Camera scanner: automatic page detection, straightening, fitting, many pages, shadow removal and sharpening so it looks scanner-made; save as PDF or PNG; a special button, menu shortcut and a home-screen widget. **done (0.4.0)**: `convert/docscan.js` + `ui/scan.js`, Scan in the bottom bar and on Home, Android shortcut + `ScanWidget`, tests with synthetic photos and a fake camera.
+31. (2026-12-14) Native AcroForm, read aloud and vibration. **done (0.4.0)**: `pdf/acroform.js`, `ui/formfields.js`, `speak.js`, `haptic.js`.
+32. (2026-12-14) Give the full ChatGPT design prompt. **done**: `docs/prompts/PDFOS_DESIGN_ASSETS_PROMPT.md` (printed in the reply).
+33. (2026-12-14) Implement every other suggestion; run the release checklist at the end of each stage with emphasis on comfort, simplicity, looks, speed, security, correctness and reuse. **done (0.4.0)** except the items listed with reasons in `docs/ROADMAP.md`: OCR, compare, seal + phone lock, voice typing, sign-and-send, smart names, strict CSP, device-test workflow, text cache.
 

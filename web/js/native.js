@@ -22,3 +22,15 @@ export const cancelUpdate = () => { try { B()?.cancelUpdate(); } catch { /* igno
 export const openExternal = (url) => { try { return !!B()?.openExternal(url); } catch { return false; } };
 /** A short system vibration: 'tap' | 'ok' | 'warn'. false when not in the app. */
 export const hapticNative = (kind) => { const b = B(); if (!b || typeof b.haptic !== 'function') return false; try { return !!b.haptic(kind); } catch { return false; } };
+/** Asks the person to unlock with fingerprint / face / screen lock (Android). Resolves true when approved - and also when this is not the app or the phone has no lock set (nothing to ask). */
+let evId = 0;
+function viaEvent(call, evt, timeout) {
+  return new Promise((res) => {
+    const id = ++evId; let tm; const done = (v) => { removeEventListener(evt, on); clearTimeout(tm); res(v); }, on = (e) => { if (e.detail?.id === id) done(e.detail); };
+    tm = setTimeout(() => done(null), timeout); addEventListener(evt, on); try { if (!call(id)) done(null); } catch { done(null); }
+  });
+}
+export async function authenticate(reason) { const b = B(); if (!b || typeof b.authenticate !== 'function') return true; const r = await viaEvent((id) => b.authenticate(String(reason).slice(0, 80), id), 'pdfos-auth', 120000); return !!r?.ok; }
+/** Speech to text through Android's speech service. Resolves the text, '' when nothing was said, null when unavailable. */
+export const hasDictation = () => typeof B()?.dictate === 'function';
+export async function dictateNative(lang) { const b = B(); if (!b || typeof b.dictate !== 'function') return null; const r = await viaEvent((id) => b.dictate(lang, id), 'pdfos-speech', 120000); return r ? String(r.text || '') : null; }

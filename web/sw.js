@@ -1,5 +1,5 @@
 // Offline-first service worker. VERSION equals version.json (scripts/bump-version.mjs + a unit test enforce it); SHELL is written by scripts/update-shell.mjs.
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const CACHE = `pdfos-${VERSION}`;
 // SHELL:begin
 const SHELL = [
@@ -33,17 +33,21 @@ const SHELL = [
   'js/convert/xls.js',
   'js/convert/xlsx.js',
   'js/convert/xml.js',
+  'js/dictate.js',
   'js/doc.js',
   'js/haptic.js',
   'js/i18n.js',
   'js/icons.js',
+  'js/lock.js',
   'js/native.js',
   'js/pdf/acroform.js',
   'js/pdf/bidi.js',
   'js/pdf/build.js',
+  'js/pdf/compare.js',
   'js/pdf/engine.js',
   'js/pdf/fields.js',
   'js/pdf/layout.js',
+  'js/pdf/names.js',
   'js/pdf/organize.js',
   'js/pdf/outline.js',
   'js/pdf/print.js',
@@ -55,6 +59,7 @@ const SHELL = [
   'js/pdf/textlayout.js',
   'js/pdf/vendor.js',
   'js/router.js',
+  'js/seal.js',
   'js/search.js',
   'js/searchIndex.js',
   'js/share.js',
@@ -63,6 +68,7 @@ const SHELL = [
   'js/templates.js',
   'js/theme-boot.js',
   'js/ui/about.js',
+  'js/ui/compare.js',
   'js/ui/compose.js',
   'js/ui/convert.js',
   'js/ui/editor.js',
@@ -83,6 +89,7 @@ const SHELL = [
   'js/ui/print.js',
   'js/ui/readaloud.js',
   'js/ui/scan.js',
+  'js/ui/seal.js',
   'js/ui/search.js',
   'js/ui/settings.js',
   'js/ui/shareSheet.js',

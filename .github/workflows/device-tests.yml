@@ -1,0 +1,37 @@
+name: Device tests (Firebase Test Lab)
+
+# Manual: builds the debug APK and runs a Robo crawl on real phones in Google's lab.
+# Needs the owner's Google Cloud project: repository secret GCP_SA_KEY (service-account JSON) and variable GCP_PROJECT. Nothing runs without them.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  robo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GCP_PROJECT: ${{ vars.GCP_PROJECT }}
+      HAS_KEY: ${{ secrets.GCP_SA_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stop early when the lab is not configured
+        if: env.HAS_KEY != 'true' || env.GCP_PROJECT == ''
+        run: echo "Set secret GCP_SA_KEY and variable GCP_PROJECT first (see docs/RELEASING.md)." && exit 1
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - run: gradle -p android assembleDebug --stacktrace --no-daemon
+      - uses: google-github-actions/auth@v2
+        with: { credentials_json: '${{ secrets.GCP_SA_KEY }}' }
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Robo test on two phones (Android 13 and 14)
+        run: |
+          gcloud firebase test android run --project "$GCP_PROJECT" --type robo \
+            --app android/app/build/outputs/apk/debug/app-debug.apk \
+            --device model=pixel6,version=33,locale=iw,orientation=portrait \
+            --device model=pixel7,version=34,locale=en,orientation=portrait \
+            --timeout 5m

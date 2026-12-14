@@ -35,4 +35,9 @@ class BridgeLimitsTest {
     fun hapticKindsAreFixed() {
         assertTrue(BridgeLimits.hapticOk("tap")); assertTrue(BridgeLimits.hapticOk("warn")); assertFalse(BridgeLimits.hapticOk("")); assertFalse(BridgeLimits.hapticOk("buzz forever"))
     }
+
+    @Test
+    fun speechLanguagesAreFixed() {
+        assertTrue(BridgeLimits.langOk("he-IL")); assertTrue(BridgeLimits.langOk("en-US")); assertFalse(BridgeLimits.langOk("fr-FR")); assertFalse(BridgeLimits.langOk("he-IL; rm"))
+    }
 }

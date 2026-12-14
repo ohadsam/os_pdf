@@ -24,7 +24,7 @@ test('web/changelog.json: newest first, both languages, running version present,
 });
 test('every web file is in the service worker SHELL (run scripts/update-shell.mjs)', () => {
   const sw = readFileSync('web/sw.js', 'utf8'), shell = new Set([...sw.matchAll(/^\s+'([^']+)',$/gm)].map((m) => m[1]));
-  const want = walk('web').map((f) => f.replace(/^web\//, '')).filter((r) => r !== 'sw.js' && !r.startsWith('vendor/pdfjs/standard_fonts/') && !r.startsWith('art/guide/') && !/LICENSE/i.test(r) && !r.endsWith('.map'));
+  const want = walk('web').map((f) => f.replace(/^web\//, '')).filter((r) => r !== 'sw.js' && !r.startsWith('vendor/pdfjs/standard_fonts/') && !r.startsWith('vendor/tesseract/') && !r.startsWith('art/guide/') && !/LICENSE/i.test(r) && !r.endsWith('.map'));
   assert.deepEqual(want.filter((r) => !shell.has(r)), []); assert.deepEqual([...shell].filter((r) => r !== './' && !want.includes(r)), []);
 });
 test('Android: version comes from web/version.json, the update URLs match the release assets the workflow publishes', () => {

@@ -2,7 +2,7 @@
 import { h, setChildren } from '../util.js';
 import { t, getLanguage } from '../i18n.js';
 import { go } from '../router.js';
-export const GUIDE = [['open', '/'], ['read', '/'], ['edit', '/'], ['sign', '/templates'], ['convert', '/convert'], ['send', '/'], ['templates', '/templates'], ['style', '/'], ['nav', '/'], ['pages', '/'], ['mark', '/'], ['scan', '/'], ['print', '/'], ['search', '/search'], ['update', '/settings']];
+export const GUIDE = [['open', '/'], ['read', '/'], ['edit', '/'], ['sign', '/templates'], ['convert', '/convert'], ['send', '/'], ['templates', '/templates'], ['style', '/'], ['nav', '/'], ['pages', '/'], ['mark', '/'], ['scan', '/scan'], ['forms', '/'], ['signsend', '/'], ['listen', '/'], ['ocr', '/'], ['compare', '/'], ['print', '/'], ['search', '/search'], ['update', '/settings']];
 export function guidePage(main) {
   const lang = getLanguage();
   setChildren(main, h('section', { class: 'page' }, h('h1', null, t('g.title')), h('p', { class: 'lead' }, t('g.lead')),

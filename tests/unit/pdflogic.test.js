@@ -74,7 +74,7 @@ test('global search: Hebrew/English, niqqud and quotes ignored, ranking, templat
   assert.deepEqual(searchText('', [{ str: 'x', page: 1 }]), []);
 });
 test('every feature in the global search has both-language titles and a real route', () => {
-  const routes = new Set(['/', '/view', '/edit', '/convert', '/templates', '/settings', '/about', '/guide', '/search', '/write', '/organize']);
+  const routes = new Set(['/', '/view', '/edit', '/convert', '/templates', '/settings', '/about', '/guide', '/search', '/write', '/organize', '/scan', '/compare']);
   for (const f of FEATURES) { for (const l of ['he', 'en']) { assert.ok(t(`s.${f.id}`, {}, l) !== `s.${f.id}`, `${f.id} ${l}`); assert.ok(t(`s.${f.id}.h`, {}, l) !== `s.${f.id}.h`); } assert.ok(routes.has(f.to), f.id); assert.ok(f.kw.length > 10); }
 });
 
@@ -94,4 +94,16 @@ test('markdown: a huge line of brackets does not freeze the parser', async () =>
 test('sbom: every vendored library is listed with version and licence (CycloneDX)', async () => {
   const { buildSbom } = await import('../../scripts/make-sbom.mjs'), { readFileSync } = await import('node:fs'), vendor = JSON.parse(readFileSync(new URL('../../web/vendor/VENDOR.json', import.meta.url), 'utf8'));
   const s = buildSbom(vendor, '9.9.9'); assert.equal(s.bomFormat, 'CycloneDX'); assert.equal(s.components.length, vendor.libs.length); assert.ok(s.components.every((c) => c.name && c.version && c.licenses[0].license.name)); assert.equal(s.metadata.component.version, '9.9.9');
+});
+test('compare: word diff finds added, removed and unchanged words; context shortening keeps the changes', async () => {
+  const { diffWords, withContext, comparePages } = await import('../../web/js/pdf/compare.js');
+  const r = diffWords('the quick brown fox jumps', 'the quick red fox jumps high'); assert.deepEqual(r.map((x) => `${x.t}:${x.text}`), ['same:the quick', 'del:brown', 'add:red', 'same:fox jumps', 'add:high']);
+  assert.deepEqual(diffWords('', ''), []); assert.equal(diffWords('a b c', 'a b c').every((x) => x.t === 'same'), true);
+  const long = diffWords('w '.repeat(40) + 'old ' + 'w '.repeat(40), 'w '.repeat(40) + 'new ' + 'w '.repeat(40)), short = withContext(long, 3); assert.ok(short.length < 8 && short.some((x) => x.t === 'del') && short.some((x) => x.t === 'add') && short.some((x) => x.t === 'gap'));
+  const pages = await comparePages(async (n) => ['one two', 'same'][n - 1], async (n) => ['one three', 'same', 'extra page'][n - 1], 2, 3); assert.deepEqual(pages.map((p) => p.same), [false, true, false]); assert.equal(pages[2].added, 2);
+});
+test('smart output names say what was done and never stack suffixes', async () => {
+  const { outName } = await import('../../web/js/pdf/names.js');
+  assert.equal(outName('Contract.pdf', [{ kind: 'image', sig: true }]), 'Contract-signed.pdf'); assert.equal(outName('Contract-signed.pdf', [{ kind: 'text' }]), 'Contract-edited.pdf'); assert.equal(outName('f.pdf', [], true), 'f-filled.pdf');
+  assert.equal(outName('f.pdf', [{ sig: true }], true), 'f-filled-signed.pdf'); assert.equal(outName('f.pdf', [{ kind: 'mark', mark: 'redact' }]), 'f-redacted.pdf'); assert.equal(outName('f.pdf', [{ kind: 'mark', mark: 'hl' }]), 'f-marked.pdf'); assert.equal(outName('.pdf', []), 'document-pdfOS.pdf');
 });

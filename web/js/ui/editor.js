@@ -1,7 +1,7 @@
 // Editor screen: add text, a signature, a picture or a saved template onto pages; drag, resize, delete; auto-fill detected form places; save a NEW file.
 // Additions live in cur.items (fractions of the page) so zoom never moves them; the original bytes are never changed.
 import { h, setChildren, toast, announce, $ } from '../util.js';
-import { t } from '../i18n.js';
+import { t, getLanguage } from '../i18n.js';
 import { icon } from '../icons.js';
 import { cur } from '../doc.js';
 import { mountPages } from './pages.js';
@@ -9,7 +9,7 @@ import { openSheet } from './sheet.js';
 import { signatureSheet } from './signpad.js';
 import { resultSheet } from './shareSheet.js';
 import { run } from './viewer.js';
-import { getTemplates, profileFrom, dataToBytes, addTemplate, matchesFor } from '../templates.js';
+import { getTemplates, profileFrom, dataToBytes, addTemplate, matchesFor, firstOf } from '../templates.js';
 import { formatPanel } from './format.js';
 import { placeSheet } from './place.js';
 import { fileToDataUrl } from './imageTools.js';
@@ -18,6 +18,9 @@ import { pageSizes, textItems, widgets } from '../pdf/engine.js';
 import { detectLabels, detectWidgets, valueFor, FIELD_KINDS } from '../pdf/fields.js';
 import { loadFields, fieldEl, fillFromDetails } from './formfields.js';
 import { fillForm } from '../pdf/acroform.js';
+import { unlock } from '../lock.js';
+import { dictate, canDictate } from '../dictate.js';
+import { outName } from '../pdf/names.js';
 import { applyItems } from '../pdf/save.js';
 import { safeCopy } from '../convert/fromPdf.js';
 import { go } from '../router.js';
@@ -25,7 +28,7 @@ import { baseName } from '../util.js';
 import { markSheet, attachMarks, renderMark } from './marks.js';
 import { flattenPages } from '../pdf/redact.js';
 const FIELDS = [...FIELD_KINDS.filter((k) => k !== 'signature'), 'other'];
-let fields = [], markTool = null, mounted = null, sel = null, tapDown = null, visible = 1, hist = [], sugs = [], overlays = new Map(), els = new Map(), bar = null, cleanup = [];
+let signMode = false, fields = [], markTool = null, mounted = null, sel = null, tapDown = null, visible = 1, hist = [], sugs = [], overlays = new Map(), els = new Map(), bar = null, cleanup = [];
 const uid = () => Math.random().toString(36).slice(2, 9);
 export function unmountEditor() { markTool = null; mounted?.destroy(); mounted = null; sel = null; sugs = []; fields = []; overlays = new Map(); els = new Map(); bar?.remove(); bar = null; cleanup.forEach((f) => f()); cleanup = []; }
 const snap = () => { hist.push(cur.items.map((i) => ({ ...i }))); if (hist.length > 40) hist.shift(); };
@@ -40,8 +43,9 @@ export async function editorPage(main) {
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
   mounted?.destroy(); overlays = new Map(); els = new Map();
   mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { visible = n; ind.textContent = `${n} / ${cur.sizes.length}`; }, overlay: (n) => { const o = h('div', { class: 'ovl' }); attachMarks(o, n, () => markTool, (it) => { const m = { id: uid(), ...it }; snap(); cur.items.push(m); draw(m); }); o.addEventListener('pointerdown', (e) => { if (e.target !== o) return; tapDown = { x: e.clientX, y: e.clientY, had: !!sel }; select(null); });
-      o.addEventListener('pointerup', (e) => { const d = tapDown; tapDown = null; if (!d || e.target !== o || d.had || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return; const r = o.getBoundingClientRect(); placeHere(n, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }); overlays.set(n, o); return o; } });
+      o.addEventListener('pointerup', (e) => { const d = tapDown; tapDown = null; if (!d || e.target !== o || d.had || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return; const r = o.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height; if (signMode) signHere(n, fx, fy); else placeHere(n, fx, fy); }); overlays.set(n, o); return o; } });
   cur.items.forEach(draw); ind.textContent = `1 / ${cur.sizes.length}`; announce(t('e.hint'));
+  if (cur.signFlow) { cur.signFlow = false; signMode = true; toast(t('sf.tap')); } // "Sign and send" from Home: the next tap on the page puts the signature there
   loadFields(cur.pdf, cur.bytes).then((fs) => { fields = fs; fs.forEach((f) => { f.el = fieldEl(f, () => cur.form[f.name], (v) => { cur.form[f.name] = v; }); overlays.get(f.page)?.append(f.el); }); if (fs.length) toast(t('e.formHint', { n: new Set(fs.map((f) => f.name)).size })); }).catch(() => {});
   const key = (e) => { if (!sel || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const it = item(sel), d = e.shiftKey ? 0.02 : 0.005;
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); } else if (e.key.startsWith('Arrow')) { e.preventDefault(); snap(); it.x = clamp(it.x + (e.key === 'ArrowRight' ? d : e.key === 'ArrowLeft' ? -d : 0)); it.y = clamp(it.y + (e.key === 'ArrowDown' ? d : e.key === 'ArrowUp' ? -d : 0)); place(it); } };
@@ -104,7 +108,8 @@ export function textSheet(initial = '') {
     const s = openSheet((close) => {
       const ta = h('textarea', { id: 'txt-in', autofocus: true, rows: 3, maxlength: 600, 'aria-label': t('e.typeHere') }, ''); ta.value = initial;
       const chips = Object.entries(prof).map(([k, v]) => h('button', { class: 'chip', type: 'button', onclick: () => { ta.value += (ta.value && !/\s$/.test(ta.value) ? ' ' : '') + v; ta.focus(); } }, `${t(`f.${k}`)}`)).concat([h('button', { class: 'chip', type: 'button', onclick: () => { ta.value += valueFor('date', {}); ta.focus(); } }, t('f.date'))]);
-      return [h('h2', null, t('e.typeHere')), ta, h('p', { class: 'muted' }, t('e.quick')), h('div', { class: 'seg' }, ...chips),
+      const mic = canDictate() && h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { const v = await dictate(getLanguage() === 'he' ? 'he-IL' : 'en-US'); if (v) { ta.value += (ta.value && !/\s$/.test(ta.value) ? ' ' : '') + v; } else if (v === null) toast(t('dict.no')); ta.focus(); } }, icon('sound'), t('dict.btn'));
+      return [h('h2', null, t('e.typeHere')), ta, mic, mic && h('p', { class: 'muted' }, t('dict.privacy')), h('p', { class: 'muted' }, t('e.quick')), h('div', { class: 'seg' }, ...chips),
         h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => fin(null, close) }, t('cancel')), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => fin(ta.value, close) }, t('ok')))];
     }, { label: t('e.typeHere') });
     new MutationObserver((_, o) => { if (!s.box.isConnected) { o.disconnect(); if (!done) { done = true; res(null); } } }).observe(document.body, { childList: true, subtree: true });
@@ -121,17 +126,23 @@ function addTemplateItem() {
 }
 /** Puts a saved template on the page; a detected blank (s) shrinks pictures to fit and sizes text to the line. */
 function useTemplate(x, at = center(0.3, 0.06), s = null) {
-  if (x.data) { const sz = s && sizeOf(s.page); addItem(imageItem(x.data, s ? { ...at, y: clamp(at.y - 0.01) } : at, s ? Math.min(x.w || 0.3, (s.w / sz.w) * 1.2) : x.w || 0.25)); return true; }
+  if (x.data) { const sz = s && sizeOf(s.page); addItem({ ...imageItem(x.data, s ? { ...at, y: clamp(at.y - 0.01) } : at, s ? Math.min(x.w || 0.3, (s.w / sz.w) * 1.2) : x.w || 0.25), sig: x.kind === 'signature' }); return true; }
   const st = { ...(x.style || {}) }; if (s && !st.size) st.size = Math.max(8, Math.min(14, s.h * 0.8));
   addItem(textItem(x.kind === 'date' ? valueFor('date', {}) : x.value, at, st)); return true;
+}
+/** "Sign and send": one tap places the saved signature (or asks to draw one), then offers to save and send. */
+async function signHere(page, x, y) {
+  signMode = false; const at = { page, x: clamp(x - 0.12), y: clamp(y - 0.03) }, tpl = firstOf('signature');
+  if (tpl) { if (!(await unlock())) return; useTemplate(tpl, at); } else { const d = await signatureSheet(); if (!d) return; addItem({ ...imageItem(d, at, 0.3), sig: true }); }
+  openSheet((close) => [h('h2', null, t('sf.placed')), h('p', { class: 'muted' }, t('sf.hint')), h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { close(); save(); } }, icon('share'), t('sf.send')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('sf.keep')))], { label: t('sf.placed') });
 }
 /** Tap on an empty spot: ask what goes there. */
 async function placeHere(page, x, y) { const c = await placeSheet({ kind: 'other' }); await applyChoice(c, { page, x: clamp(x - 0.08), y: clamp(y - 0.015) }); }
 async function applyChoice(c, at, s = null) {
   if (!c) return false;
-  if (c.type === 'template') return useTemplate(c.tpl, at, s);
+  if (c.type === 'template') return (await unlock()) && useTemplate(c.tpl, at, s); // saved signatures and details can be locked behind the phone's lock
   if (c.type === 'text') { const v = await textSheet(''); if (!v || !v.trim()) return false; addItem(textItem(v, at, s ? { size: Math.max(8, Math.min(14, s.h * 0.8)) } : {})); return true; }
-  if (c.type === 'sign') { const d = await signatureSheet(); if (!d) return false; addItem(imageItem(d, at, 0.3)); return true; }
+  if (c.type === 'sign') { const d = await signatureSheet(); if (!d) return false; addItem({ ...imageItem(d, at, 0.3), sig: true }); return true; }
   if (c.type === 'image') { const [f] = await pickFiles({ accept: 'image/png,image/jpeg' }); if (!f) return false; try { addItem(imageItem(await fileToDataUrl(f, 900), at, 0.35)); return true; } catch { toast(t('err.image')); } }
   return false;
 }
@@ -149,7 +160,7 @@ function saveTemplate() {
 }
 /** Finds the blanks of the form and offers to fill them from the saved details. */
 async function autoFill() {
-  if (fields.length) { const n = fillFromDetails(fields, cur.form); toast(n ? t('e.formFilled', { n }) : t('e.formNoData')); return; } // a real form: fill its own fields from the saved details
+  if (fields.length) { if (!(await unlock())) return; const n = fillFromDetails(fields, cur.form); toast(n ? t('e.formFilled', { n }) : t('e.formNoData')); return; } // a real form: fill its own fields from the saved details
   const busy = openSheet(() => [h('h2', null, t('e.auto')), h('p', { class: 'muted' }, t('e.scanning'))], { label: t('e.auto') });
   try {
     const items = await textItems(cur.pdf), ws = detectWidgets(await widgets(cur.pdf));
@@ -183,7 +194,7 @@ async function save() {
     const items = cur.items.map((i) => ({ ...i })), base = hasForm ? await fillForm(cur.bytes, cur.form) : cur.bytes; // real form fields first, then the person's own additions on top
     let bytes = base; if (items.length) { try { bytes = await applyItems(base, items); } catch { if (hasForm) throw new Error('broken'); const safe = await safeCopy(cur.pdf, cur.name); bytes = await applyItems(safe.bytes, items); } } // encrypted/odd files: fall back to a rebuilt copy
     const burn = new Set(items.filter((i) => i.kind === 'mark' && i.mark === 'redact').map((i) => i.page)); if (burn.size) bytes = await flattenPages(bytes, burn);
-    return { bytes, name: `${baseName(cur.name)}-pdfOS.pdf`, mime: 'application/pdf' };
+    return { bytes, name: outName(cur.name, items, hasForm), mime: 'application/pdf' };
   };
   await run(t('e.saving'), job, true);
 }
