@@ -14,7 +14,7 @@ class BridgeLimitsTest {
         assertEquals("a.docx", BridgeLimits.safeName("a.exe", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
     }
     @Test fun mimeAndTargetAllowLists() {
-        assertTrue(BridgeLimits.mimeAllowed("application/pdf")); assertFalse(BridgeLimits.mimeAllowed("application/vnd.android.package-archive")); assertTrue(BridgeLimits.mimeAllowed("text/html")); assertFalse(BridgeLimits.mimeAllowed("image/svg+xml"))
+        assertTrue(BridgeLimits.mimeAllowed("application/pdf")); assertFalse(BridgeLimits.mimeAllowed("application/vnd.android.package-archive")); assertTrue(BridgeLimits.mimeAllowed("text/html")); assertTrue(BridgeLimits.mimeAllowed("application/json")); assertFalse(BridgeLimits.mimeAllowed("image/svg+xml"))
         assertTrue(BridgeLimits.targetOk("whatsapp")); assertFalse(BridgeLimits.targetOk("shell"))
     }
     @Test fun sizeCaps() {

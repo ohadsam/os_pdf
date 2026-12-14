@@ -44,3 +44,17 @@ export function profileFrom(list = getTemplates()) { const p = {}; for (const t 
 export const firstOf = (kind, list = getTemplates()) => list.find((t) => t.kind === kind) || null;
 /** Decode a data URL to bytes + mime (templates only ever hold png/jpeg). */
 export function dataToBytes(d) { const m = /^data:(image\/(?:png|jpeg));base64,(.+)$/.exec(d); if (!m) return null; const bin = atob(m[2]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return { bytes: u, mime: m[1] }; }
+
+/** Backup file (JSON text) of every template; kept on the device unless the person shares it. */
+export const exportTemplates = () => JSON.stringify({ app: 'pdfos', kind: 'templates', v: 1, templates: getTemplates() });
+/** Merges a backup into the saved templates (skips duplicates, respects the limit). @returns {{added:number, skipped:number}|null} null = not a pdfOS backup */
+export function importTemplates(text) {
+  let d; try { if (String(text).length > 4e6) return null; d = JSON.parse(text); } catch { return null; }
+  if (!d || d.app !== 'pdfos' || d.kind !== 'templates' || !Array.isArray(d.templates)) return null;
+  const list = getTemplates(), key = (x) => `${x.kind}|${x.field || ''}|${x.name}|${x.value || ''}|${(x.data || '').slice(-64)}`, have = new Set(list.map(key)); let added = 0, skipped = 0;
+  for (const raw of d.templates.slice(0, 200)) {
+    const s = sanitizeTemplate({ ...raw, id: newId() }); if (!s || have.has(key(s)) || list.length >= MAX_TEMPLATES) { skipped++; continue; }
+    list.push(s); have.add(key(s)); added++;
+  }
+  save(list); return { added, skipped };
+}

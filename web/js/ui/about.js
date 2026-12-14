@@ -12,6 +12,12 @@ export function shareLinks(kind, lang) {
   const url = kind === 'apk' ? APK : SITE, text = t(kind === 'apk' ? 'share.apk' : 'share.web', { url }, lang), subject = t('share.subject', {}, lang);
   return { url, text, subject, whatsapp: `https://wa.me/?text=${encodeURIComponent(text)}`, mail: `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}` };
 }
+/** Local facts for support; nothing is sent anywhere. */
+export async function diagnostics() {
+  const keys = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('pdfos.')) keys.push([k, (localStorage.getItem(k) || '').length]); } } catch { /* storage blocked */ }
+  let sw = 'no'; try { sw = (await navigator.serviceWorker?.getRegistration()) ? 'yes' : 'no'; } catch { /* none */ }
+  return [['version', runningVersion()], ['mode', isNative() ? 'Android app' : matchMedia('(display-mode: standalone)').matches ? 'installed web app' : 'browser'], ['language', getLanguage()], ['offline cache', sw], ['stored items', String(keys.length)], ['stored size (chars)', String(keys.reduce((s, [, n]) => s + n, 0))], ['screen', `${innerWidth}x${innerHeight} @${devicePixelRatio}`], ['browser', navigator.userAgent.slice(0, 120)]];
+}
 export function aboutPage(main) {
   const lang = getLanguage(), block = (kind) => { const l = shareLinks(kind, lang);
     return h('div', { class: 'card' }, h('h2', null, t(`share.${kind}Title`)), h('p', { class: 'muted' }, t(`share.${kind}Hint`)),
@@ -22,6 +28,7 @@ export function aboutPage(main) {
     h('div', { class: 'row' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => whatsNewSheet() }, icon('star'), t('wn.open')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => go('/guide') }, icon('book'), t('home.guide'))),
     !isNative() && block('apk'), block('web'),
     h('div', { class: 'card' }, h('h2', null, icon('shield'), ' ', t('about.security')), h('ul', { class: 'bul' }, ...[1, 2, 3, 4, 5].map((i) => h('li', null, t(`about.sec${i}`))))),
+    h('details', { class: 'sec', ontoggle: async (e) => { const box = e.currentTarget.querySelector('dl'); if (e.currentTarget.open && !box.childElementCount) for (const [k, v] of await diagnostics()) box.append(h('dt', null, k), h('dd', null, v)); } }, h('summary', null, icon('info'), t('diag.title')), h('div', null, h('p', { class: 'muted' }, t('diag.hint')), h('dl', { class: 'kv' }))),
     h('div', { class: 'card' }, h('p', null, t('footer.rights', { year: new Date().getFullYear() })), h('p', null, t('footer.ai')), h('p', null, t('footer.contact'), ' ', h('a', { href: CONTACT, target: '_blank', rel: 'noopener', onclick: (e) => { if (isNative() && openExternal(CONTACT)) e.preventDefault(); } }, t('footer.contactLink'))),
       h('p', { class: 'muted' }, t('about.licenses')))));
 }

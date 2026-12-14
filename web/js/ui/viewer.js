@@ -11,6 +11,7 @@ import { pageSizes } from '../pdf/engine.js';
 import { go } from '../router.js';
 import { printSheet } from './print.js';
 import { mountSidebar } from './sidebar.js';
+import { scanRisks } from '../pdf/risk.js';
 let mounted = null, side = null;
 export function unmountViewer() { mounted?.destroy(); mounted = null; side?.destroy(); side = null; }
 export async function viewerPage(main) {
@@ -22,7 +23,8 @@ export async function viewerPage(main) {
     h('span', { class: 'tb-sep' }), tb('convert', t('v.convert'), convertSheet), tb('more', t('v.more'), moreSheet));
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
   unmountViewer(); side = mountSidebar({ host, pdf: cur.pdf, count: cur.sizes.length, goto: (n) => mounted?.scrollTo(n), onToggle: (on) => bar.querySelector('[data-role=nav]')?.setAttribute('aria-pressed', String(on)) });
-  setChildren(main, h('h1', { class: 'sr-only' }, cur.name), bar, side.el, indWrap);
+  const risk = scanRisks(cur.bytes), why = [risk.js && t('risk.js'), risk.launch && t('risk.launch'), risk.embedded && t('risk.embedded')].filter(Boolean);
+  setChildren(main, h('h1', { class: 'sr-only' }, cur.name), bar, why.length ? h('div', { class: 'risk', role: 'status' }, icon('shield'), h('span', { class: 'grow' }, t('risk.title'), ' ', why.join(' · ')), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => run(t('v.making'), (p) => safeCopy(cur.pdf, cur.name, p), true) }, t('v.safe'))) : null, side.el, indWrap);
   mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { ind.textContent = `${n} / ${cur.sizes.length}`; side?.setPage(n); } });
   ind.textContent = `1 / ${cur.sizes.length}`; if (cur.jump) { const n = cur.jump; cur.jump = 0; setTimeout(() => mounted?.scrollTo(n), 120); } announce(t('v.opened', { name: cur.name, n: cur.sizes.length }));
   function zoom(d) { const z = mounted.setZoom(mounted.zoom + d); toast(`${Math.round(z * 100)}%`); }

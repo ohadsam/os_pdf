@@ -2,12 +2,13 @@
 import { h, setChildren, toast } from '../util.js';
 import { t } from '../i18n.js';
 import { icon } from '../icons.js';
-import { getTemplates, addTemplate, removeTemplate, updateTemplate, clearTemplates, MAX_TEMPLATES } from '../templates.js';
+import { exportTemplates, importTemplates, getTemplates, addTemplate, removeTemplate, updateTemplate, clearTemplates, MAX_TEMPLATES } from '../templates.js';
 import { FIELD_KINDS } from '../pdf/fields.js';
 import { signatureSheet } from './signpad.js';
 import { fileToDataUrl } from './imageTools.js';
 import { pickFiles } from '../doc.js';
 import { openSheet, confirmSheet } from './sheet.js';
+import { resultSheet } from './shareSheet.js';
 const FIELDS = FIELD_KINDS.filter((k) => k !== 'signature');
 export function templatesPage(main) {
   const draw = () => {
@@ -25,6 +26,7 @@ export function templatesPage(main) {
       section(t('tpl.details'), t('tpl.detailsHint'), 'text', add(t('tpl.addDetail'), 'plus', () => editSheet(null))),
       section(t('tpl.images'), t('tpl.imagesHint'), 'image', add(t('tpl.addImage'), 'image', async () => { const [f] = await pickFiles({ accept: 'image/png,image/jpeg' }); if (!f) return; try { saved(addTemplate({ kind: 'image', name: f.name.replace(/\.[^.]+$/, '').slice(0, 40) || t('e.image'), data: await fileToDataUrl(f, 700) })); } catch { toast(t('err.image')); } })),
       section(t('tpl.dates'), t('tpl.datesHint'), 'date', by('date').length ? null : add(t('tpl.addDate'), 'calendar', () => saved(addTemplate({ kind: 'date', name: t('f.date') })))),
+      h('details', { class: 'sec' }, h('summary', null, icon('save'), t('tpl.backup')), h('div', null, h('p', { class: 'muted' }, t('tpl.backupHint')), h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', disabled: !list.length || null, onclick: () => resultSheet({ bytes: new TextEncoder().encode(exportTemplates()), name: 'pdfos-templates.json', mime: 'application/json' }, { title: t('tpl.backup') }) }, icon('download'), t('tpl.export')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: async () => { const [f] = await pickFiles({ accept: '.json,application/json' }); if (!f) return; const r = f.size < 4e6 ? importTemplates(await f.text()) : null; toast(r ? t('tpl.imported', { n: r.added, m: r.skipped }) : t('tpl.badBackup')); draw(); } }, icon('open'), t('tpl.import'))))),
       h('button', { class: 'btn btn-danger', type: 'button', disabled: !list.length || null, onclick: async () => { if (await confirmSheet({ title: t('tpl.wipeQ'), text: t('tpl.wipeText'), ok: t('tpl.wipe'), cancel: t('cancel'), danger: true })) { clearTemplates(); draw(); toast(t('tpl.wiped')); } } }, icon('trash'), t('tpl.wipe'))));
   };
   function editSheet(x) {

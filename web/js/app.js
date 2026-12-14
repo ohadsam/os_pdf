@@ -1,7 +1,8 @@
 // Entry point: shell (top bar, bottom nav), hash router, theme, language, automatic update check, What's New after an update, "open with" files.
 import { h, setChildren, $ } from './util.js';
 import { t, applyLang, setLanguage, getLanguage } from './i18n.js';
-import { getTheme, setTheme } from './store.js';
+import { getTheme, setTheme, getTextSize, getContrast, getSeenVersion, getTourSeen } from './store.js';
+import { tourSheet } from './ui/tour.js';
 import { icon } from './icons.js';
 import { route, go } from './router.js';
 import { registerWorker, checkForUpdate, shouldAutoCheck } from './update.js';
@@ -18,7 +19,7 @@ import { searchPage } from './ui/search.js';
 import { composePage } from './ui/compose.js';
 import { maybeShowWhatsNew } from './ui/whatsnew.js';
 let update = null;
-const applyTheme = () => { const v = getTheme(); if (v === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v; };
+const applyTheme = () => { const v = getTheme(); if (v === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v; const d = document.documentElement.dataset; if (getTextSize() === 'large') d.text = 'large'; else delete d.text; if (getContrast()) d.contrast = 'high'; else delete d.contrast; };
 const TITLES = { '/view': 'v.title', '/edit': 'e.title', '/convert': 'c.title', '/templates': 'tpl.title', '/settings': 'set.title', '/about': 'nav.about', '/guide': 'g.title', '/search': 's.title', '/write': 'w.title' };
 function shell(r) {
   const nav = (href, key, ic, on) => h('a', { class: `nav-link${on ? ' on' : ''}`, href, 'aria-current': on ? 'page' : null }, icon(ic), h('span', null, t(key)));
@@ -46,7 +47,7 @@ async function boot() {
   applyLang(); applyTheme(); registerWorker(); render();
   addEventListener('hashchange', render); addEventListener('pdfos-incoming', checkIncoming); checkIncoming();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkIncoming(); });
-  maybeShowWhatsNew().catch(() => {});
+  const firstRun = getSeenVersion() === null; maybeShowWhatsNew().catch(() => {}); if (firstRun && !getTourSeen()) tourSheet();
   if (shouldAutoCheck()) { const info = await checkForUpdate(); if (info.state === 'newer') { update = info; if (route() === '/') render(); } }
 }
 boot();

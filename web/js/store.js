@@ -21,3 +21,11 @@ export const setLastCheck = (t) => set('lastCheck', String(Math.floor(t)));
 /** The version the person chose to skip in the automatic prompt. */
 export const getSkipped = () => ver(get('skipVersion'));
 export const setSkipped = (v) => set('skipVersion', ver(v) || '');
+
+/** Reading comfort (per device): larger text and higher contrast. */
+export const getTextSize = () => (get('textSize') === 'large' ? 'large' : 'normal');
+export const setTextSize = (v) => set('textSize', v === 'large' ? 'large' : 'normal');
+export const getContrast = () => get('contrast') === 'high';
+export const setContrast = (on) => set('contrast', on ? 'high' : 'normal');
+export const getTourSeen = () => get('tour') === '1';
+export const setTourSeen = () => set('tour', '1');

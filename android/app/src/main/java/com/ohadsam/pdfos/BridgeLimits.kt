@@ -12,6 +12,7 @@ object BridgeLimits {
         "image/jpeg" to "jpg",
         "text/plain" to "txt",
         "text/html" to "html",
+        "application/json" to "json",
         "text/markdown" to "md",
         "application/vnd.openxmlformats-officedocument.presentationml.presentation" to "pptx",
         "application/zip" to "zip",
