@@ -53,6 +53,7 @@ const he = {
   'g.send.t': 'שולחים', 'g.send.x': 'בסיום בוחרים וואטסאפ, מייל, SMS או אפליקציה אחרת. הקובץ נשלח כקובץ מצורף.',
   'g.templates.t': 'חוסכים זמן', 'g.templates.x': 'שומרים שם, טלפון, מייל, תאריך ותמונות. ״מילוי אוטומטי״ מזהה לבד איפה למלא.',
   'g.update.t': 'מתעדכנים', 'g.update.x': 'כשיש גרסה חדשה מופיעה הודעה עם מה חדש וכפתור התקנה. אפשר גם לבדוק בהגדרות.',
+  'nav.title': 'ניווט', 'nav.toc': 'תוכן עניינים', 'nav.pages': 'עמודים', 'nav.swap': 'העברה לצד השני', 'nav.hide': 'הסתרת התפריט', 'nav.resize': 'שינוי רוחב התפריט', 'nav.widen': 'הרחבת התפריט', 'nav.narrow': 'צמצום התפריט', 'nav.loading': 'טוען...', 'nav.noToc': 'בקובץ הזה אין תוכן עניינים. אפשר לנווט לפי העמודים.', 'nav.goto': 'מעבר לעמוד {n}',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -107,6 +108,7 @@ const en = {
   'g.send.t': 'Send', 'g.send.x': 'When done choose WhatsApp, e-mail, SMS or another app. The file goes as an attachment.',
   'g.templates.t': 'Save time', 'g.templates.x': 'Keep your name, phone, e-mail, date and pictures. "Auto-fill" finds where to fill by itself.',
   'g.update.t': 'Stay up to date', 'g.update.x': 'When a new version is ready a message shows what is new and an install button. You can also check in Settings.',
+  'nav.title': 'Navigate', 'nav.toc': 'Contents', 'nav.pages': 'Pages', 'nav.swap': 'Move to the other side', 'nav.hide': 'Hide the panel', 'nav.resize': 'Resize the panel', 'nav.widen': 'Widen the panel', 'nav.narrow': 'Narrow the panel', 'nav.loading': 'Loading...', 'nav.noToc': 'This file has no table of contents. You can browse by pages.', 'nav.goto': 'Go to page {n}',
 };
 export const STRINGS = { he, en };
 let lang = getLang();

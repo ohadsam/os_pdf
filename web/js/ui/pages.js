@@ -7,7 +7,8 @@ export function mountPages(host, pdf, sizes, { zoom = 1, overlay, onPage } = {})
   const layout = () => { const w = width(); boxes.forEach((b, i) => { const s = sizes[i]; b.el.style.width = `${w}px`; b.el.style.height = `${(w * s.h) / s.w}px`; b.cssW = w; b.drawn = 0; b.canvas.width = b.canvas.height = 1; }); };
   const draw = (b) => { if (b.drawn === b.cssW || !alive) return; b.drawn = b.cssW; queue = queue.then(() => alive && b.near ? renderPage(pdf, b.n, b.canvas, b.cssW).catch(() => { b.drawn = 0; }) : (b.drawn = 0)); };
   const io = new IntersectionObserver((es) => { for (const e of es) { const b = e.target._b; b.near = e.isIntersecting; if (b.near) draw(b); else if (b.drawn) { b.drawn = 0; b.canvas.width = b.canvas.height = 1; } } }, { rootMargin: '900px 0px' });
-  const vis = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting && e.intersectionRatio > 0.45) onPage?.(e.target._b.n); }, { threshold: [0.45, 0.8] });
+  const seen = new Set(); let last = 0; // the current page = the top-most page that is at least 45% visible
+  const vis = new IntersectionObserver((es) => { for (const e of es) { if (e.isIntersecting && e.intersectionRatio > 0.45) seen.add(e.target._b.n); else seen.delete(e.target._b.n); } const n = seen.size ? Math.min(...seen) : 0; if (n && n !== last) { last = n; onPage?.(n); } }, { threshold: [0.45, 0.8] });
   sizes.forEach((s, i) => {
     const canvas = h('canvas', { 'aria-hidden': 'true' }), el = h('div', { class: 'pagebox', 'data-page': i + 1 }, canvas);
     const b = { n: i + 1, el, canvas, near: false, drawn: 0, cssW: 0 }; el._b = b; boxes.push(b);

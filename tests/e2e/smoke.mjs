@@ -199,6 +199,28 @@ await step('security: CSP blocks inline script and remote hosts; PDF scripts nev
   const r = await p.evaluate(() => { const s = document.createElement('script'); s.textContent = 'window.__x = 1'; document.head.append(s); return window.__x === 1 ? 'ran' : 'blocked'; }); if (r !== 'blocked') throw new Error('inline script allowed'); errors.splice(errors.findIndex((e) => e.includes('Executing inline script')), 1);
   await openPdf(p); await new Promise((r) => setTimeout(r, 300)); if (bad.length) throw new Error(`external requests: ${bad}`); await p.context().close();
 });
+await step('nav: side panel with contents + pages, on the reading side, movable, resizable, hideable, remembered', async () => {
+  for (const lang of ['he', 'en']) {
+    const p = await newPage({ lang, width: 1000 }); await openPdf(p, 'toc.pdf'); const side = p.locator('aside.side'); await side.waitFor();
+    const box = async () => (await side.boundingBox()), vw = p.viewportSize().width, rtl = lang === 'he';
+    let b = await box(); if (rtl ? b.x < vw / 2 : b.x > vw / 2) throw new Error(`${lang}: panel is on the wrong side`);
+    await side.getByRole('button', { name: /Chapter 2/ }).waitFor(); if (await side.getByRole('button', { name: /Section 1.1/ }).count() !== 1) throw new Error('nested entry missing');
+    await side.getByRole('button', { name: /Chapter 2/ }).click(); await p.waitForFunction(() => document.querySelector('.pageind')?.textContent.startsWith('4 /')); await p.waitForFunction(() => document.querySelector('.nav-it[aria-current="true"]')?.textContent.includes('Chapter 2'));
+    await axe(p, `nav ${lang}`); 
+    const w0 = (await box()).width; await side.getByRole('button', { name: /Widen the panel|הרחבת התפריט/ }).click(); const w1 = (await box()).width; if (w1 <= w0 + 40) throw new Error('widen did nothing');
+    const g = await side.locator('.side-grip').boundingBox(); await p.mouse.move(g.x + g.width / 2, g.y + 200); await p.mouse.down(); await p.mouse.move(g.x + g.width / 2 + (rtl ? -60 : 60), g.y + 200, { steps: 4 }); await p.mouse.up(); const w2 = (await box()).width; if (w2 <= w1 + 20) throw new Error(`drag did not widen ${w1} -> ${w2}`);
+    await side.getByRole('button', { name: /Move to the other side|העברה לצד השני/ }).click(); b = await box(); if (rtl ? b.x > vw / 2 : b.x < vw / 2) throw new Error(`${lang}: swap did not move the panel`);
+    await side.getByRole('tab', { name: /Pages|עמודים/ }).click(); await p.waitForSelector('.thumb canvas'); await p.waitForFunction(() => [...document.querySelectorAll('.thumb canvas')].some((c) => c.width > 10)); await p.locator('.thumb[data-page="3"]').click(); await p.waitForFunction(() => document.querySelector('.pageind')?.textContent.startsWith('3 /'));
+    await p.reload(); await p.waitForSelector('.pagebox canvas').catch(() => {}); 
+    await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('pdfos.side')); if (!s.end || s.tab !== 'pages' || s.w < 300) throw new Error('side settings not remembered ' + JSON.stringify(s)); });
+    await p.context().close();
+  }
+  const p = await newPage({ lang: 'en', width: 1000 }); await openPdf(p, 'toc.pdf'); await p.locator('aside.side').getByRole('button', { name: 'Hide the panel' }).click(); if (await p.locator('aside.side:visible').count()) throw new Error('not hidden');
+  const cw = await p.locator('.viewer').evaluate((e) => e.clientWidth); await p.getByRole('button', { name: 'Navigate' }).click(); await p.locator('aside.side:visible').waitFor();
+  await p.context().close();
+  const ph = await newPage({ lang: 'en', width: 320 }); await openPdf(ph, 'toc.pdf'); if (await ph.locator('aside.side:visible').count()) throw new Error('drawer open by default on a phone'); await ph.getByRole('button', { name: 'Navigate' }).click(); await ph.locator('aside.side:visible').waitFor(); await overflow(ph, 'nav 320'); await axe(ph, 'nav drawer'); await ph.getByRole('button', { name: /Chapter 2/ }).click(); await ph.waitForFunction(() => document.querySelector('.pageind')?.textContent.startsWith('4 /')); if (await ph.locator('aside.side:visible').count()) throw new Error('drawer stays after choosing'); await ph.context().close();
+  const q = await newPage({ lang: 'en', width: 1000 }); await openPdf(q, 'form.pdf'); await q.locator('aside.side').getByText('no table of contents').waitFor(); await q.context().close();
+});
 await step('perf: a 60-page PDF opens and renders only the visible pages', async () => {
   const p = await newPage({ lang: 'en' }); const t0 = Date.now(); const big = await p.evaluate(async () => { const { PDFDocument } = await import('./vendor/pdf-lib.esm.min.js'); const d = await PDFDocument.create(); for (let i = 0; i < 60; i++) d.addPage([595, 842]).drawText(`Page ${i + 1}`, { x: 50, y: 700, size: 30 }); return [...(await d.save())]; });
   await choose(p, p.getByRole('button', { name: 'Open a file' }), { name: 'big.pdf', mimeType: 'application/pdf', buffer: Buffer.from(big) }); await p.waitForSelector('.pagebox canvas'); await p.waitForTimeout(800);

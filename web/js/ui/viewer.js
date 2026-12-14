@@ -10,18 +10,20 @@ import { pdfToImages, pdfToDocx, pdfToText, pdfToHtml, pdfToMarkdown, pdfToPptx,
 import { pageSizes } from '../pdf/engine.js';
 import { go } from '../router.js';
 import { printSheet } from './print.js';
-let mounted = null;
-export function unmountViewer() { mounted?.destroy(); mounted = null; }
+import { mountSidebar } from './sidebar.js';
+let mounted = null, side = null;
+export function unmountViewer() { mounted?.destroy(); mounted = null; side?.destroy(); side = null; }
 export async function viewerPage(main) {
   if (!cur.pdf) { go('/'); return; }
   main.classList.add('wide'); const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), indWrap = h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind);
   const bar = h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('v.tools') },
-    tb('edit', t('v.edit'), () => go('/edit'), true), tb('share', t('v.share'), () => resultSheet({ bytes: cur.bytes, name: cur.name, mime: 'application/pdf' }, { title: t('v.share') })), tb('print', t('v.print'), printSheet),
+    tb('toc', t('nav.title'), () => side?.toggle(), false, 'nav'), tb('edit', t('v.edit'), () => go('/edit'), true), tb('share', t('v.share'), () => resultSheet({ bytes: cur.bytes, name: cur.name, mime: 'application/pdf' }, { title: t('v.share') })), tb('print', t('v.print'), printSheet),
     h('span', { class: 'tb-sep' }), tb('zoomOut', t('v.zoomOut'), () => zoom(-0.25)), tb('zoomIn', t('v.zoomIn'), () => zoom(0.25)),
     h('span', { class: 'tb-sep' }), tb('convert', t('v.convert'), convertSheet), tb('more', t('v.more'), moreSheet));
-  setChildren(main, h('h1', { class: 'sr-only' }, cur.name), bar, host, indWrap);
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
-  mounted?.destroy(); mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { ind.textContent = `${n} / ${cur.sizes.length}`; } });
+  unmountViewer(); side = mountSidebar({ host, pdf: cur.pdf, count: cur.sizes.length, goto: (n) => mounted?.scrollTo(n), onToggle: (on) => bar.querySelector('[data-role=nav]')?.setAttribute('aria-pressed', String(on)) });
+  setChildren(main, h('h1', { class: 'sr-only' }, cur.name), bar, side.el, indWrap);
+  mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { ind.textContent = `${n} / ${cur.sizes.length}`; side?.setPage(n); } });
   ind.textContent = `1 / ${cur.sizes.length}`; if (cur.jump) { const n = cur.jump; cur.jump = 0; setTimeout(() => mounted?.scrollTo(n), 120); } announce(t('v.opened', { name: cur.name, n: cur.sizes.length }));
   function zoom(d) { const z = mounted.setZoom(mounted.zoom + d); toast(`${Math.round(z * 100)}%`); }
   function moreSheet() {
@@ -45,7 +47,7 @@ export async function viewerPage(main) {
       h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close'))], { label: t('v.convert') });
   }
 }
-const tb = (ic, label, fn, on = false) => h('button', { class: `tb${on ? ' on' : ''}`, type: 'button', onclick: fn, 'aria-label': label }, icon(ic), h('span', null, label));
+const tb = (ic, label, fn, on = false, role = null) => h('button', { class: `tb${on ? ' on' : ''}`, type: 'button', onclick: fn, 'aria-label': label, 'data-role': role, 'aria-pressed': role ? 'true' : null }, icon(ic), h('span', null, label));
 export const row = (ic, title, hint, fn) => h('button', { class: 'item', type: 'button', onclick: fn }, icon(ic), h('span', { class: 'grow' }, h('b', null, title), h('br'), h('span', { class: 'muted' }, hint)));
 /** Runs a conversion with a busy sheet; shows the result sheet (or a friendly error). */
 export async function run(label, job, openable = false) {

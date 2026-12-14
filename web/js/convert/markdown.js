@@ -2,10 +2,11 @@
 // Safe by construction: raw HTML is shown as text, links are printed (never opened or fetched), pictures only from `data:` PNG/JPEG or from the draft's own `img:ID` table.
 import { isRtlText } from '../pdf/bidi.js';
 const H = [22, 18, 15, 13, 12, 11], DATA = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/]+={0,2})$/, MAX_IMG = 6e6;
+const LINK = /\[([^\]]{0,2000})\]\(([^)\s]{0,2000})(?:\s+"[^"]{0,500}")?\)/y; // sticky: no copy of the rest of the text per '[' (a line of 2 MB of brackets would freeze the page)
 const b64 = (s) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 /** Inline text -> runs [{text,bold,italic,code}]. Supports **b** __b__ *i* _i_ `code` ~~x~~ [text](url) and \escapes. */
 export function inline(src, base = {}) {
-  const runs = []; let buf = '', st = { ...base };
+  const runs = []; let buf = '', st = { ...base }, closeAt = src.indexOf(']');
   const push = () => { if (buf) { runs.push({ text: buf, ...(st.bold ? { bold: true } : {}), ...(st.italic ? { italic: true } : {}), ...(st.code ? { code: true } : {}), ...(st.strike ? { strike: true } : {}) }); buf = ''; } };
   for (let i = 0; i < src.length; i++) {
     const c = src[i], two = src.slice(i, i + 2);
@@ -15,7 +16,7 @@ export function inline(src, base = {}) {
     if (two === '**' || two === '__') { push(); st = { ...st, bold: !st.bold }; i++; continue; }
     if (two === '~~') { push(); st = { ...st, strike: !st.strike }; i++; continue; }
     if ((c === '*' || (c === '_' && !/\w/.test(src[i - 1] || ' ') && src[i + 1] !== ' ')) && src[i + 1] !== ' ') { push(); st = { ...st, italic: !st.italic }; continue; }
-    if (c === '[') { const m = /^\[([^\]]*)\]\(([^)\s]*)(?:\s+"[^"]*")?\)/.exec(src.slice(i)); if (m) { buf += m[1] + (/^https?:\/\//i.test(m[2]) && m[1] !== m[2] ? ` (${m[2]})` : ''); i += m[0].length - 1; continue; } }
+    if (c === '[' && closeAt >= 0) { if (closeAt < i) closeAt = src.indexOf(']', i); LINK.lastIndex = i; const m = closeAt >= 0 && closeAt - i <= 2000 ? LINK.exec(src) : null; if (m) { buf += m[1] + (/^https?:\/\//i.test(m[2]) && m[1] !== m[2] ? ` (${m[2]})` : ''); i += m[0].length - 1; continue; } }
     buf += c;
   }
   push(); return runs.length ? runs : [];

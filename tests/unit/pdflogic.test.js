@@ -77,3 +77,16 @@ test('every feature in the global search has both-language titles and a real rou
   const routes = new Set(['/', '/view', '/edit', '/convert', '/templates', '/settings', '/about', '/guide', '/search', '/write']);
   for (const f of FEATURES) { for (const l of ['he', 'en']) { assert.ok(t(`s.${f.id}`, {}, l) !== `s.${f.id}`, `${f.id} ${l}`); assert.ok(t(`s.${f.id}.h`, {}, l) !== `s.${f.id}.h`); } assert.ok(routes.has(f.to), f.id); assert.ok(f.kw.length > 10); }
 });
+
+test('outline: nested entries get pages, named destinations resolve, broken ones keep the title, size is bounded', async () => {
+  const { outlineOf } = await import('../../web/js/pdf/outline.js');
+  const pages = { A: 0, B: 4 }, pdf = { getOutline: async () => [{ title: ' Intro ', dest: [{ ref: 'A' }], items: [{ title: 'Deep', dest: 'named' }] }, { title: 'Broken', dest: 'nope' }, { title: '' }], getDestination: async (n) => { if (n === 'named') return [{ ref: 'B' }]; throw new Error('x'); }, getPageIndex: async (r) => pages[r.ref] };
+  assert.deepEqual(await outlineOf(pdf), [{ title: 'Intro', page: 1, level: 0 }, { title: 'Deep', page: 5, level: 1 }, { title: 'Broken', page: 0, level: 0 }]);
+  assert.deepEqual(await outlineOf({ getOutline: async () => null }), []);
+  assert.equal((await outlineOf({ getOutline: async () => Array.from({ length: 900 }, (_, i) => ({ title: `t${i}`, dest: [i] })), getPageIndex: async () => 0 })).length, 500);
+});
+test('markdown: a huge line of brackets does not freeze the parser', async () => {
+  const { parseMd } = await import('../../web/js/convert/markdown.js'); const t0 = Date.now();
+  parseMd('['.repeat(1e6)); parseMd('[a'.repeat(5e5) + ']'); assert.ok(Date.now() - t0 < 3000);
+  assert.equal(parseMd('see [x](https://e.com)')[0].runs.map((r) => r.text).join(''), 'see x (https://e.com)');
+});
