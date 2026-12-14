@@ -20,29 +20,31 @@ import { applyItems } from '../pdf/save.js';
 import { safeCopy } from '../convert/fromPdf.js';
 import { go } from '../router.js';
 import { baseName } from '../util.js';
+import { markSheet, attachMarks, renderMark } from './marks.js';
+import { flattenPages } from '../pdf/redact.js';
 const FIELDS = [...FIELD_KINDS.filter((k) => k !== 'signature'), 'other'];
-let mounted = null, sel = null, tapDown = null, visible = 1, hist = [], sugs = [], overlays = new Map(), els = new Map(), bar = null, cleanup = [];
+let markTool = null, mounted = null, sel = null, tapDown = null, visible = 1, hist = [], sugs = [], overlays = new Map(), els = new Map(), bar = null, cleanup = [];
 const uid = () => Math.random().toString(36).slice(2, 9);
-export function unmountEditor() { mounted?.destroy(); mounted = null; sel = null; sugs = []; overlays = new Map(); els = new Map(); bar?.remove(); bar = null; cleanup.forEach((f) => f()); cleanup = []; }
+export function unmountEditor() { markTool = null; mounted?.destroy(); mounted = null; sel = null; sugs = []; overlays = new Map(); els = new Map(); bar?.remove(); bar = null; cleanup.forEach((f) => f()); cleanup = []; }
 const snap = () => { hist.push(cur.items.map((i) => ({ ...i }))); if (hist.length > 40) hist.shift(); };
 export async function editorPage(main) {
   if (!cur.pdf) { go('/'); return; }
   main.classList.add('wide'); hist = []; sel = null; sugs = [];
   const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), tools = h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('e.tools') },
     tb('back', t('back'), () => go('/view'), 'flip-rtl'), h('span', { class: 'tb-sep' }),
-    tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill),
+    tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill), tb('edit', t('m.title'), pickMark, '', false, 'mark'),
     h('span', { class: 'tb-sep' }), tb('undo', t('e.undo'), undo), tb('save', t('e.save'), save, '', true));
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), tools, host, h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind));
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
   mounted?.destroy(); overlays = new Map(); els = new Map();
-  mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { visible = n; ind.textContent = `${n} / ${cur.sizes.length}`; }, overlay: (n) => { const o = h('div', { class: 'ovl' }); o.addEventListener('pointerdown', (e) => { if (e.target !== o) return; tapDown = { x: e.clientX, y: e.clientY, had: !!sel }; select(null); });
+  mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { visible = n; ind.textContent = `${n} / ${cur.sizes.length}`; }, overlay: (n) => { const o = h('div', { class: 'ovl' }); attachMarks(o, n, () => markTool, (it) => { const m = { id: uid(), ...it }; snap(); cur.items.push(m); draw(m); }); o.addEventListener('pointerdown', (e) => { if (e.target !== o) return; tapDown = { x: e.clientX, y: e.clientY, had: !!sel }; select(null); });
       o.addEventListener('pointerup', (e) => { const d = tapDown; tapDown = null; if (!d || e.target !== o || d.had || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return; const r = o.getBoundingClientRect(); placeHere(n, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }); overlays.set(n, o); return o; } });
   cur.items.forEach(draw); ind.textContent = `1 / ${cur.sizes.length}`; announce(t('e.hint'));
   const key = (e) => { if (!sel || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const it = item(sel), d = e.shiftKey ? 0.02 : 0.005;
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); } else if (e.key.startsWith('Arrow')) { e.preventDefault(); snap(); it.x = clamp(it.x + (e.key === 'ArrowRight' ? d : e.key === 'ArrowLeft' ? -d : 0)); it.y = clamp(it.y + (e.key === 'ArrowDown' ? d : e.key === 'ArrowUp' ? -d : 0)); place(it); } };
   document.addEventListener('keydown', key); cleanup.push(() => document.removeEventListener('keydown', key));
 }
-const tb = (ic, label, fn, cls = '', primary = false) => h('button', { class: `tb${primary ? ' on' : ''}`, type: 'button', onclick: fn, 'aria-label': label }, icon(ic, cls), h('span', null, label));
+const tb = (ic, label, fn, cls = '', primary = false, role = null) => h('button', { class: `tb${primary ? ' on' : ''}`, type: 'button', onclick: fn, 'aria-label': label, 'data-role': role }, icon(ic, cls), h('span', null, label));
 const clamp = (v) => Math.min(0.98, Math.max(0, v)), item = (id) => cur.items.find((i) => i.id === id), sizeOf = (n) => cur.sizes[n - 1];
 function draw(it) {
   let el = els.get(it.id); const ov = overlays.get(it.page); if (!ov) return;
@@ -59,6 +61,7 @@ function draw(it) {
 function place(it) {
   const el = els.get(it.id); if (!el) return; const s = sizeOf(it.page);
   el.style.left = `${it.x * 100}%`; el.style.top = `${it.y * 100}%`; el.classList.toggle('sel', sel === it.id);
+  if (it.kind === 'mark') { renderMark(el, it); return; }
   if (it.kind === 'text') {
     const tx = el.querySelector('.tx') || el.insertBefore(h('div', { class: 'tx' }), el.firstChild);
     el.style.fontSize = `${(it.size / s.w) * 100}cqw`; el.style.color = it.color; el.style.fontWeight = it.bold ? '700' : '400'; el.style.textAlign = it.align && it.align !== 'auto' ? it.align : 'start'; el.style.inlineSize = it.w > 0 ? `${it.w * 100}%` : 'max-content';
@@ -68,11 +71,11 @@ function place(it) {
 }
 function select(id, formatting = false) {
   sel = id; els.forEach((el, k) => { el.classList.toggle('sel', k === id); el.querySelector('.grip')?.remove(); }); bar?.remove(); bar = null; if (!id) return;
-  const it = item(id), b = (ic, label, fn) => h('button', { class: 'tb', type: 'button', onclick: fn, 'aria-label': label }, icon(ic), h('span', null, label)), txt = it.kind === 'text';
-  addGrip(it, els.get(id));
+  const it = item(id), b = (ic, label, fn) => h('button', { class: 'tb', type: 'button', onclick: fn, 'aria-label': label }, icon(ic), h('span', null, label)), txt = it.kind === 'text', mk = it.kind === 'mark';
+  if (!mk) addGrip(it, els.get(id));
   bar = formatting ? formatPanel(it, (patch) => { snap(); Object.assign(it, patch); place(it); }, () => select(id))
-    : h('div', { class: 'itbar', role: 'toolbar', 'aria-label': t('e.selected') }, txt && b('edit', t('e.editText'), editText), txt && b('style', t('e.format'), () => select(id, true)), !txt && b('minus', t('e.smaller'), () => resize(-1)), !txt && b('plus', t('e.bigger'), () => resize(1)),
-      b('file', t('e.copy'), copy), b('bookmark', t('e.saveTpl'), saveTemplate), b('trash', t('e.delete'), remove), b('check', t('e.done'), () => select(null)));
+    : h('div', { class: 'itbar', role: 'toolbar', 'aria-label': t('e.selected') }, txt && b('edit', t('e.editText'), editText), txt && b('style', t('e.format'), () => select(id, true)), !txt && !mk && b('minus', t('e.smaller'), () => resize(-1)), !txt && !mk && b('plus', t('e.bigger'), () => resize(1)),
+      b('file', t('e.copy'), copy), !mk && b('bookmark', t('e.saveTpl'), saveTemplate), b('trash', t('e.delete'), remove), b('check', t('e.done'), () => select(null)));
   $('#app').append(bar);
 }
 /** The round handle at the bottom corner: drag to change the width (a picture keeps its shape; a text box wraps inside it). */
@@ -163,12 +166,18 @@ async function fill(s, el, quiet = false) {
   if (quiet) choice = cands[0] ? { type: 'template', tpl: cands[0] } : null; else choice = cands.length === 1 ? { type: 'template', tpl: cands[0] } : await placeSheet({ kind: s.kind, label: s.label });
   if (choice && await applyChoice(choice, at, s)) { el?.remove(); sugs = sugs.filter((x) => x !== s); }
 }
+async function pickMark() {
+  const r = await markSheet(markTool?.tool); if (!r) return; markTool = r.tool ? r : null; select(null);
+  document.querySelector('.viewer')?.classList.toggle('marking', !!markTool); document.querySelector('[data-role=mark]')?.classList.toggle('on', !!markTool); document.querySelector('[data-role=mark]')?.setAttribute('aria-pressed', String(!!markTool));
+  if (markTool) toast(t('m.drag'));
+}
 async function save() {
   if (!cur.items.length) { toast(t('e.nothingToSave')); return; }
   select(null);
   const job = async () => {
     const items = cur.items.map((i) => ({ ...i }));
     let bytes; try { bytes = await applyItems(cur.bytes, items); } catch { const safe = await safeCopy(cur.pdf, cur.name); bytes = await applyItems(safe.bytes, items); } // encrypted/odd files: fall back to a rebuilt copy
+    const burn = new Set(items.filter((i) => i.kind === 'mark' && i.mark === 'redact').map((i) => i.page)); if (burn.size) bytes = await flattenPages(bytes, burn);
     return { bytes, name: `${baseName(cur.name)}-pdfOS.pdf`, mime: 'application/pdf' };
   };
   await run(t('e.saving'), job, true);

@@ -8,6 +8,7 @@ import { detectKind, convertToPdf } from '../convert/toPdf.js';
 import { openSheet } from './sheet.js';
 import { updateBanner } from './updateUi.js';
 import { run } from './viewer.js';
+import { scanSheet } from './scan.js';
 const ERR = { 'not-pdf': 'err.notPdf', 'too-big': 'err.tooBig', broken: 'err.broken', password: 'err.password' };
 /** Opens a File/{name,bytes}: a PDF opens in the viewer, any other supported type is offered for conversion. */
 export async function openAny(file) {
@@ -26,6 +27,10 @@ export function askPassword(retry) {
     new MutationObserver((_, o) => { if (!s.box.isConnected) { o.disconnect(); if (!done) { done = true; res(null); } } }).observe(document.body, { childList: true, subtree: true });
   });
 }
+async function mergeFiles() {
+  const fs = await pickFiles({ accept: '.pdf,application/pdf', multiple: true }); if (!fs.length) return;
+  try { const f = await readFile(fs[0]); await openDoc(f.name, f.bytes, askPassword); cur.merge = fs.slice(1); go('/organize'); } catch (e) { toast(t(ERR[e.message] || 'err.broken')); }
+}
 export function homePage(main, update) {
   const choose = async () => { const [f] = await pickFiles({ accept: '.pdf,application/pdf,.docx,.doc,.png,.jpg,.jpeg,.csv,.xlsx,.xls,.txt,.md,.markdown,.html,.htm,.pptx,.ppt' }); if (f) await openAny(f); };
   const drop = h('div', { class: 'drop', role: 'group', 'aria-label': t('home.drop') }, icon('file'), h('p', { class: 'muted' }, t('home.drop')));
@@ -35,6 +40,6 @@ export function homePage(main, update) {
   setChildren(main, h('section', { class: 'page' }, update && updateBanner(update),
     h('div', { class: 'hero' }, h('h1', null, t('home.title')), h('p', { class: 'lead' }, t('home.lead')), h('button', { class: 'btn btn-primary', type: 'button', onclick: choose }, icon('open'), t('home.open')),
       cur.pdf && h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('/view') }, icon('file'), t('home.continue', { name: cur.name.slice(0, 30) }))),
-    h('div', { class: 'tiles' }, tile('edit', t('home.write'), t('home.writeHint'), () => go('/write')), tile('convert', t('home.convert'), t('home.convertHint'), () => go('/convert')), tile('stamp', t('home.templates'), t('home.templatesHint'), () => go('/templates')), tile('book', t('home.guide'), t('home.guideHint'), () => go('/guide'))),
+    h('div', { class: 'tiles' }, tile('edit', t('home.write'), t('home.writeHint'), () => go('/write')), tile('convert', t('home.convert'), t('home.convertHint'), () => go('/convert')), tile('copy', t('home.merge'), t('home.mergeHint'), mergeFiles), tile('image', t('home.scan'), t('home.scanHint'), scanSheet), tile('stamp', t('home.templates'), t('home.templatesHint'), () => go('/templates')), tile('book', t('home.guide'), t('home.guideHint'), () => go('/guide'))),
     matchMedia('(pointer:fine)').matches && drop, h('p', { class: 'muted' }, icon('lock'), ' ', t('home.privacy'))));
 }

@@ -97,3 +97,21 @@ test('pdf -> pptx: a well-formed package (every part parses, relationships resol
   const rel = parseXml(new TextDecoder().decode(files['ppt/_rels/presentation.xml.rels'])); for (const r of rel.kids.filter((k) => typeof k !== 'string')) assert.ok(files[`ppt/${r.attrs.Target}`], r.attrs.Target);
   assert.ok(files['ppt/media/image2.jpeg']); assert.match(new TextDecoder().decode(files['ppt/presentation.xml']), /<p:sldId id="257"/);
 });
+
+test('organize: pages from two files, reordered and rotated; moveSelected keeps order', async () => {
+  const lib = await import('../../web/vendor/pdf-lib.esm.min.js'), { buildFrom, moveSelected, turn } = await import('../../web/js/pdf/organize.js');
+  const mk = async (n) => { const d = await lib.PDFDocument.create(); for (let i = 0; i < n; i++) d.addPage([200 + i, 300]); return d.save(); };
+  const a = await mk(3), b = await mk(2), out = await lib.PDFDocument.load(await buildFrom(lib, [a, b], [{ src: 1, n: 2, rot: 90 }, { src: 0, n: 3, rot: 0 }, { src: 0, n: 1, rot: 270 }]));
+  assert.equal(out.getPageCount(), 3); assert.deepEqual(out.getPages().map((p) => p.getRotation().angle), [90, 0, 270]); assert.deepEqual(out.getPages().map((p) => Math.round(p.getWidth())), [201, 202, 200]);
+  await assert.rejects(buildFrom(lib, [a], [{ src: 0, n: 9, rot: 0 }]), /range/); await assert.rejects(buildFrom(lib, [a], []), /range/);
+  assert.equal(turn(270, 90), 0); assert.equal(turn(0, -90), 270);
+  const L = ['a', 'b', 'c', 'd'].map((id) => ({ id })); assert.deepEqual(moveSelected(L, new Set(['b', 'c']), -1).map((e) => e.id), ['b', 'c', 'a', 'd']); assert.deepEqual(moveSelected(L, new Set(['a']), -1).map((e) => e.id), ['a', 'b', 'c', 'd']); assert.deepEqual(moveSelected(L, new Set(['c', 'd']), 1).map((e) => e.id), ['a', 'b', 'c', 'd']); assert.deepEqual(moveSelected(L, new Set(['a', 'c']), 1).map((e) => e.id), ['b', 'a', 'd', 'c']);
+});
+test('scan: levels stretch a grey page, Otsu separates ink from paper, modes behave', async () => {
+  const { histogram, levels, otsu, enhance } = await import('../../web/js/convert/scan.js');
+  const px = (vals) => { const d = new Uint8ClampedArray(vals.length * 4); vals.forEach((v, i) => { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; }); return d; };
+  const vals = [...Array(200).fill(170), ...Array(40).fill(60), ...Array(10).fill(165)], d = px(vals), hist = histogram(d), lv = levels(hist);
+  assert.ok(lv.lo <= 60 && lv.hi >= 165); const th = otsu(hist); assert.ok(th >= 60 && th < 170);
+  const bw = enhance(px(vals), 'bw'); assert.equal(bw[0], 255); assert.equal(bw[200 * 4], 0);
+  const doc = enhance(px(vals), 'document'); assert.ok(doc[0] > 200, `paper should turn near white, got ${doc[0]}`); const same = px(vals); assert.deepEqual(enhance(same, 'photo'), px(vals));
+});

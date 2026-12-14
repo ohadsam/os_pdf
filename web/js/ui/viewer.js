@@ -12,6 +12,7 @@ import { go } from '../router.js';
 import { printSheet } from './print.js';
 import { mountSidebar } from './sidebar.js';
 import { scanRisks } from '../pdf/risk.js';
+import { stampSheet, shrinkSheet } from './pagetools.js';
 let mounted = null, side = null;
 export function unmountViewer() { mounted?.destroy(); mounted = null; side?.destroy(); side = null; }
 export async function viewerPage(main) {
@@ -33,6 +34,9 @@ export async function viewerPage(main) {
       h('dl', { class: 'kv' }, h('dt', null, t('v.file')), h('dd', null, cur.name), h('dt', null, t('v.size')), h('dd', null, fmtSize(cur.bytes.length)), h('dt', null, t('v.pages')), h('dd', null, String(cur.sizes.length))),
       h('div', { class: 'list' },
         row('shield', t('v.safe'), t('v.safeHint'), async () => { close(); await run(t('v.making'), (p) => safeCopy(cur.pdf, cur.name, p), true); }),
+        row('copy', t('o.title'), t('o.hint'), () => { close(); go('/organize'); }),
+        row('stamp', t('st.title'), t('st.hint'), () => { close(); stampSheet(); }),
+        row('download', t('cp.title'), t('cp.hint'), () => { close(); shrinkSheet(); }),
         row('x', t('v.close'), t('v.closeHint'), () => { close(); closeDoc(); go('/'); })),
       h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close'))], { label: t('v.more') });
   }
@@ -57,5 +61,5 @@ export async function run(label, job, openable = false) {
   try {
     const r = await job((i, n) => { bar.style.inlineSize = `${Math.round((i / n) * 100)}%`; }); s.close();
     resultSheet(r, { onOpen: openable ? async () => { const { openDoc } = await import('../doc.js'); await openDoc(r.name, r.bytes); go('/view'); } : null });
-  } catch (e) { s.close(); toast(t(e.message === 'no-text' ? 'err.noText' : e.message === 'too-big' ? 'err.tooBig' : 'err.convert')); }
+  } catch (e) { s.close(); toast(t(e.message === 'already-small' ? 'cp.already' : e.message === 'no-text' ? 'err.noText' : e.message === 'too-big' ? 'err.tooBig' : 'err.convert')); }
 }

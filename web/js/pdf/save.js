@@ -23,6 +23,14 @@ export async function applyItems(bytes, items) {
         const safe = [...ln.text].map((c) => (has.has(c.codePointAt(0)) ? c : '?')).join(''), [x, y] = map(vx + ln.x, vy + size * 0.97 + i * lay.lineH);
         if (safe.trim()) pg.drawText(safe, { x, y, size, font, color: rgb(r, g, b), rotate });
       });
+    } else if (it.kind === 'mark') {
+      const [r, g, b] = rgbOf(it.color), color = rgb(r, g, b), pw = it.w * sw, ph = it.h * sh;
+      const rect = (ax, ay, aw, ah, opts) => { const [x1, y1] = map(vx + ax, vy + ay), [x2, y2] = map(vx + ax + aw, vy + ay + ah); pg.drawRectangle({ x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1), ...opts }); };
+      if (it.mark === 'hl') rect(0, 0, pw, ph, { color, opacity: 0.4, borderWidth: 0 });
+      else if (it.mark === 'redact') rect(0, 0, pw, ph, { color: rgb(0, 0, 0), opacity: 1, borderWidth: 0 });
+      else if (it.mark === 'ul') rect(0, ph - 1.4, pw, 1.4, { color, borderWidth: 0 });
+      else if (it.mark === 'st') rect(0, ph / 2 - 0.7, pw, 1.4, { color, borderWidth: 0 });
+      else if (it.mark === 'pen' && Array.isArray(it.pts)) for (let k = 1; k < it.pts.length; k++) { const [a, b2] = [it.pts[k - 1], it.pts[k]], [x1, y1] = map(vx + a[0] * pw, vy + a[1] * ph), [x2, y2] = map(vx + b2[0] * pw, vy + b2[1] * ph); pg.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: 1.8, color, lineCap: 1 }); }
     } else if (it.kind === 'image' && it.data) {
       let img = cache.get(it.data); if (!img) { img = it.mime === 'image/jpeg' ? await doc.embedJpg(it.data) : await doc.embedPng(it.data); cache.set(it.data, img); }
       const w = it.w * sw, h = (w * img.height) / img.width, [x, y] = map(vx, vy + h);
