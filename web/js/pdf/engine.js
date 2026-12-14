@@ -22,7 +22,7 @@ export async function renderPage(doc, n, canvas, cssWidth, dpr = Math.min(device
   let scale = (cssWidth / v1.width) * dpr; const px = v1.width * v1.height * scale * scale; if (px > MAX_PIXELS) scale *= Math.sqrt(MAX_PIXELS / px);
   const vp = page.getViewport({ scale });
   canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
-  const task = page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport: vp, background: '#ffffff', annotationMode: 0 });
+  const task = page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport: vp, background: '#ffffff', annotationMode: 1 });
   await task.promise; page.cleanup();
   return { w: v1.width, h: v1.height, rotate: page.rotate };
 }
@@ -52,11 +52,11 @@ export async function widgets(doc) {
   return out;
 }
 /** Every page as a JPEG/PNG blob (for "PDF to images" and the safe flattened copy). */
-export async function pagesToBlobs(doc, { width = 1240, type = 'image/jpeg', quality = 0.88, onProgress } = {}) {
-  const out = [], c = document.createElement('canvas');
-  for (let i = 1; i <= doc.numPages; i++) {
+export async function pagesToBlobs(doc, { width = 1240, type = 'image/jpeg', quality = 0.88, onProgress, only = null } = {}) {
+  const out = [], c = document.createElement('canvas'), list = only || Array.from({ length: doc.numPages }, (_, k) => k + 1);
+  for (const i of list) {
     const info = await renderPage(doc, i, c, width, 1);
-    out.push({ blob: await new Promise((r) => c.toBlob(r, type, quality)), w: info.w, h: info.h }); onProgress?.(i, doc.numPages);
+    out.push({ blob: await new Promise((r) => c.toBlob(r, type, quality)), w: info.w, h: info.h }); onProgress?.(out.length, list.length);
   }
   c.width = c.height = 1; return out;
 }

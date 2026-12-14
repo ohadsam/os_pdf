@@ -131,3 +131,7 @@ test('organize keeps shared resources shared (no per-page copies) and pen stroke
   assert.equal(await count(out), 1);
   const twice = await lib.PDFDocument.load(await buildFrom(lib, [bytes], [{ src: 0, n: 1, rot: 0 }, { src: 0, n: 1, rot: 90 }])); assert.deepEqual(twice.getPages().map((p) => p.getRotation().angle), [0, 90]);
 });
+test('ocr text becomes paragraphs: lines joined, blank lines kept, pages separated', async () => {
+  const { ocrToMarkdown } = await import('../../web/js/convert/ocr.js');
+  assert.equal(ocrToMarkdown(['Line one\nline two\n\nSecond para\n', '  \n', 'Page two']), 'Line one line two\n\nSecond para\n\n---\n\nPage two'); assert.equal(ocrToMarkdown([]), ''); assert.equal(ocrToMarkdown(['\n\n']), '');
+});

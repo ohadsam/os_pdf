@@ -6,6 +6,7 @@ import { openSheet } from './sheet.js';
 import { sendFile } from '../share.js';
 import { toast, announce, baseName, fmtSize } from '../util.js';
 import { isNative } from '../native.js';
+import { buzz } from '../haptic.js';
 /** result = {bytes, name, mime}; opts.openable: offer "Open" (PDF only). */
 export function resultSheet(result, { title = t('res.title'), onOpen } = {}) {
   const ext = /\.[a-z0-9]+$/i.exec(result.name)?.[0] || '', nameIn = h('input', { type: 'text', value: baseName(result.name), id: 'res-name', 'aria-label': t('res.name'), autocomplete: 'off', maxlength: 80 });
@@ -13,7 +14,7 @@ export function resultSheet(result, { title = t('res.title'), onOpen } = {}) {
   const go = async (target, close) => {
     const r = await sendFile({ name: cur(), mime: result.mime, bytes: result.bytes, target, subject: cur(), text: t('res.msg', { name: cur() }) });
     const m = { shared: 'res.shared', native: target === 'save' ? 'res.saved' : 'res.opened', saved: 'res.saved', downloaded: 'res.downloaded', failed: 'res.failed' }[r];
-    toast(t(r === 'native' && target === 'save' ? 'res.saved' : m)); announce(t(m)); if (r !== 'failed' && target !== 'save') close();
+    toast(t(r === 'native' && target === 'save' ? 'res.saved' : m)); announce(t(m)); buzz(r === 'failed' ? 'warn' : 'ok'); if (r !== 'failed' && target !== 'save') close();
   };
   return openSheet((close) => [
     h('h2', null, title), h('p', { class: 'note good' }, t('res.done', { name: result.name, size: fmtSize(result.bytes.length) })),

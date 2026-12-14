@@ -15,13 +15,17 @@ import { scanRisks } from '../pdf/risk.js';
 import { stampSheet, shrinkSheet } from './pagetools.js';
 import { getNight, setNight } from '../store.js';
 import { markHits } from './hits.js';
-let mounted = null, side = null;
-export function unmountViewer() { mounted?.destroy(); mounted = null; side?.destroy(); side = null; }
+import { readAloud } from './readaloud.js';
+import { ocrFlow } from './ocr.js';
+import { pagesToBlobs } from '../pdf/engine.js';
+import { canSpeak } from '../speak.js';
+let mounted = null, side = null, reader = null, shown = 1;
+export function unmountViewer() { mounted?.destroy(); mounted = null; side?.destroy(); side = null; reader?.destroy(); reader = null; }
 export async function viewerPage(main) {
   if (!cur.pdf) { go('/'); return; }
   main.classList.add('wide'); const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), indWrap = h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind);
   const bar = h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('v.tools') },
-    tb('toc', t('nav.title'), () => side?.toggle(), false, 'nav'), tb('edit', t('v.edit'), () => go('/edit'), true), tb('share', t('v.share'), () => resultSheet({ bytes: cur.bytes, name: cur.name, mime: 'application/pdf' }, { title: t('v.share') })), tb('print', t('v.print'), printSheet),
+    tb('toc', t('nav.title'), () => side?.toggle(), false, 'nav'), tb('edit', t('v.edit'), () => go('/edit'), true), tb('share', t('v.share'), () => resultSheet({ bytes: cur.bytes, name: cur.name, mime: 'application/pdf' }, { title: t('v.share') })), tb('print', t('v.print'), printSheet), canSpeak() && tb('sound', t('ra.title'), () => { if (reader) { reader.destroy(); reader = null; } else reader = readAloud(document.querySelector('main'), { pdf: cur.pdf, count: cur.sizes.length, page: () => shown, goto: (n) => mounted?.scrollTo(n) }); }),
     h('span', { class: 'tb-sep' }), tb('zoomOut', t('v.zoomOut'), () => zoom(-0.25)), tb('zoomIn', t('v.zoomIn'), () => zoom(0.25)),
     h('span', { class: 'tb-sep' }), tb('convert', t('v.convert'), convertSheet), tb('more', t('v.more'), moreSheet));
   host.classList.toggle('night', getNight());
@@ -29,7 +33,7 @@ export async function viewerPage(main) {
   unmountViewer(); side = mountSidebar({ host, pdf: cur.pdf, count: cur.sizes.length, goto: (n) => mounted?.scrollTo(n), onToggle: (on) => bar.querySelector('[data-role=nav]')?.setAttribute('aria-pressed', String(on)) });
   const risk = scanRisks(cur.bytes), why = [risk.js && t('risk.js'), risk.launch && t('risk.launch'), risk.embedded && t('risk.embedded')].filter(Boolean);
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), bar, why.length ? h('div', { class: 'risk', role: 'status' }, icon('shield'), h('span', { class: 'grow' }, t('risk.title'), ' ', why.join(' · ')), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => run(t('v.making'), (p) => safeCopy(cur.pdf, cur.name, p), true) }, t('v.safe'))) : null, side.el, indWrap);
-  mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { ind.textContent = `${n} / ${cur.sizes.length}`; side?.setPage(n); } });
+  mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { shown = n; ind.textContent = `${n} / ${cur.sizes.length}`; side?.setPage(n); } });
   ind.textContent = `1 / ${cur.sizes.length}`; if (cur.find) markHits(mounted, cur.pdf, cur.sizes, cur.find); if (cur.jump) { const n = cur.jump; cur.jump = 0; setTimeout(() => mounted?.scrollTo(n), 120); } announce(t('v.opened', { name: cur.name, n: cur.sizes.length }));
   function zoom(d) { const z = mounted.setZoom(mounted.zoom + d); toast(`${Math.round(z * 100)}%`); }
   function moreSheet() {
@@ -38,6 +42,7 @@ export async function viewerPage(main) {
       h('div', { class: 'list' },
         row('shield', t('v.safe'), t('v.safeHint'), async () => { close(); await run(t('v.making'), (p) => safeCopy(cur.pdf, cur.name, p), true); }),
         row('moon', t('v.night'), t('v.nightHint'), () => { setNight(!getNight()); host.classList.toggle('night', getNight()); close(); toast(t(getNight() ? 'v.nightOn' : 'v.nightOff')); }),
+        row('text', t('ocr.title'), t('ocr.hint'), () => { close(); ocrFlow(cur.name, async () => (await pagesToBlobs(cur.pdf, { width: 1800, only: Array.from({ length: Math.min(cur.sizes.length, 30) }, (_, k) => k + 1) })).map((x) => x.blob)); }),
         row('copy', t('o.title'), t('o.hint'), () => { close(); go('/organize'); }),
         row('stamp', t('st.title'), t('st.hint'), () => { close(); stampSheet(); }),
         row('download', t('cp.title'), t('cp.hint'), () => { close(); shrinkSheet(); }),

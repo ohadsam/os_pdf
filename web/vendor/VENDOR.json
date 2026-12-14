@@ -40,6 +40,14 @@
       "license": "fonts/LICENSE.txt",
       "source": "liberationfonts",
       "use": "text drawn into PDFs (Hebrew + Latin)"
+    },
+    {
+      "name": "tesseract.js + tesseract.js-core + Hebrew/English language data",
+      "version": "5.1.1",
+      "licenseName": "Apache-2.0",
+      "license": "tesseract/LICENSE.md",
+      "source": "npm tesseract.js, tesseract.js-core, @tesseract.js-data/heb (best_int), @tesseract.js-data/eng",
+      "use": "recognising text in scanned pages (OCR), run in a worker, all on the device"
     }
   ],
   "files": {
@@ -72,6 +80,13 @@
     "pdfjs/standard_fonts/LiberationSans-Bold.ttf": "361c61b82d575c5c35fd9157fda8b0194bcfcd0d88ea8521a4fb5dd53d33dddc",
     "pdfjs/standard_fonts/LiberationSans-BoldItalic.ttf": "a224075ac17495ad0a3af3bc0a419ac0704a8b3fd1095456201fb9b095fc281d",
     "pdfjs/standard_fonts/LiberationSans-Italic.ttf": "832b4406dbef23628800d3aaad21048534ac84d7e3ad955be83b8172ed8ef512",
-    "pdfjs/standard_fonts/LiberationSans-Regular.ttf": "f8ace1f892b2bd9dc1792ba7f097fa7588f84fed48321480e04de5390828221f"
+    "pdfjs/standard_fonts/LiberationSans-Regular.ttf": "f8ace1f892b2bd9dc1792ba7f097fa7588f84fed48321480e04de5390828221f",
+    "tesseract/LICENSE.md": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+    "tesseract/core/tesseract-core-lstm.wasm.js": "8f04aa0cc81e7bde33f80e92fa01a7a665f0b4884d098acf5de9c7104a11dfaa",
+    "tesseract/core/tesseract-core-simd-lstm.wasm.js": "ce20eda9533cbed1e6c2b4276fbae1e0adc61b6754b5513084be601787b457cf",
+    "tesseract/lang/eng.traineddata.gz": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91",
+    "tesseract/lang/heb.traineddata.gz": "9c70b524200dae77fb25e3567566eee600ccbcae9aeb89722990ccae0e84e805",
+    "tesseract/tesseract.esm.min.js": "2537be686335e4b2637e933cdc85a52dd80267a592689c1bd63235c8591540ae",
+    "tesseract/worker.min.js": "aca1229639fc9907d86f96e825955a2b7c5716d17f3bc3acd71f9c7ab66181fc"
   }
 }

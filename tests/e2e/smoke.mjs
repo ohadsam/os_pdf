@@ -295,6 +295,38 @@ await step('scanner: live camera finds the page, auto-capture, edges, 2 pages, m
     const h = await newPage({ lang: 'en', width: 320 }); await h.getByRole('link', { name: 'Scan' }).waitFor(); await overflow(h, 'nav with scan'); await h.getByRole('button', { name: 'Scan a document' }).first().click(); await h.waitForURL(/#\/scan/); await h.context().close();
   } finally { await cb.close(); }
 });
+await step('forms: real AcroForm fields are typed into on the page, filled from saved details, and saved as real values (Hebrew too)', async () => {
+  const seed = { templates: [{ id: 'aaaa1111', kind: 'text', name: 'Name', field: 'name', value: 'Dana Levi' }, { id: 'aaaa3333', kind: 'text', name: 'Mail', field: 'email', value: 'dana@example.com' }] };
+  const p = await newPage({ lang: 'en', seed, width: 900 }); await openPdf(p, 'acroform.pdf'); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.locator('.ff').first().waitFor({ timeout: 15000 });
+  if ((await p.locator('.ff').count()) < 8) throw new Error(`fields drawn: ${await p.locator('.ff').count()}`); await axe(p, 'form fields');
+  await p.getByRole('button', { name: 'Auto-fill' }).click(); await p.getByText('Filled 2 fields').waitFor(); if ((await p.getByRole('textbox', { name: 'email' }).inputValue()) !== 'dana@example.com') throw new Error('email not filled');
+  await p.getByRole('textbox', { name: 'id_number' }).fill('דנה 123'); await p.getByRole('checkbox', { name: 'agree' }).click(); await p.getByRole('radio', { name: 'size: M' }).click(); await p.getByRole('combobox', { name: 'city' }).selectOption('Haifa');
+  await p.getByRole('button', { name: 'Save' }).last().click(); await p.getByText('Your file is ready').waitFor({ timeout: 30000 }); const f = await download(p, p.getByRole('button', { name: 'Download' }));
+  const got = await p.evaluate(async (arr) => { const { readForm } = await import('./js/pdf/acroform.js'); return readForm(new Uint8Array(arr)); }, [...readFileSync(f.path)]), v = (n) => got.find((x) => x.name === n)?.value;
+  if (v('full_name') !== 'Dana Levi' || v('email') !== 'dana@example.com' || v('id_number') !== 'דנה 123' || v('agree') !== true || v('size') !== 'M' || v('city') !== 'Haifa') throw new Error(`saved form values: ${JSON.stringify(got)}`);
+  await p.context().close();
+});
+await step('read aloud: reads the page with the speech engine, pause/stop, speed, vibration setting', async () => {
+  const p = await newPage({ lang: 'en', width: 900 });
+  await p.addInitScript(() => { window.__said = []; window.__vib = []; class U { constructor(t) { this.text = t; } } window.SpeechSynthesisUtterance = U; Object.defineProperty(window, 'speechSynthesis', { value: { speak(u) { window.__said.push([u.text, u.lang, u.rate]); setTimeout(() => u.onend && u.onend(), 20); }, cancel() {}, pause() { window.__paused = true; }, resume() { window.__paused = false; }, getVoices: () => [] }, configurable: true }); navigator.vibrate = (x) => { window.__vib.push(x); return true; }; });
+  await p.goto(BASE); await p.waitForSelector('h1'); await openPdf(p); await p.getByRole('button', { name: 'Read aloud' }).click();
+  await p.waitForFunction(() => window.__said.length >= 1, null, { timeout: 15000 }); const said = await p.evaluate(() => window.__said); if (!/Quarterly/.test(said.map((x) => x[0]).join(' ')) || said[0][1] !== 'en-US') throw new Error(`said ${JSON.stringify(said).slice(0, 200)}`);
+  await axe(p, 'read aloud bar'); await p.getByRole('button', { name: 'Pause' }).click().catch(() => {}); await p.getByRole('combobox', { name: 'Speed' }).selectOption('1.5'); await p.getByRole('button', { name: 'Stop' }).click(); await p.getByRole('button', { name: 'Close' }).last().click();
+  if (await p.locator('.readbar').count()) throw new Error('bar stays');
+  await p.goto(`${BASE}#/settings`); await p.getByText('Vibration and reading').click(); await p.getByLabel('Short vibration to confirm actions').uncheck(); await p.getByLabel('Short vibration to confirm actions').check(); if (!(await p.evaluate(() => window.__vib.length))) throw new Error('no vibration on confirm');
+  await p.context().close();
+});
+await step('ocr: recognises English and Hebrew text from pictures on the device and opens it in the writer', async () => {
+  const p = await newPage({ lang: 'en', width: 900 });
+  const shot = (text) => p.evaluate(async (txt) => { const f = new FontFace('LS', `url(${new URL('vendor/fonts/LiberationSans-Regular.ttf', location.href)})`); await f.load(); document.fonts.add(f); const c = document.createElement('canvas'); c.width = 900; c.height = 220; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 900, 220); x.fillStyle = '#000'; x.font = '72px LS'; x.direction = /[֐-׿]/.test(txt) ? 'rtl' : 'ltr'; x.textAlign = x.direction === 'rtl' ? 'right' : 'left'; x.fillText(txt, x.direction === 'rtl' ? 860 : 40, 140); return [...new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/png'))).arrayBuffer())]; }, text);
+  const run = (arr, langs) => p.evaluate(async ({ arr, langs }) => { const { recognize } = await import('./js/convert/ocr.js'); return recognize([new Blob([new Uint8Array(arr)], { type: 'image/png' })], { langs }); }, { arr, langs });
+  const en = await run(await shot('Hello OCR report 2024'), 'eng'); if (!/Hello/i.test(en[0]) || !/report/i.test(en[0])) throw new Error(`english: ${JSON.stringify(en)}`);
+  const he = await run(await shot('שלום עולם'), 'heb+eng'); if (!/שלום/.test(he[0])) throw new Error(`hebrew: ${JSON.stringify(he)}`);
+  const pdf = await p.evaluate(async (arr) => { const { convertToPdf } = await import('./js/convert/toPdf.js'); return [...(await convertToPdf([{ name: 'a.png', bytes: new Uint8Array(arr) }])).bytes]; }, await shot('Hello OCR report 2024'));
+  await choose(p, p.getByRole('button', { name: /Open a file/ }), { name: 'scan.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) }); await p.waitForURL(/#\/view/); await p.getByRole('button', { name: 'More' }).click(); await axe(p, 'more sheet with OCR'); await p.getByRole('button', { name: /Recognise text/ }).click();
+  await p.waitForURL(/#\/write/, { timeout: 90000 }); await p.waitForFunction(() => /Hello/i.test(document.querySelector('textarea')?.value || ''), null, { timeout: 5000 });
+  await p.context().close();
+});
 await step('italic: the Italic button and *markdown italics* are really drawn in an italic font', async () => {
   let p = await newPage({ lang: 'en', width: 900 }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
   await p.getByRole('button', { name: 'Text' }).click(); await p.locator('#txt-in').fill('Slanted words'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text'); await p.getByRole('button', { name: 'Style' }).click(); await p.getByRole('button', { name: 'Italic' }).click();

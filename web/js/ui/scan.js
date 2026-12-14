@@ -11,6 +11,7 @@ import { decodeImage, encodeImage } from '../convert/scanimg.js';
 import { convertToPdf } from '../convert/toPdf.js';
 import { loadZip } from '../pdf/vendor.js';
 import { buzz } from '../haptic.js';
+import { ocrFlow } from './ocr.js';
 import { getScanAuto, setScanAuto } from '../store.js';
 const MAX_PAGES = 40, MAX_TOTAL = 150e6, NS = 'http://www.w3.org/2000/svg', PREVIEW = 1100, NONE = { page: null, src: null };
 /** Survives language switches and trips to other screens (memory only; nothing is stored on disk). */
@@ -111,7 +112,7 @@ function edit() {
   setChildren(root, h('div', { class: 'scan-top' }, h('b', null, t('sc.page', { n: S.i + 1, m: S.pages.length })), tabs), stage,
     h('div', { class: 'scan-tools' }, tool('update', 'sc.rotR', turn(1)), tool('update', 'sc.rotL', turn(-1), true), tool('trash', 'sc.del', remove), tool('plus', 'sc.add', cam)),
     h('p', { class: 'muted' }, t('sc.mode')), modes, S.pages.length > 1 && h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: all }, t('sc.allMode')),
-    strip, h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => save('pdf') }, icon('save'), t('sc.savePdf')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => save('png') }, icon('image'), t('sc.savePng'))));
+    strip, h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => save('pdf') }, icon('save'), t('sc.savePdf')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => save('png') }, icon('image'), t('sc.savePng')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: text }, icon('text'), t('sc.saveText'))));
 }
 /** Source photo with the detected outline and four draggable corners (also movable with the arrow keys). */
 function edges(p, busy) {
@@ -131,6 +132,11 @@ function edges(p, busy) {
 }
 
 // ---------- saving ----------
+/** Recognise the text of all scanned pages (OCR) and open it in the writer. */
+function text() {
+  const pages = S.pages.slice();
+  ocrFlow(t('sc.title'), async () => { const out = []; for (const pg of pages) { const src = await decodeImage(pg.blob, 2400), r = await runScan('scan', src, { corners: pg.corners, mode: 'bw', turns: pg.turns, max: 2000 }); out.push(await encodeImage(r, 'image/png')); } return out; });
+}
 function save(kind) {
   const pages = S.pages.slice(), date = new Date().toISOString().slice(0, 10), ext = kind === 'png' ? 'png' : 'jpg';
   run(t('sc.saving'), async (progress) => {

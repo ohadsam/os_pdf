@@ -16,6 +16,8 @@ import { fileToDataUrl } from './imageTools.js';
 import { pickFiles } from '../doc.js';
 import { pageSizes, textItems, widgets } from '../pdf/engine.js';
 import { detectLabels, detectWidgets, valueFor, FIELD_KINDS } from '../pdf/fields.js';
+import { loadFields, fieldEl, fillFromDetails } from './formfields.js';
+import { fillForm } from '../pdf/acroform.js';
 import { applyItems } from '../pdf/save.js';
 import { safeCopy } from '../convert/fromPdf.js';
 import { go } from '../router.js';
@@ -23,9 +25,9 @@ import { baseName } from '../util.js';
 import { markSheet, attachMarks, renderMark } from './marks.js';
 import { flattenPages } from '../pdf/redact.js';
 const FIELDS = [...FIELD_KINDS.filter((k) => k !== 'signature'), 'other'];
-let markTool = null, mounted = null, sel = null, tapDown = null, visible = 1, hist = [], sugs = [], overlays = new Map(), els = new Map(), bar = null, cleanup = [];
+let fields = [], markTool = null, mounted = null, sel = null, tapDown = null, visible = 1, hist = [], sugs = [], overlays = new Map(), els = new Map(), bar = null, cleanup = [];
 const uid = () => Math.random().toString(36).slice(2, 9);
-export function unmountEditor() { markTool = null; mounted?.destroy(); mounted = null; sel = null; sugs = []; overlays = new Map(); els = new Map(); bar?.remove(); bar = null; cleanup.forEach((f) => f()); cleanup = []; }
+export function unmountEditor() { markTool = null; mounted?.destroy(); mounted = null; sel = null; sugs = []; fields = []; overlays = new Map(); els = new Map(); bar?.remove(); bar = null; cleanup.forEach((f) => f()); cleanup = []; }
 const snap = () => { hist.push(cur.items.map((i) => ({ ...i }))); if (hist.length > 40) hist.shift(); };
 export async function editorPage(main) {
   if (!cur.pdf) { go('/'); return; }
@@ -40,6 +42,7 @@ export async function editorPage(main) {
   mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { visible = n; ind.textContent = `${n} / ${cur.sizes.length}`; }, overlay: (n) => { const o = h('div', { class: 'ovl' }); attachMarks(o, n, () => markTool, (it) => { const m = { id: uid(), ...it }; snap(); cur.items.push(m); draw(m); }); o.addEventListener('pointerdown', (e) => { if (e.target !== o) return; tapDown = { x: e.clientX, y: e.clientY, had: !!sel }; select(null); });
       o.addEventListener('pointerup', (e) => { const d = tapDown; tapDown = null; if (!d || e.target !== o || d.had || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return; const r = o.getBoundingClientRect(); placeHere(n, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }); overlays.set(n, o); return o; } });
   cur.items.forEach(draw); ind.textContent = `1 / ${cur.sizes.length}`; announce(t('e.hint'));
+  loadFields(cur.pdf, cur.bytes).then((fs) => { fields = fs; fs.forEach((f) => { f.el = fieldEl(f, () => cur.form[f.name], (v) => { cur.form[f.name] = v; }); overlays.get(f.page)?.append(f.el); }); if (fs.length) toast(t('e.formHint', { n: new Set(fs.map((f) => f.name)).size })); }).catch(() => {});
   const key = (e) => { if (!sel || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const it = item(sel), d = e.shiftKey ? 0.02 : 0.005;
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); } else if (e.key.startsWith('Arrow')) { e.preventDefault(); snap(); it.x = clamp(it.x + (e.key === 'ArrowRight' ? d : e.key === 'ArrowLeft' ? -d : 0)); it.y = clamp(it.y + (e.key === 'ArrowDown' ? d : e.key === 'ArrowUp' ? -d : 0)); place(it); } };
   document.addEventListener('keydown', key); cleanup.push(() => document.removeEventListener('keydown', key));
@@ -146,6 +149,7 @@ function saveTemplate() {
 }
 /** Finds the blanks of the form and offers to fill them from the saved details. */
 async function autoFill() {
+  if (fields.length) { const n = fillFromDetails(fields, cur.form); toast(n ? t('e.formFilled', { n }) : t('e.formNoData')); return; } // a real form: fill its own fields from the saved details
   const busy = openSheet(() => [h('h2', null, t('e.auto')), h('p', { class: 'muted' }, t('e.scanning'))], { label: t('e.auto') });
   try {
     const items = await textItems(cur.pdf), ws = detectWidgets(await widgets(cur.pdf));
@@ -172,11 +176,12 @@ async function pickMark() {
   if (markTool) toast(t('m.drag'));
 }
 async function save() {
-  if (!cur.items.length) { toast(t('e.nothingToSave')); return; }
+  const hasForm = Object.keys(cur.form).length > 0;
+  if (!cur.items.length && !hasForm) { toast(t('e.nothingToSave')); return; }
   select(null);
   const job = async () => {
-    const items = cur.items.map((i) => ({ ...i }));
-    let bytes; try { bytes = await applyItems(cur.bytes, items); } catch { const safe = await safeCopy(cur.pdf, cur.name); bytes = await applyItems(safe.bytes, items); } // encrypted/odd files: fall back to a rebuilt copy
+    const items = cur.items.map((i) => ({ ...i })), base = hasForm ? await fillForm(cur.bytes, cur.form) : cur.bytes; // real form fields first, then the person's own additions on top
+    let bytes = base; if (items.length) { try { bytes = await applyItems(base, items); } catch { if (hasForm) throw new Error('broken'); const safe = await safeCopy(cur.pdf, cur.name); bytes = await applyItems(safe.bytes, items); } } // encrypted/odd files: fall back to a rebuilt copy
     const burn = new Set(items.filter((i) => i.kind === 'mark' && i.mark === 'redact').map((i) => i.page)); if (burn.size) bytes = await flattenPages(bytes, burn);
     return { bytes, name: `${baseName(cur.name)}-pdfOS.pdf`, mime: 'application/pdf' };
   };
