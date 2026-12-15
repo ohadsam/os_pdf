@@ -22,6 +22,9 @@ export function resultSheet(result, { title = t('res.title'), onOpen, onPrint } 
     h('label', { class: 'f', for: 'res-name' }, t('res.name'), nameIn),
     h('div', { class: 'grid2', role: 'group', 'aria-label': t('res.send') },
       ...[['whatsapp', 'wa', 'res.wa'], ['email', 'mail', 'res.mail'], ['sms', 'sms', 'res.sms'], ['any', '', 'res.any']].map(([tg, c, k]) => h('button', { class: `gbtn ${c}`, type: 'button', onclick: () => go(tg, close) }, icon(tg === 'any' ? 'share' : tg === 'email' ? 'mail' : tg), t(k)))),
+    result.mime === 'application/pdf' && h('div', { class: 'seg', role: 'group', 'aria-label': t('res.next') }, h('span', { class: 'muted' }, t('res.next')),
+      ...[...(result.bytes.length > 3e5 ? [['download', 'cp.title', async (go2) => { const { shrinkSheet } = await import('./pagetools.js'); go2('/view'); setTimeout(shrinkSheet, 50); }]] : []), ['sign', 'e.sign', async (go2) => { const { cur: c } = await import('../doc.js'); c.signFlow = true; go2('/edit'); }]]
+        .map(([ic, k, fn]) => h('button', { class: 'chip', type: 'button', onclick: async () => { close(); const { openDoc } = await import('../doc.js'), { go: go2 } = await import('../router.js'); try { await openDoc(cur(), result.bytes, async () => null); await fn(go2); } catch { toast(t('err.broken')); } } }, icon(ic), t(k)))),
     !isNative() && h('p', { class: 'muted' }, t('res.browserNote')),
     h('div', { class: 'actions' },
       h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('save', close) }, icon('download'), t(isNative() ? 'res.save' : 'res.download')),

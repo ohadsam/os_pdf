@@ -31,6 +31,9 @@ export function scanPage(main) {
   alive = true; main.classList.add('wide'); root = h('section', { class: 'scan' }); setChildren(main, h('h1', { class: 'sr-only' }, t('sc.title')), root);
   if (S.pages.length && S.view === 'edit') edit(); else cam();
 }
+/** Pages of an unfinished scan kept in memory (the Home screen offers to continue or drop them). */
+export const pendingScan = () => S.pages.length;
+export const discardScan = () => { cancelScans(); reset(); };
 export function unmountScan() { alive = false; stopCam(); cancelScans(); S.busy = false; cache = NONE; root = null; }
 
 // ---------- pages ----------

@@ -471,10 +471,20 @@ await step('writer templates + night reading', async () => {
   await p.getByRole('button', { name: /^שמירה כ-PDF|שמירה כ/ }).first().click().catch(() => {}); await p.context().close();
   p = await newPage({ lang: 'en', width: 900 }); await openPdf(p, 'toc.pdf'); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Night reading/ }).click(); if (!(await p.locator('.viewer.night').count())) throw new Error('night off'); await p.reload(); await p.waitForSelector('h1', { state: 'attached' }); await p.context().close();
 });
-await step('perf: a 60-page PDF opens and renders only the visible pages', async () => {
-  const p = await newPage({ lang: 'en' }); const t0 = Date.now(); const big = await p.evaluate(async () => { const { PDFDocument } = await import('./vendor/pdf-lib.esm.min.js'); const d = await PDFDocument.create(); for (let i = 0; i < 60; i++) d.addPage([595, 842]).drawText(`Page ${i + 1}`, { x: 50, y: 700, size: 30 }); return [...(await d.save())]; });
+await step('colour choices (blue, green, purple) keep contrast in light and dark; open privately skips the recent list', async () => {
+  for (const accent of ['blue', 'green', 'purple']) for (const theme of ['light', 'dark']) {
+    const p = await newPage({ lang: 'en', theme, seed: { accent } }); if ((await p.evaluate(() => document.documentElement.dataset.accent)) !== accent) throw new Error(`accent ${accent} not applied`); await axe(p, `home ${accent} ${theme}`); await overflow(p, `home ${accent}`);
+    await p.getByRole('link', { name: 'Settings' }).click(); await p.locator('summary', { hasText: 'App colour' }).click(); await axe(p, `settings ${accent} ${theme}`); await p.context().close();
+  }
+  const q = await newPage({ lang: 'en', width: 900 }); await choose(q, q.getByRole('button', { name: 'Open privately' }), FX('sample.pdf')); await q.waitForURL(/#\/view/); await q.evaluate(() => { location.hash = '#/'; }); await q.getByRole('button', { name: 'Open a file' }).waitFor(); await q.waitForTimeout(500);
+  if (await q.getByText('Recently opened').count()) throw new Error('a privately opened file was remembered'); await q.context().close();
+});
+await step('perf: a 100-page PDF opens and renders only the visible pages', async () => {
+  const p = await newPage({ lang: 'en' }); const t0 = Date.now(); const big = await p.evaluate(async () => { const { PDFDocument } = await import('./vendor/pdf-lib.esm.min.js'); const d = await PDFDocument.create(); for (let i = 0; i < 100; i++) d.addPage([595, 842]).drawText(`Page ${i + 1}`, { x: 50, y: 700, size: 30 }); return [...(await d.save())]; });
   await choose(p, p.getByRole('button', { name: 'Open a file' }), { name: 'big.pdf', mimeType: 'application/pdf', buffer: Buffer.from(big) }); await p.waitForSelector('.pagebox canvas'); await p.waitForTimeout(800);
-  const drawn = await p.evaluate(() => [...document.querySelectorAll('.pagebox canvas')].filter((c) => c.width > 10).length); if (drawn > 8) throw new Error(`rendered ${drawn} pages at once`); if (Date.now() - t0 > 20000) throw new Error('slow'); await p.context().close();
+  const drawn = await p.evaluate(() => [...document.querySelectorAll('.pagebox canvas')].filter((c) => c.width > 10).length); if (drawn > 8) throw new Error(`rendered ${drawn} pages at once`); if (Date.now() - t0 > 12000) throw new Error(`a 100-page file took ${Date.now() - t0} ms to show its first page`);
+  await p.evaluate(() => { const host = document.getElementById('pages'), ev = (type, x) => host.dispatchEvent(new PointerEvent(type, { pointerType: 'touch', clientX: x, clientY: 300, bubbles: true })); ev('pointerdown', 300); ev('pointerup', 100); }); await p.waitForFunction(() => /^2 \//.test(document.querySelector('.pageind')?.textContent || ''), null, { timeout: 5000 }); // swipe left = next page
+  await p.context().close();
 });
 await browser.close(); srv.close();
 console.log(`\n${ran - fails}/${ran} e2e steps passed`); if (fails) process.exit(1);

@@ -1,14 +1,16 @@
 // Home: one big primary action (open a PDF), a drop zone for big screens, and tiles for convert / templates / guide. Plus the "new version" banner.
 import { h, setChildren, toast, fmtSize, shortName } from '../util.js';
+import { unlock } from '../lock.js';
+import { pendingScan, discardScan } from './scan.js';
 import { t } from '../i18n.js';
 import { icon } from '../icons.js';
-import { pickFiles, readFile, openDoc, cur } from '../doc.js';
+import { pickFiles, readFile, openDoc, cur, priv } from '../doc.js';
 import { go } from '../router.js';
 import { detectKind, convertToPdf } from '../convert/toPdf.js';
 import { openSheet } from './sheet.js';
 import { updateBanner } from './updateUi.js';
 import { run } from './viewer.js';
-import { getSafeOpen, getRecent } from '../store.js';
+import { getSafeOpen, getRecent, getRecentDays } from '../store.js';
 import { recentList, recentLoad, recentClear } from '../recent.js';
 import { art, brandArt } from './art.js';
 const ERR = { 'not-pdf': 'err.notPdf', 'too-big': 'err.tooBig', broken: 'err.broken', password: 'err.password' };
@@ -47,25 +49,34 @@ export async function dropFiles(files) {
   if (files.length > 1 && files.every(isPdf)) { try { const f = await readFile(files[0]); await openDoc(f.name, f.bytes, askPassword); cur.merge = files.slice(1); go('/organize'); } catch (e) { toast(t(ERR[e.message] || 'err.broken')); } return; }
   await openAny(files[0]);
 }
+/** An unfinished scan (kept in memory only): continue it or drop it. */
+function pendingBlock() {
+  const n = pendingScan(); if (!n) return null; const box = h('div', { class: 'card pending', role: 'status' });
+  setChildren(box, h('h2', null, t('sc.pending', { n })), h('p', { class: 'muted' }, t('sc.pendingHint')), h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('/scan') }, icon('scan'), t('sc.continue')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => { discardScan(); box.remove(); } }, t('sc.discard'))));
+  return box;
+}
 /** The "recently opened" list (only when the person keeps it on and there are files). */
 function recentBlock() {
   const box = h('div', { class: 'card', hidden: true }); if (!getRecent()) return box;
-  recentList().then((l) => {
+  recentList(getRecentDays()).then((l) => {
     if (!l.length) return; box.hidden = false;
-    setChildren(box, h('h2', null, t('rec.title')), h('div', { class: 'list' }, ...l.map((e) => h('button', { class: 'item', type: 'button', onclick: async () => { const r = await recentLoad(e.id); if (!r) { toast(t('rec.gone')); return; } try { await openDoc(r.name, r.bytes, askPassword); cur.jump = r.page > 1 ? r.page : 0; go('/view'); } catch (x) { toast(t(ERR[x.message] || 'err.broken')); } } }, icon('file'), h('span', { class: 'grow' }, h('b', null, e.name), h('br'), h('span', { class: 'muted' }, `${fmtSize(e.size)}${e.page > 1 ? ` · ${t('rec.page', { n: e.page })}` : ''}`))))),
-      h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { await recentClear(); box.hidden = true; } }, t('rec.clear')));
+    const row = (e) => h('button', { class: 'item', type: 'button', 'data-name': e.name.toLowerCase(), onclick: async () => { if (!(await unlock())) return; const r = await recentLoad(e.id); if (!r) { toast(t('rec.gone')); return; } try { await openDoc(r.name, r.bytes, askPassword); cur.jump = r.page > 1 ? r.page : 0; go('/view'); } catch (x) { toast(t(ERR[x.message] || 'err.broken')); } } }, icon('file'), h('span', { class: 'grow' }, h('b', null, e.name), h('br'), h('span', { class: 'muted' }, `${fmtSize(e.size)}${e.page > 1 ? ` · ${t('rec.page', { n: e.page })}` : ''}`)));
+    const list = h('div', { class: 'list' }, ...l.map(row)), find = l.length > 5 && h('input', { type: 'search', class: 'rec-find', 'aria-label': t('rec.find'), placeholder: t('rec.find'), autocomplete: 'off', oninput: (e) => { const q = e.target.value.trim().toLowerCase(); for (const b of list.children) b.hidden = !!q && !b.dataset.name.includes(q); } });
+    setChildren(box, h('h2', null, t('rec.title')), find, list, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { await recentClear(); box.hidden = true; } }, t('rec.clear')));
   });
   return box;
 }
 export function homePage(main, update) {
+  const openPrivately = async () => { priv.next = true; try { await choose(); } finally { priv.next = false; } };
   const choose = async () => { const [f] = await pickFiles({ accept: '.pdf,application/pdf,.docx,.doc,.png,.jpg,.jpeg,.csv,.xlsx,.xls,.txt,.md,.markdown,.html,.htm,.pptx,.ppt' }); if (f) await openAny(f); };
   const drop = h('div', { class: 'drop', role: 'group', 'aria-label': t('home.drop') }, art('empty-home', 'art-sm'), h('p', { class: 'muted' }, t('home.drop')));
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); }); drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); dropFiles([...(e.dataTransfer?.files || [])]); });
   const tile = (ic, title, hint, fn) => h('button', { class: 'tile', type: 'button', onclick: fn }, icon(ic), h('b', null, title), h('span', null, hint));
   setChildren(main, h('section', { class: 'page' }, update && updateBanner(update),
-    h('div', { class: 'hero' }, brandArt('hero', 'home-hero', 'hero-art'), h('h1', null, t('home.title')), h('p', { class: 'lead' }, t('home.lead')), h('div', { class: 'hero-actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: choose }, icon('open'), t('home.open')), h('button', { class: 'btn btn-primary scan-cta', type: 'button', onclick: () => go('/scan') }, icon('scan'), t('home.scan'))),
+    h('div', { class: 'hero' }, brandArt('hero', 'home-hero', 'hero-art'), h('h1', null, t('home.title')), h('p', { class: 'lead' }, t('home.lead')), h('div', { class: 'hero-actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: choose }, icon('open'), t('home.open')), h('button', { class: 'btn btn-primary', type: 'button', onclick: openPrivately }, icon('lock'), t('home.private')), h('button', { class: 'btn btn-primary scan-cta', type: 'button', onclick: () => go('/scan') }, icon('scan'), t('home.scan'))),
       cur.pdf && h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('/view') }, icon('fView'), t('home.continue', { name: shortName(cur.name) }))),
+    pendingBlock(),
     h('div', { class: 'tiles' }, tile('fEdit', t('home.write'), t('home.writeHint'), () => go('/write')), tile('fConv', t('home.convert'), t('home.convertHint'), () => go('/convert')), tile('copy', t('home.merge'), t('home.mergeHint'), mergeFiles), tile('scan', t('home.scan'), t('home.scanHint'), () => go('/scan')), tile('fPic', t('home.pics'), t('home.picsHint'), () => flow('pics')), tile('sparkle', t('home.polish'), t('home.polishHint'), () => flow('polish')), tile('fSign', t('home.sign'), t('home.signHint'), signAndSend), tile('fTpl', t('home.templates'), t('home.templatesHint'), () => go('/templates')), tile('book', t('home.guide'), t('home.guideHint'), () => go('/guide'))),
     recentBlock(), matchMedia('(pointer:fine)').matches && drop, h('p', { class: 'muted' }, icon('lock'), ' ', t('home.privacy'))));
 }

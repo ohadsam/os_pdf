@@ -40,6 +40,10 @@ export async function viewerPage(main) {
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), bar, quick, side.el, indWrap);
   if (!quick) scanRisksDeep(doc0).then((r) => { const b = r.any && cur.bytes === doc0 && riskBar(r); if (b) bar.after(b); }).catch(() => {});
   mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { shown = n; if (cur.recentId) { clearTimeout(pageTimer); const id = cur.recentId; pageTimer = setTimeout(() => recentPage(id, n), 800); } ind.textContent = `${n} / ${cur.sizes.length}`; side?.setPage(n); } });
+  { let x0 = 0, y0 = 0, t0 = 0; // a quick sideways swipe (touch, not zoomed in) goes to the next / previous page; vertical scrolling is untouched
+    host.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); } });
+    host.addEventListener('pointerup', (e) => { if (e.pointerType !== 'touch' || !t0) return; const dx = e.clientX - x0, dy = e.clientY - y0, quick = Date.now() - t0 < 600; t0 = 0; if (!quick || Math.abs(dx) < 90 || Math.abs(dy) > 40 || !mounted || mounted.zoom > 1.05) return;
+      const next = (dx < 0) !== (getComputedStyle(document.documentElement).direction === 'rtl'); mounted.scrollTo(Math.max(1, Math.min(cur.sizes.length, shown + (next ? 1 : -1)))); }); }
   ind.textContent = `1 / ${cur.sizes.length}`; if (cur.find) markHits(mounted, cur.pdf, cur.sizes, cur.find); if (cur.jump) { const n = cur.jump; cur.jump = 0; setTimeout(() => mounted?.scrollTo(n), 120); } announce(t('v.opened', { name: cur.name, n: cur.sizes.length }));
   function zoom(d) { const z = mounted.setZoom(mounted.zoom + d); toast(`${Math.round(z * 100)}%`); }
   function moreSheet() {

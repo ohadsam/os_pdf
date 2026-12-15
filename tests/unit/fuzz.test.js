@@ -35,7 +35,7 @@ test('fuzz: OOXML readers (docx, xlsx, pptx) survive damaged XML parts', () => {
 });
 test('fuzz: zip container, XML, markdown, csv and the PDF risk scan survive garbage', () => {
   survive('zip', (b) => unzipSync(b), many(zipSync({ 'a.txt': new TextEncoder().encode('hello'.repeat(50)) }), 7, 100));
-  const r = rng(8), junk = () => { const n = Math.floor(r() * 400), a = '<>/="\'&;![]()*_`#|-\\ \n\tabc'; return Array.from({ length: n }, () => a[Math.floor(r() * a.length)]).join(''); };
+  const r = rng(8), junk = () => { const n = Math.floor(r() * 400), a = '<>/="\'&;![]()*_`#|-\\ \n\tabc{}:+=~^@#0123456789'; return Array.from({ length: n }, () => a[Math.floor(r() * a.length)]).join(''); };
   survive('xml', parseXml, Array.from({ length: 200 }, junk)); survive('md', (s) => parseMd(s), Array.from({ length: 200 }, junk)); survive('csv', (s) => parseCsv(s), Array.from({ length: 200 }, junk));
   survive('risk', scanRisks, many(fx('sample.pdf'), 9, 40));
   assert.equal(scanRisks(fx('active.pdf')).js, true); assert.equal(scanRisks(fx('sample.pdf')).any, false);
@@ -51,4 +51,14 @@ test('deep risk scan finds names hidden in a compressed stream', async () => {
   assert.equal(scanRisks(new Uint8Array(pdf)).js, false);
   assert.equal((await scanRisksDeep(new Uint8Array(pdf))).js, true);
   assert.equal((await scanRisksDeep(fx('sample.pdf'))).any, false);
+});
+
+test('fuzz: writer markers, line grouping, split plans and the deep scan survive nonsense', async () => {
+  const { groupLines } = await import('../../web/js/pdf/textedit.js'), { splitPlan } = await import('../../web/js/pdf/organize.js'), { inline } = await import('../../web/js/convert/markdown.js'), r = rng(21);
+  const pick = (a) => a[Math.floor(r() * a.length)], marks = ['{', '}', '|', 'color:', '#ff00', 'size:', '99', '++', '==', '**', '{center} ', '{pagebreak}', '{hl:#', '\\', 'x', ' ', '\n'];
+  survive('markers', (s) => parseMd(s), Array.from({ length: 300 }, () => Array.from({ length: Math.floor(r() * 60) }, () => pick(marks)).join('')));
+  survive('inline', (s) => inline(s), Array.from({ length: 300 }, () => '{size:' + Array.from({ length: Math.floor(r() * 30) }, () => pick(marks)).join('')));
+  survive('lines', (it) => groupLines(it), Array.from({ length: 100 }, () => Array.from({ length: Math.floor(r() * 40) }, () => ({ str: pick(['a', 'שלום', ' ', 'x y']), x: r() * 600, y: r() * 800, w: r() * 80 - 5, h: r() * 20 - 2, page: 1 }))));
+  survive('split', (x) => splitPlan(x[0], x[1]), Array.from({ length: 200 }, () => [Math.floor(r() * 50), r() < 0.5 ? { every: pick([0, -1, 1e9, 3, 'x', NaN]) } : { ranges: Array.from({ length: Math.floor(r() * 12) }, () => pick(['1', '-', ',', '99', ' ', 'a', '3-5'])).join('') }]));
+  for (const b of many(fx('active.pdf'), 31, 30)) { try { await scanRisksDeep(b); } catch (e) { assert.ok(e instanceof Error); } }
 });

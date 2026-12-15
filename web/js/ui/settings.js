@@ -2,7 +2,7 @@
 import { h, setChildren, toast } from '../util.js';
 import { t, getLanguage, setLanguage } from '../i18n.js';
 import { icon } from '../icons.js';
-import { getTheme, setTheme, getAutoUpdate, setAutoUpdate, getTextSize, setTextSize, getContrast, setContrast, getSafeOpen, setSafeOpen, getHaptics, setHaptics, getLock, setLock } from '../store.js';
+import { ACCENTS, getAccent, setAccent, getTheme, setTheme, getAutoUpdate, setAutoUpdate, getTextSize, setTextSize, getContrast, setContrast, getSafeOpen, setSafeOpen, getHaptics, setHaptics, getLock, setLock } from '../store.js';
 import { isNative } from '../native.js';
 import { buzz } from '../haptic.js';
 import { runningVersion } from '../update.js';
@@ -12,10 +12,11 @@ import { confirmSheet } from './sheet.js';
 import { getRecent, setRecent } from '../store.js';
 import { getTemplates } from '../templates.js';
 import { recentList, recentClear } from '../recent.js';
+import { getRecentDays, setRecentDays } from '../store.js';
 /** What is stored on this device, whether to keep recent files, and a delete-everything button. */
 function privacy() {
   const info = h('p', { class: 'muted', role: 'status' }, ''), prefs = () => { let n = 0; try { for (let i = 0; i < localStorage.length; i++) if (localStorage.key(i).startsWith('pdfos.')) n++; } catch { /* blocked */ } return n; };
-  const refresh = async () => { const rec = await recentList(); let seal = false; try { seal = ((await indexedDB.databases?.()) || []).some((d) => d.name === 'pdfos-seal'); } catch { /* old browser */ }
+  const refresh = async () => { const rec = await recentList(getRecentDays()); let seal = false; try { seal = ((await indexedDB.databases?.()) || []).some((d) => d.name === 'pdfos-seal'); } catch { /* old browser */ }
     info.textContent = t('set.stored', { prefs: prefs(), tpl: getTemplates().length, rec: rec.length, seal: seal ? t('set.sealKey') : '' }); };
   refresh();
   const wipe = async () => {
@@ -23,7 +24,7 @@ function privacy() {
     await recentClear(); try { indexedDB.deleteDatabase('pdfos-seal'); } catch { /* none */ } try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('pdfos.')) ks.push(k); } ks.forEach((k) => localStorage.removeItem(k)); } catch { /* blocked */ }
     toast(t('set.wiped')); setTimeout(() => location.reload(), 600);
   };
-  return h('details', { class: 'sec' }, h('summary', null, icon('shield'), t('set.privacy')), h('div', null, h('label', { class: 'row', for: 'recent' }, h('input', { type: 'checkbox', id: 'recent', checked: getRecent() || null, onchange: async (e) => { setRecent(e.target.checked); if (!e.target.checked) await recentClear(); refresh(); } }), t('set.recent')), h('p', { class: 'muted' }, t('set.recentHint')), info,
+  return h('details', { class: 'sec' }, h('summary', null, icon('shield'), t('set.privacy')), h('div', null, h('label', { class: 'row', for: 'recent' }, h('input', { type: 'checkbox', id: 'recent', checked: getRecent() || null, onchange: async (e) => { setRecent(e.target.checked); if (!e.target.checked) await recentClear(); refresh(); } }), t('set.recent')), h('p', { class: 'muted' }, t('set.recentHint')), h('label', { class: 'f', for: 'rdays' }, t('set.recentDays'), h('select', { id: 'rdays', onchange: (e) => { setRecentDays(+e.target.value); refresh(); } }, ...[[7, 'set.days7'], [30, 'set.days30'], [0, 'set.daysNever']].map(([v, k]) => h('option', { value: String(v), selected: getRecentDays() === v || null }, t(k))))), info,
     h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: async () => { await recentClear(); toast(t('set.cleared')); refresh(); } }, t('set.clearRecent')), h('button', { class: 'btn btn-danger', type: 'button', onclick: wipe }, icon('trash'), t('set.wipeAll'))),
     h('h3', null, t('set.shortcuts')), h('dl', { class: 'kv' }, ...[['Ctrl+O', 'set.scOpen'], ['Ctrl+P', 'set.scPrint'], ['Ctrl+F', 'set.scFind'], ['+  /  -', 'set.scZoom']].flatMap(([k, d]) => [h('dt', { class: 'ltr' }, h('kbd', null, k)), h('dd', null, t(d))]))));
 }
@@ -35,6 +36,7 @@ export function settingsPage(main, { applyTheme, rerender }) {
     h('div', { class: 'card' }, h('h2', null, icon('update'), ' ', t('upd.box')), msg, h('button', { class: 'btn btn-primary', type: 'button', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; await manualCheck((m) => { msg.textContent = m; }); b.disabled = false; } }, t('upd.check')),
       h('label', { class: 'row', for: 'auto' }, auto, t('set.auto')), h('p', { class: 'muted' }, t('set.autoHint'))),
     h('details', { class: 'sec' }, h('summary', null, icon('globe'), t('set.language'), h('span', { class: 'muted' }, ` - ${getLanguage() === 'he' ? 'עברית' : 'English'}`)), h('div', null, seg([['he', 'עברית'], ['en', 'English']], getLanguage(), (v) => { setLanguage(v); rerender(); }))),
+    h('details', { class: 'sec' }, h('summary', null, icon('sparkle'), t('set.accent'), h('span', { class: 'muted' }, ` - ${t(`acc.${getAccent()}`)}`)), h('div', null, seg(ACCENTS.map((a) => [a, t(`acc.${a}`)]), getAccent(), (v) => { setAccent(v); applyTheme(); rerender(); }))),
     h('details', { class: 'sec' }, h('summary', null, icon('sun'), t('set.theme'), h('span', { class: 'muted' }, ` - ${t(`theme.${getTheme()}`)}`)), h('div', null, seg([['auto', t('theme.auto')], ['light', t('theme.light')], ['dark', t('theme.dark')]], getTheme(), (v) => { setTheme(v); applyTheme(); rerender(); }))),
     h('details', { class: 'sec' }, h('summary', null, icon('shield'), t('set.protect')), h('div', null, h('label', { class: 'row', for: 'safeopen' }, h('input', { type: 'checkbox', id: 'safeopen', checked: getSafeOpen() || null, onchange: (e) => setSafeOpen(e.target.checked) }), t('set.safeOpen')), h('p', { class: 'muted' }, t('set.safeOpenHint')))),
     h('details', { class: 'sec' }, h('summary', null, icon('sound'), t('set.feedback')), h('div', null, h('label', { class: 'row', for: 'haptics' }, h('input', { type: 'checkbox', id: 'haptics', checked: getHaptics() || null, onchange: (e) => { setHaptics(e.target.checked); buzz('ok'); } }), t('set.haptics')), h('p', { class: 'muted' }, t('set.hapticsHint')), isNative() && h('label', { class: 'row', for: 'lockset' }, h('input', { type: 'checkbox', id: 'lockset', checked: getLock() || null, onchange: (e) => setLock(e.target.checked) }), t('set.lock')), isNative() && h('p', { class: 'muted' }, t('set.lockHint')))),

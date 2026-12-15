@@ -25,6 +25,9 @@ export const setSkipped = (v) => set('skipVersion', ver(v) || '');
 /** Reading comfort (per device): larger text and higher contrast. */
 export const getTextSize = () => (get('textSize') === 'large' ? 'large' : 'normal');
 export const setTextSize = (v) => set('textSize', v === 'large' ? 'large' : 'normal');
+export const ACCENTS = ['red', 'blue', 'green', 'purple'];
+export const getAccent = () => (ACCENTS.includes(get('accent')) ? get('accent') : 'red');
+export const setAccent = (v) => set('accent', ACCENTS.includes(v) ? v : 'red');
 export const getContrast = () => get('contrast') === 'high';
 export const setContrast = (on) => set('contrast', on ? 'high' : 'normal');
 export const getSafeOpen = () => get('safeOpen') === '1';
@@ -33,6 +36,9 @@ export const getNight = () => get('night') === '1';
 export const setNight = (on) => set('night', on ? '1' : '0');
 export const getRecent = () => get('recent') !== '0';
 export const setRecent = (on) => set('recent', on ? '1' : '0');
+/** Days a recently opened file is kept (0 = until deleted by hand). */
+export const getRecentDays = () => { const v = get('recentDays'); return v == null ? 30 : [0, 7, 30].includes(+v) ? +v : 30; };
+export const setRecentDays = (d) => set('recentDays', String(d));
 export const getTourSeen = () => get('tour') === '1';
 export const setTourSeen = () => set('tour', '1');
 

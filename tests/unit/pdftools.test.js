@@ -36,3 +36,8 @@ test('original-text editing maths: lines, colours, replacement item', async () =
   assert.equal(it.page, 2); assert.equal(it.align, 'right'); assert.ok(Math.abs(it.x + it.w - 500 / 600) < 1e-9); assert.ok(it.w > 100 / 600 && it.orig && it.bg === '#ffffff'); // keeps the right edge, may grow to the left
   const en = replacementItem({ str: 'Hi', x: 60, w: 30, h: 10, base: 100, y: 90, rtl: false, page: 1 }, 'Hello', { w: 600, h: 800 }, { bg: '#fff', fg: '#000' }, () => 'x'); assert.equal(en.x, 0.1); assert.equal(en.align, 'left');
 });
+
+test('recent files: entries older than the chosen days are stale (0 = keep)', async () => {
+  const { stale } = await import('../../web/js/recent.js'), day = 864e5, now = 100 * day, l = [{ id: 'a', at: now - 2 * day }, { id: 'b', at: now - 10 * day }, { id: 'c', at: now - 40 * day }];
+  assert.deepEqual(stale(l, 7, now), ['b', 'c']); assert.deepEqual(stale(l, 30, now), ['c']); assert.deepEqual(stale(l, 0, now), []);
+});
