@@ -48,3 +48,11 @@
 39. **Share several files.** In the gallery or Files, select several pictures, Share -> pdfOS: they become one PDF; several PDFs open for merging.
 
 40. **From other apps.** Tap a PDF, Word, Excel, PowerPoint or Markdown file in Files/WhatsApp/Gmail and choose pdfOS. For a picture choose "Scan with pdfOS" to straighten and clean it as a document (or "pdfOS" to just turn it into a PDF).
+
+## New in 0.7.0
+- **Writer toolbar**: tap a heading style, colour, highlight, size, alignment, list, link or page break; undo/redo at the start of the bar.
+- **Edit original text** (editor): tap the words you want to change. On save you are asked whether to remove the old text for good.
+- **Update window**: shows steps and a progress bar; the X and "Later" always close it.
+- **Toolbars**: Settings -> Toolbar. Choose drop-down menus or all tools, and where the bar sits (top, bottom, floating, side).
+- **Writer "Page" menu**: add a page, see the print view (how the pages will look), choose margins.
+- **Widgets (Android)**: long-press the home screen -> Widgets -> pdfOS: Scan, New document, Convert, or the Quick bar.

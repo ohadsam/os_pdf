@@ -2,7 +2,7 @@
 import { h, setChildren, toast } from '../util.js';
 import { t, getLanguage, setLanguage } from '../i18n.js';
 import { icon } from '../icons.js';
-import { ACCENTS, getAccent, setAccent, getTheme, setTheme, getAutoUpdate, setAutoUpdate, getTextSize, setTextSize, getContrast, setContrast, getSafeOpen, setSafeOpen, getHaptics, setHaptics, getLock, setLock } from '../store.js';
+import { TBPOS, TBSTYLE, getTbPos, setTbPos, getTbStyle, setTbStyle, ACCENTS, getAccent, setAccent, getTheme, setTheme, getAutoUpdate, setAutoUpdate, getTextSize, setTextSize, getContrast, setContrast, getSafeOpen, setSafeOpen, getHaptics, setHaptics, getLock, setLock } from '../store.js';
 import { isNative } from '../native.js';
 import { buzz } from '../haptic.js';
 import { runningVersion } from '../update.js';
@@ -36,6 +36,7 @@ export function settingsPage(main, { applyTheme, rerender }) {
     h('div', { class: 'card' }, h('h2', null, icon('update'), ' ', t('upd.box')), msg, h('button', { class: 'btn btn-primary', type: 'button', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; await manualCheck((m) => { msg.textContent = m; }); b.disabled = false; } }, t('upd.check')),
       h('label', { class: 'row', for: 'auto' }, auto, t('set.auto')), h('p', { class: 'muted' }, t('set.autoHint'))),
     h('details', { class: 'sec' }, h('summary', null, icon('globe'), t('set.language'), h('span', { class: 'muted' }, ` - ${getLanguage() === 'he' ? 'עברית' : 'English'}`)), h('div', null, seg([['he', 'עברית'], ['en', 'English']], getLanguage(), (v) => { setLanguage(v); rerender(); }))),
+    h('details', { class: 'sec' }, h('summary', null, icon('style'), t('set.tb'), h('span', { class: 'muted' }, ` - ${t(`tbp.${getTbPos()}`)}`)), h('div', null, h('p', { class: 'muted' }, t('set.tbHint')), h('h3', null, t('set.tbStyle')), seg(TBSTYLE.map((a) => [a, t(`tbs.${a}`)]), getTbStyle(), (v) => { setTbStyle(v); applyTheme(); rerender(); }), h('h3', null, t('set.tbPos')), seg(TBPOS.map((a) => [a, t(`tbp.${a}`)]), getTbPos(), (v) => { setTbPos(v); applyTheme(); rerender(); }))),
     h('details', { class: 'sec' }, h('summary', null, icon('sparkle'), t('set.accent'), h('span', { class: 'muted' }, ` - ${t(`acc.${getAccent()}`)}`)), h('div', null, seg(ACCENTS.map((a) => [a, t(`acc.${a}`)]), getAccent(), (v) => { setAccent(v); applyTheme(); rerender(); }))),
     h('details', { class: 'sec' }, h('summary', null, icon('sun'), t('set.theme'), h('span', { class: 'muted' }, ` - ${t(`theme.${getTheme()}`)}`)), h('div', null, seg([['auto', t('theme.auto')], ['light', t('theme.light')], ['dark', t('theme.dark')]], getTheme(), (v) => { setTheme(v); applyTheme(); rerender(); }))),
     h('details', { class: 'sec' }, h('summary', null, icon('shield'), t('set.protect')), h('div', null, h('label', { class: 'row', for: 'safeopen' }, h('input', { type: 'checkbox', id: 'safeopen', checked: getSafeOpen() || null, onchange: (e) => setSafeOpen(e.target.checked) }), t('set.safeOpen')), h('p', { class: 'muted' }, t('set.safeOpenHint')))),

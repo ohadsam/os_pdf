@@ -33,11 +33,23 @@ export async function checkForUpdate() {
     return { state: 'newer', version: v, notes, running };
   } catch { return { state: 'failed', running }; }
 }
-/** Install: native = verified download + system installer; browser = new service worker + reload. */
-export async function installUpdate() {
+/** Resolves when the service worker has a new version active (or after maxMs). */
+const swReady = (reg, maxMs) => new Promise((res) => {
+  const end = (v) => { clearTimeout(tm); res(v); }, tm = setTimeout(() => end(false), maxMs);
+  const watch = (w) => { if (!w) return; if (w.state === 'activated') return end(true); w.addEventListener('statechange', () => { if (w.state === 'activated') end(true); }); };
+  watch(reg.installing || reg.waiting); reg.addEventListener('updatefound', () => watch(reg.installing));
+  if (reg.waiting) reg.waiting.postMessage?.({ type: 'skip' });
+});
+/** Install: native = verified download + system installer (progress events); browser = new service worker, then reload; a stuck worker is dropped and the page reloaded fresh. Never leaves the page waiting for ever. */
+export async function installUpdate(onStage = () => {}) {
   if (isNative()) return startUpdate();
-  try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch { /* offline */ }
-  setTimeout(() => location.reload(), 4000); return true;
+  try {
+    onStage('downloading'); const reg = await navigator.serviceWorker?.getRegistration();
+    if (reg) { const ready = swReady(reg, 12000); await reg.update().catch(() => {}); const ok = await ready; onStage('installing');
+      if (!ok) { try { for (const k of await caches.keys()) await caches.delete(k); await reg.unregister(); } catch { /* ignore */ } } }
+    else { try { for (const k of await caches.keys()) await caches.delete(k); } catch { /* ignore */ } }
+  } catch { onStage('error'); return false; }
+  setTimeout(() => location.reload(), 600); return true;
 }
 /** Automatic check (on open, then at most every 6 hours) unless the person turned it off. */
 export const shouldAutoCheck = (now = Date.now()) => getAutoUpdate() && now - getLastCheck() > 6 * 3600 * 1000;

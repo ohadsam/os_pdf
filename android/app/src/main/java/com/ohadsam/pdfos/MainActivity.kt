@@ -82,7 +82,7 @@ class MainActivity : Activity() {
                 } catch (_: Exception) { chooser = null; false }
             }
         }
-        if (savedInstanceState == null) web.loadUrl("https://$HOST/index.html" + if (intent?.action == ACTION_SCAN) "#/scan" else "") else web.restoreState(savedInstanceState)
+        if (savedInstanceState == null) web.loadUrl("https://$HOST/index.html" + (routeOf(intent)?.let { "#$it" } ?: "")) else web.restoreState(savedInstanceState)
         handle(intent)
     }
 
@@ -90,7 +90,7 @@ class MainActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent); setIntent(intent)
-        if (intent.action == ACTION_SCAN) web.evaluateJavascript("location.hash='#/scan'", null)
+        routeOf(intent)?.let { web.evaluateJavascript("location.hash='$it'", null) }
         if (handle(intent)) web.evaluateJavascript("dispatchEvent(new Event('pdfos-incoming'))", null)
     }
 
@@ -191,5 +191,14 @@ class MainActivity : Activity() {
         private val NO_LOCK_ERRORS = setOf(1, 11, 12, 14)
         /** Sent by the launcher shortcut and the home-screen widget: open straight into the scanner. */
         const val ACTION_SCAN = "com.ohadsam.pdfos.SCAN"
+        /** Sent by the other home-screen widgets: open pdfOS on one of a few fixed screens (EXTRA_ROUTE); anything else is ignored. */
+        const val ACTION_GO = "com.ohadsam.pdfos.GO"
+        const val EXTRA_ROUTE = "route"
+        private val ROUTES = setOf("/", "/scan", "/write", "/convert", "/templates")
+        fun routeOf(i: Intent?): String? = when (i?.action) {
+            ACTION_SCAN -> "/scan"
+            ACTION_GO -> i.getStringExtra(EXTRA_ROUTE)?.takeIf { it in ROUTES }
+            else -> null
+        }
     }
 }

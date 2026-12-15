@@ -35,3 +35,9 @@ Hebrew text in PDFs we write is drawn in visual order with an embedded font: it 
 Incoming files (0.6.2): "Open with" and "Share to" (one or several, at most 20 files / 120 MB) are kept as content:// URIs only, listed once to the page by `takeIncoming()` and served from the app origin `/_incoming/<id>`; the page re-checks the URL shape and size before reading.
 
 `ScanAlias` (0.6.3) is an exported activity-alias of MainActivity with image-only filters (VIEW content://, SEND, SEND_MULTIPLE). The scan intent is derived from which component was addressed, never from intent extras. The extension-based VIEW filter only matches content:// and file:// data; nothing is fetched from the network.
+
+## Notes (0.7.0)
+- Edit original text hides the old words behind a patch of the page colour; the old text stays in the file unless the person chooses to flatten the page on save (asked every time).
+- Widgets open `MainActivity` with a route taken from a fixed allow-list (`ROUTES`); any other value is ignored, so a foreign app cannot steer the WebView.
+- `tests/unit/csp.test.js` pins the CSP; toolbar settings are plain strings validated against fixed lists.
+- The update sheet cannot trap the person: X and Later always close it, a silent installer is reported after 25 s, and the browser path falls back to clearing caches and reloading.

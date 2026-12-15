@@ -1,5 +1,27 @@
 [
   {
+    "v": "0.7.0",
+    "date": "2026-12-15",
+    "en": [
+      "Writer: a rich toolbar - heading styles, underline, highlight, text colours, sizes, alignment, lists, checklists, links, page breaks, undo and redo.",
+      "Edit an existing document: open Word or PDF text in the writer, or use \"Edit original text\" to change the words inside a PDF page.",
+      "Split a PDF, save pages as pictures, shrink to a target size, open privately, choose how long recent files are kept, accent colours.",
+      "Toolbars are tidier: tools sit in drop-down menus, and in Settings you can show all tools, or put the toolbar on top, at the bottom, floating or at the side.",
+      "Writer: Print view, Add a page and page margins. Android: new home-screen widgets (quick bar, New document, Convert).",
+      "Fixed Hebrew PowerPoint files that came out reversed or overlapping.",
+      "New update window with steps and a progress bar, a close button that is always there, and a clearer What's new window."
+    ],
+    "he": [
+      "כתיבה: סרגל כלים עשיר - סגנונות כותרת, קו תחתון, הדגשה, צבעי טקסט, גדלים, יישור, רשימות, רשימת משימות, קישורים, מעבר עמוד, ביטול וביצוע חוזר.",
+      "עריכת מסמך קיים: פותחים טקסט של Word או PDF בכתיבה, או \"עריכת טקסט מקורי\" כדי לשנות את המילים בתוך עמוד PDF.",
+      "פיצול PDF, שמירת עמודים כתמונות, כיווץ לגודל מבוקש, פתיחה פרטית, בחירה כמה זמן קבצים אחרונים נשמרים, צבעי אפליקציה.",
+      "סרגלי הכלים מסודרים יותר: הכלים בתפריטים נפתחים, ובהגדרות אפשר להציג את כל הכלים או למקם את הסרגל למעלה, למטה, צף או בצד.",
+      "כתיבה: תצוגת הדפסה, הוספת עמוד ושוליים. באנדרואיד: ווידג'טים חדשים למסך הבית (סרגל מהיר, מסמך חדש, המרה).",
+      "תוקנו קבצי PowerPoint בעברית שיצאו הפוכים או חופפים.",
+      "חלון עדכון חדש עם שלבים ופס התקדמות, כפתור סגירה שתמיד זמין, וחלון \"מה חדש\" ברור יותר."
+    ]
+  },
+  {
     "v": "0.6.3",
     "date": "2026-12-15",
     "en": [

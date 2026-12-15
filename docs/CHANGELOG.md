@@ -2,6 +2,25 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.7.0
+
+_2026-12-15_
+
+- en: Writer: a rich toolbar - heading styles, underline, highlight, text colours, sizes, alignment, lists, checklists, links, page breaks, undo and redo.
+- en: Edit an existing document: open Word or PDF text in the writer, or use "Edit original text" to change the words inside a PDF page.
+- en: Split a PDF, save pages as pictures, shrink to a target size, open privately, choose how long recent files are kept, accent colours.
+- en: Toolbars are tidier: tools sit in drop-down menus, and in Settings you can show all tools, or put the toolbar on top, at the bottom, floating or at the side.
+- en: Writer: Print view, Add a page and page margins. Android: new home-screen widgets (quick bar, New document, Convert).
+- en: Fixed Hebrew PowerPoint files that came out reversed or overlapping.
+- en: New update window with steps and a progress bar, a close button that is always there, and a clearer What's new window.
+- he: כתיבה: סרגל כלים עשיר - סגנונות כותרת, קו תחתון, הדגשה, צבעי טקסט, גדלים, יישור, רשימות, רשימת משימות, קישורים, מעבר עמוד, ביטול וביצוע חוזר.
+- he: עריכת מסמך קיים: פותחים טקסט של Word או PDF בכתיבה, או "עריכת טקסט מקורי" כדי לשנות את המילים בתוך עמוד PDF.
+- he: פיצול PDF, שמירת עמודים כתמונות, כיווץ לגודל מבוקש, פתיחה פרטית, בחירה כמה זמן קבצים אחרונים נשמרים, צבעי אפליקציה.
+- he: סרגלי הכלים מסודרים יותר: הכלים בתפריטים נפתחים, ובהגדרות אפשר להציג את כל הכלים או למקם את הסרגל למעלה, למטה, צף או בצד.
+- he: כתיבה: תצוגת הדפסה, הוספת עמוד ושוליים. באנדרואיד: ווידג'טים חדשים למסך הבית (סרגל מהיר, מסמך חדש, המרה).
+- he: תוקנו קבצי PowerPoint בעברית שיצאו הפוכים או חופפים.
+- he: חלון עדכון חדש עם שלבים ופס התקדמות, כפתור סגירה שתמיד זמין, וחלון "מה חדש" ברור יותר.
+
 ## 0.6.3
 
 _2026-12-15_

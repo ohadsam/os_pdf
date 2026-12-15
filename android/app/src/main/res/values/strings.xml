@@ -7,4 +7,11 @@
     <string name="shortcut_scan_long">Scan a document</string>
     <string name="widget_scan_label">Scan</string>
     <string name="widget_scan_desc">One tap opens pdfOS in the document scanner</string>
+    <string name="widget_open_label">Open</string>
+    <string name="widget_write_label">New document</string>
+    <string name="widget_write_desc">One tap opens pdfOS on a new document</string>
+    <string name="widget_convert_label">Convert</string>
+    <string name="widget_convert_desc">One tap opens the Convert screen</string>
+    <string name="widget_quick_desc">Quick bar: scan, open a file, new document and convert</string>
+    <string name="widget_quick_label">Quick bar</string>
 </resources>

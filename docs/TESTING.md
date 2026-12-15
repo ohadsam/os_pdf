@@ -29,3 +29,5 @@ E2E `android share` (incl. a long file name at 320 px and the "Scan with pdfOS" 
 
 ## 0.6.3 tests
 See `android share` above (long name at 320 px, scan entry). The manifest filters and the system chooser need a real phone.
+
+- 0.7.0: unit test for Hebrew pptx cleaning/layout/group scaling (`convert.test.js`); e2e covers the writer toolbar, edit original text, split/images/shrink, private open, compare boxes, 100-page performance.

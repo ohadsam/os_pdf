@@ -7,4 +7,11 @@
     <string name="shortcut_scan_long">סריקת מסמך</string>
     <string name="widget_scan_label">סריקה</string>
     <string name="widget_scan_desc">לחיצה אחת פותחת את pdfOS בסורק המסמכים</string>
+    <string name="widget_open_label">פתיחה</string>
+    <string name="widget_write_label">מסמך חדש</string>
+    <string name="widget_write_desc">לחיצה אחת פותחת את pdfOS על מסמך חדש</string>
+    <string name="widget_convert_label">המרה</string>
+    <string name="widget_convert_desc">לחיצה אחת פותחת את מסך ההמרה</string>
+    <string name="widget_quick_desc">סרגל מהיר: סריקה, פתיחת קובץ, מסמך חדש והמרה</string>
+    <string name="widget_quick_label">סרגל מהיר</string>
 </resources>

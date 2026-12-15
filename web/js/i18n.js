@@ -87,6 +87,9 @@ const he = {
   'sc.byTime': 'לפי זמן הצילום', 'sc.sorted': 'העמודים סודרו לפי זמן הצילום',
   'w.lostPics': '{n} תמונות לא הועברו לעורך (הן לא נשמרות כרגע בהמרה ממסמך Word).',
   'v.toWriter': 'עריכה בעורך המסמכים', 'v.toWriterHint': 'פתיחת הטקסט בעורך עם סרגל העיצוב', 'v.toWriterDone': 'הטקסט נפתח לעריכה. התמונות והמיקום המדויק לא מועברים.',
+  'upd.step.get': 'הורדה', 'upd.step.check': 'בדיקה', 'upd.step.install': 'התקנה', 'upd.retry': 'לנסות שוב', 'upd.stalled': 'העדכון לוקח יותר מהרגיל. אפשר לנסות שוב, או לסגור ולנסות מאוחר יותר.', 'upd.backFromInstaller': 'חזרתם מחלון ההתקנה. אם לא אישרתם, לחצו על ״לנסות שוב״.', 'wn.sub': 'הנה מה שהשתנה מאז הפעם הקודמת.',
+  'set.tb': 'סרגל כלים', 'set.tbHint': 'איך סרגלי הכלים ייראו בכתיבה ובעריכה.', 'set.tbStyle': 'סגנון', 'set.tbPos': 'מיקום', 'tbs.menus': 'תפריטים נפתחים', 'tbs.all': 'כל הכלים מולי', 'tbp.top': 'למעלה', 'tbp.bottom': 'למטה', 'tbp.float': 'צף', 'tbp.side': 'בצד', 'w.grpQuick': 'מהיר', 'w.grpPage': 'עמוד', 'w.addPage': 'הוספת עמוד', 'w.printView': 'תצוגת הדפסה', 'w.margins': 'שוליים', 'w.mg.narrow': 'צרים', 'w.mg.normal': 'רגילים', 'w.mg.wide': 'רחבים', 'w.mgSet': 'השוליים עודכנו.',
+  'e.add': 'הוספה',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -175,6 +178,9 @@ const en = {
   'sc.byTime': 'By time taken', 'sc.sorted': 'Pages sorted by the time they were taken',
   'w.lostPics': '{n} pictures were left out (they are not carried over from a Word file yet).',
   'v.toWriter': 'Edit in the writer', 'v.toWriterHint': 'Open the text in the writer with the formatting toolbar', 'v.toWriterDone': 'The text is open for editing. Pictures and exact positions are not carried over.',
+  'upd.step.get': 'Download', 'upd.step.check': 'Check', 'upd.step.install': 'Install', 'upd.retry': 'Try again', 'upd.stalled': 'The update is taking longer than usual. Try again, or close this and try later.', 'upd.backFromInstaller': 'You are back from the installer. If you did not confirm, tap Try again.', 'wn.sub': 'Here is what changed since last time.',
+  'set.tb': 'Toolbar', 'set.tbHint': 'How the toolbars look in the writer and the editor.', 'set.tbStyle': 'Style', 'set.tbPos': 'Position', 'tbs.menus': 'Drop-down menus', 'tbs.all': 'All tools showing', 'tbp.top': 'Top', 'tbp.bottom': 'Bottom', 'tbp.float': 'Floating', 'tbp.side': 'Side', 'w.grpQuick': 'Quick', 'w.grpPage': 'Page', 'w.addPage': 'Add a page', 'w.printView': 'Print view', 'w.margins': 'Margins', 'w.mg.narrow': 'Narrow', 'w.mg.normal': 'Normal', 'w.mg.wide': 'Wide', 'w.mgSet': 'Margins updated.',
+  'e.add': 'Add',
 };
 export const STRINGS = { he, en };
 let lang = getLang();

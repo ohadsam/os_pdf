@@ -1,5 +1,7 @@
 // Editor screen: add text, a signature, a picture or a saved template onto pages; drag, resize, delete; auto-fill detected form places; save a NEW file.
 // Additions live in cur.items (fractions of the page) so zoom never moves them; the original bytes are never changed.
+import { dropdown } from './dropdown.js';
+import { getTbStyle } from '../store.js';
 import { h, setChildren, toast, announce, $ } from '../util.js';
 import { t, getLanguage } from '../i18n.js';
 import { icon } from '../icons.js';
@@ -38,7 +40,7 @@ export async function editorPage(main) {
   main.classList.add('wide'); hist = []; sel = null; sugs = [];
   const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), tools = h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('e.tools') },
     tb('back', t('back'), () => go('/view'), 'flip-rtl'), h('span', { class: 'tb-sep' }),
-    tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
+    ...(getTbStyle() === 'all' ? [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)] : [dropdown(t('e.add'), 'plus', [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)])]), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
     h('span', { class: 'tb-sep' }), tb('undo', t('e.undo'), undo), tb('save', t('e.save'), save, '', true));
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), tools, host, h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind));
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);

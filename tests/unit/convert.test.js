@@ -91,6 +91,23 @@ test('pptx: reads slide order, text boxes (with Hebrew), pictures, placeholders;
   const old = readPpt(fx('sample.ppt')); assert.equal(old.slides.length, 3); const t0 = old.slides.map((s) => s.shapes.flatMap((x) => x.paras.map((p) => p.text)).join('|')); assert.match(t0[0], /Quarterly deck/); assert.match(t0[1], /Second point/); assert.ok(old.slides[1].shapes.length === 2 && old.slides[1].shapes[0].paras[0].text === 'Agenda items', 'title and body are separated');
   assert.throws(() => readPptx({}), /bad-pptx/);
 });
+test('pptx: Hebrew deck with bidi marks, presentation forms, groups and layout-inherited boxes reads cleanly', () => {
+  const enc = (t) => new TextEncoder().encode(t), ns = 'xmlns:a="a" xmlns:p="p" xmlns:r="r"';
+  const files = {
+    'ppt/presentation.xml': enc(`<p:presentation ${ns}><p:sldIdLst><p:sldId id="256" r:id="rId1"/></p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/></p:presentation>`),
+    'ppt/_rels/presentation.xml.rels': enc('<Relationships><Relationship Id="rId1" Target="slides/slide1.xml"/></Relationships>'),
+    'ppt/slides/_rels/slide1.xml.rels': enc('<Relationships><Relationship Id="rId1" Target="../slideLayouts/slideLayout1.xml"/></Relationships>'),
+    'ppt/slideLayouts/slideLayout1.xml': enc(`<p:sldLayout ${ns}><p:cSld><p:spTree><p:sp><p:nvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="1270000" y="2540000"/><a:ext cx="5080000" cy="2540000"/></a:xfrm></p:spPr></p:sp></p:spTree></p:cSld></p:sldLayout>`),
+    'ppt/slides/slide1.xml': enc(`<p:sld ${ns}><p:cSld><p:spTree>
+      <p:sp><p:nvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:pPr rtl="1" algn="r"/><a:r><a:t>\u200fסרנדה\u200f לאורית\u200e</a:t></a:r></a:p></p:txBody></p:sp>
+      <p:grpSp><p:grpSpPr><a:xfrm><a:off x="1270000" y="1270000"/><a:ext cx="2540000" cy="1270000"/><a:chOff x="0" y="0"/><a:chExt cx="5080000" cy="2540000"/></a:xfrm></p:grpSpPr>
+        <p:sp><p:nvSpPr><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="2540000" y="0"/><a:ext cx="2540000" cy="1270000"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>\ufb2a\u05d1</a:t></a:r></a:p></p:txBody></p:sp></p:grpSp>
+    </p:spTree></p:cSld></p:sld>`),
+  };
+  const sh = readPptx(files).slides[0].shapes, body = sh[0], grp = sh[1];
+  assert.equal(body.paras[0].text, 'סרנדה לאורית'); assert.equal(body.x, 100); assert.equal(body.y, 200); assert.equal(body.w, 400); // layout box, not the default
+  assert.equal(grp.x, 100 + 100); assert.equal(grp.w, 100); assert.match(grp.paras[0].text, /^שב$/); // group scaled to slide space; presentation form -> plain letters
+});
 test('pdf -> pptx: a well-formed package (every part parses, relationships resolve)', () => {
   const out = buildPptx([{ bytes: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), w: 595, h: 842 }, { bytes: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), w: 595, h: 842 }], zipSync), files = unzipSync(out);
   for (const [n, d] of Object.entries(files)) if (/\.(xml|rels)$/.test(n)) assert.ok(parseXml(new TextDecoder().decode(d)).name, n);

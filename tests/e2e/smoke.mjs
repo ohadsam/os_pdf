@@ -14,7 +14,7 @@ async function newPage({ lang = 'he', theme, width = 390, height = 820, seed = {
   await ctx.route('https://api.github.com/**', (r) => r.fulfill({ json: { name: 'v0.1.0 (build 1)', tag_name: 'build-1', body: '' } }));
   const page = await ctx.newPage();
   page.on('console', (m) => { if (m.type() === 'error' && !/art\/guide\//.test(m.location().url)) errors.push(`${m.text()} ${m.location().url}`); }); page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-  await page.addInitScript(({ lang, theme, seed, ver }) => { try { if (localStorage.getItem('pdfos.lang') === null) localStorage.setItem('pdfos.lang', lang); if (theme && !localStorage.getItem('pdfos.theme')) localStorage.setItem('pdfos.theme', theme); if (localStorage.getItem('pdfos.seenVersion') === null && !seed.noSeen && !('seenVersion' in seed)) localStorage.setItem('pdfos.seenVersion', ver); for (const [k, v] of Object.entries(seed)) if (k !== 'noSeen' && localStorage.getItem(`pdfos.${k}`) === null) localStorage.setItem(`pdfos.${k}`, typeof v === 'string' ? v : JSON.stringify(v)); } catch {} }, { lang, theme, seed, ver: VER });
+  await page.addInitScript(({ lang, theme, seed, ver }) => { try { if (localStorage.getItem('pdfos.tbstyle') === null && !('tbstyle' in seed)) localStorage.setItem('pdfos.tbstyle', 'all'); if (localStorage.getItem('pdfos.lang') === null) localStorage.setItem('pdfos.lang', lang); if (theme && !localStorage.getItem('pdfos.theme')) localStorage.setItem('pdfos.theme', theme); if (localStorage.getItem('pdfos.seenVersion') === null && !seed.noSeen && !('seenVersion' in seed)) localStorage.setItem('pdfos.seenVersion', ver); for (const [k, v] of Object.entries(seed)) if (k !== 'noSeen' && localStorage.getItem(`pdfos.${k}`) === null) localStorage.setItem(`pdfos.${k}`, typeof v === 'string' ? v : JSON.stringify(v)); } catch {} }, { lang, theme, seed, ver: VER });
   if (bridge) await page.addInitScript((VERSTR) => { window.__calls = []; window.NativeBridge = { version: () => VERSTR, shareFile: (...a) => { window.__calls.push(['share', a[0], a[1], a[3], a[2].length]); return true; }, printPdf: (...a) => { window.__calls.push(['print', a[0], a[2], a[3], a[1].length]); return true; }, saveFile: (...a) => { window.__calls.push(['save', a[0]]); return true; }, takeIncoming: () => null, startUpdate: () => { window.__calls.push(['update']); setTimeout(() => { for (const [i, d] of [{ phase: 'downloading', pct: 40 }, { phase: 'verifying' }, { phase: 'confirm' }].entries()) setTimeout(() => dispatchEvent(new CustomEvent('pdfos-update', { detail: d })), 50 * (i + 1)); }); }, cancelUpdate() {}, openExternal: () => true }; }, VER);
   await page.goto(BASE); await page.waitForSelector('h1'); return page;
 }
@@ -492,6 +492,32 @@ await step('perf: a 100-page PDF opens and renders only the visible pages', asyn
   const drawn = await p.evaluate(() => [...document.querySelectorAll('.pagebox canvas')].filter((c) => c.width > 10).length); if (drawn > 8) throw new Error(`rendered ${drawn} pages at once`); if (Date.now() - t0 > 12000) throw new Error(`a 100-page file took ${Date.now() - t0} ms to show its first page`);
   await p.evaluate(() => { const host = document.getElementById('pages'), ev = (type, x) => host.dispatchEvent(new PointerEvent(type, { pointerType: 'touch', clientX: x, clientY: 300, bubbles: true })); ev('pointerdown', 300); ev('pointerup', 100); }); await p.waitForFunction(() => /^2 \//.test(document.querySelector('.pageind')?.textContent || ''), null, { timeout: 5000 }); // swipe left = next page
   await p.context().close();
+});
+await step('toolbars: drop-down menus in the writer and editor, position (bottom / floating / side) from Settings, no overflow, axe clean, print preview + add page', async () => {
+  for (const pos of ['top', 'bottom', 'float', 'side']) {
+    const p = await newPage({ lang: 'en', width: 360, seed: { tbstyle: 'menus', tbpos: pos } }); await p.getByRole('button', { name: /New document/ }).first().click(); await p.waitForSelector('#md-in');
+    const ta = p.locator('#md-in'); await ta.fill('Hello world'); await ta.press('Control+a');
+    await p.getByRole('button', { name: /^Paragraph/ }).click(); await p.getByRole('button', { name: 'Right', exact: true }).click(); if (!/^\{right\} Hello/.test(await ta.inputValue())) throw new Error(`${pos}: align via menu ${await ta.inputValue()}`);
+    await p.getByRole('button', { name: /^Page/ }).click(); await p.getByRole('button', { name: 'Add a page', exact: true }).click(); if (!/\{pagebreak\}/.test(await ta.inputValue())) throw new Error(`${pos}: add page`);
+    await p.getByRole('button', { name: /^Page/ }).click(); await axe(p, `writer menu ${pos}`); const box = await p.locator('.dd-panel:not([hidden])').boundingBox(); if (!box || box.x < -1 || box.x + box.width > 361) throw new Error(`${pos}: menu off screen ${JSON.stringify(box)}`);
+    await p.keyboard.press('Escape'); if (await p.locator('.dd-panel:not([hidden])').count()) throw new Error('Esc did not close the menu'); await overflow(p, `writer ${pos}`);
+    if (pos === 'top') { await p.getByRole('button', { name: /^Page/ }).click(); await p.getByRole('button', { name: 'Print view', exact: true }).click(); await p.waitForSelector('#pages canvas', { timeout: 20000 }); }
+    await p.context().close();
+  }
+  const q = await newPage({ lang: 'en', width: 360 }); await q.goto(`${BASE}#/settings`); await q.waitForSelector('h1'); await q.locator('summary', { hasText: 'Toolbar' }).click(); await q.getByRole('radio', { name: 'Bottom' }).click();
+  if ((await q.evaluate(() => document.documentElement.dataset.tbpos)) !== 'bottom') throw new Error('position not applied'); await axe(q, 'settings toolbar'); await q.context().close();
+});
+await step('update window: steps + progress bar, error then Try again, the X always closes it; What\'s new has the same header; axe clean', async () => {
+  for (const lang of ['en', 'he']) {
+    const p = await newPage({ lang }); await p.evaluate(async () => { const m = await import('/js/ui/updateUi.js'); window.__s = m.updateSheet({ state: 'newer', version: '9.9.9', running: '0.1.0', notes: { en: ['Faster'], he: ['מהיר יותר'] } }); });
+    await p.locator('.sheet .steps').waitFor({ state: 'attached' }); await axe(p, `update ${lang}`);
+    await p.evaluate(() => dispatchEvent(new CustomEvent('pdfos-update', { detail: { phase: 'downloading', pct: 42 } }))); if ((await p.locator('.sheet [role=progressbar]').getAttribute('aria-valuenow')) !== '42') throw new Error('progress not shown');
+    await p.evaluate(() => dispatchEvent(new CustomEvent('pdfos-update', { detail: { phase: 'confirm' } }))); await p.evaluate(() => dispatchEvent(new CustomEvent('pdfos-update', { detail: { phase: 'error', reason: 'network' } })));
+    if (!(await p.locator('.upd-status.bad').count())) throw new Error('error not shown'); await overflow(p, 'update sheet');
+    await p.locator('.shead-x').click(); if (await p.locator('.sheet').count()) throw new Error('X did not close the update window');
+    await p.evaluate(async () => { const m = await import('/js/ui/whatsnew.js'); await m.whatsNewSheet([{ v: '9.9.9', en: ['a'], he: ['א'] }]); }); await axe(p, `whatsnew ${lang}`); await p.keyboard.press('Escape'); if (await p.locator('.sheet').count()) throw new Error('Esc did not close What\'s new');
+    await p.context().close();
+  }
 });
 await browser.close(); srv.close();
 console.log(`\n${ran - fails}/${ran} e2e steps passed`); if (fails) process.exit(1);

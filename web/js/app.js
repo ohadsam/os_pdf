@@ -1,7 +1,7 @@
 // Entry point: shell (top bar, bottom nav), hash router, theme, language, automatic update check, What's New after an update, "open with" files.
 import { h, setChildren, $ } from './util.js';
 import { t, applyLang, setLanguage, getLanguage } from './i18n.js';
-import { getAccent, getTheme, setTheme, getTextSize, getContrast, getSeenVersion, getTourSeen } from './store.js';
+import { getTbPos, getTbStyle, getAccent, getTheme, setTheme, getTextSize, getContrast, getSeenVersion, getTourSeen } from './store.js';
 import { tourSheet } from './ui/tour.js';
 import { icon } from './icons.js';
 import { route, go } from './router.js';
@@ -22,7 +22,7 @@ import { scanPage, unmountScan } from './ui/scan.js';
 import { comparePage, unmountCompare } from './ui/compare.js';
 import { maybeShowWhatsNew } from './ui/whatsnew.js';
 let update = null;
-const applyTheme = () => { const v = getTheme(); if (v === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v; const d = document.documentElement.dataset; if (getTextSize() === 'large') d.text = 'large'; else delete d.text; if (getContrast()) d.contrast = 'high'; else delete d.contrast; if (getAccent() === 'red') delete d.accent; else d.accent = getAccent(); };
+const applyTheme = () => { const v = getTheme(); if (v === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v; const d = document.documentElement.dataset; if (getTextSize() === 'large') d.text = 'large'; else delete d.text; if (getContrast()) d.contrast = 'high'; else delete d.contrast; d.tbpos = getTbPos(); d.tbstyle = getTbStyle(); if (getAccent() === 'red') delete d.accent; else d.accent = getAccent(); };
 const TITLES = { '/compare': 'cmp.title', '/scan': 'sc.title', '/organize': 'o.title', '/view': 'v.title', '/edit': 'e.title', '/convert': 'c.title', '/templates': 'tpl.title', '/settings': 'set.title', '/about': 'nav.about', '/guide': 'g.title', '/search': 's.title', '/write': 'w.title' };
 function shell(r) {
   const nav = (href, key, ic, on) => h('a', { class: `nav-link${on ? ' on' : ''}`, href, 'aria-current': on ? 'page' : null }, icon(ic), h('span', null, t(key)));

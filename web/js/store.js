@@ -25,6 +25,11 @@ export const setSkipped = (v) => set('skipVersion', ver(v) || '');
 /** Reading comfort (per device): larger text and higher contrast. */
 export const getTextSize = () => (get('textSize') === 'large' ? 'large' : 'normal');
 export const setTextSize = (v) => set('textSize', v === 'large' ? 'large' : 'normal');
+export const TBPOS = ['top', 'bottom', 'float', 'side'], TBSTYLE = ['menus', 'all'];
+export const getTbPos = () => (TBPOS.includes(get('tbpos')) ? get('tbpos') : 'top');
+export const setTbPos = (v) => set('tbpos', TBPOS.includes(v) ? v : 'top');
+export const getTbStyle = () => (TBSTYLE.includes(get('tbstyle')) ? get('tbstyle') : 'menus');
+export const setTbStyle = (v) => set('tbstyle', TBSTYLE.includes(v) ? v : 'menus');
 export const ACCENTS = ['red', 'blue', 'green', 'purple'];
 export const getAccent = () => (ACCENTS.includes(get('accent')) ? get('accent') : 'red');
 export const setAccent = (v) => set('accent', ACCENTS.includes(v) ? v : 'red');
