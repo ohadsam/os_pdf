@@ -45,6 +45,7 @@ const SHELL = [
   'js/convert/doc.js',
   'js/convert/docscan.js',
   'js/convert/docx.js',
+  'js/convert/exif.js',
   'js/convert/fromPdf.js',
   'js/convert/html.js',
   'js/convert/markdown.js',

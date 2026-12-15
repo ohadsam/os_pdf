@@ -63,3 +63,15 @@ test('two sides on one page: A4 page, both pictures present, white between', () 
   const s = stackTwo(mk(0), mk(90)); assert.deepEqual(s.page, [595, 842]); const at = (fx, fy) => s.data[(Math.floor(fy * s.h) * s.w + Math.floor(fx * s.w)) * 4];
   assert.equal(at(0.5, 0.25), 0); assert.equal(at(0.5, 0.75), 90); assert.equal(at(0.5, 0.5), 255); assert.ok(PRESETS.receipt.mode === 'bw');
 });
+
+test('exif: time taken is read from a JPEG and pictures sort by it', async () => {
+  const { exifTaken, sortByTaken } = await import('../../web/js/convert/exif.js');
+  const str = '2026:03:04 05:06:07\0', tiff = new Uint8Array(64), dv = new DataView(tiff.buffer); tiff.set([0x49, 0x49, 0x2a, 0], 0); dv.setUint32(4, 8, true);
+  dv.setUint16(8, 1, true); dv.setUint16(10, 0x8769, true); dv.setUint16(12, 4, true); dv.setUint32(14, 1, true); dv.setUint32(18, 26, true); // IFD0: pointer to the Exif IFD
+  dv.setUint16(26, 1, true); dv.setUint16(28, 0x9003, true); dv.setUint16(30, 2, true); dv.setUint32(32, 20, true); dv.setUint32(36, 44, true); tiff.set([...str].map((c) => c.charCodeAt(0)), 44); // DateTimeOriginal -> text at 44
+  const ex = [...tiff];
+  const seg = [0x45, 0x78, 0x69, 0x66, 0, 0, ...ex], len = seg.length + 2, jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe1, len >> 8, len & 255, ...seg, 0xff, 0xd9]);
+  assert.equal(exifTaken(jpeg), new Date(2026, 2, 4, 5, 6, 7).getTime());
+  assert.equal(exifTaken(new Uint8Array([1, 2, 3])), null); assert.equal(exifTaken(jpeg.subarray(0, 30)), null);
+  assert.deepEqual(sortByTaken([{ n: 'a', taken: 5 }, { n: 'b', taken: null }, { n: 'c', taken: 1 }, { n: 'd', taken: null }]).map((x) => x.n), ['c', 'a', 'b', 'd']);
+});

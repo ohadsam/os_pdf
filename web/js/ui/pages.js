@@ -2,10 +2,13 @@
 import { h } from '../util.js';
 import { renderPage } from '../pdf/engine.js';
 export function mountPages(host, pdf, sizes, { zoom = 1, overlay, onPage } = {}) {
-  const boxes = [], state = { zoom }; let queue = Promise.resolve(), alive = true;
+  const boxes = [], state = { zoom }; let queue = Promise.resolve(), alive = true, fast = false, idle = 0, lastY = 0, lastT = 0;
   const width = () => Math.max(220, Math.min(host.clientWidth - 16, 1000)) * state.zoom;
   const layout = () => { const w = width(); boxes.forEach((b, i) => { const s = sizes[i]; b.el.style.width = `${w}px`; b.el.style.height = `${(w * s.h) / s.w}px`; b.cssW = w; b.drawn = 0; b.canvas.width = b.canvas.height = 1; }); };
-  const draw = (b) => { if (b.drawn === b.cssW || !alive) return; b.drawn = b.cssW; queue = queue.then(() => alive && b.near ? renderPage(pdf, b.n, b.canvas, b.cssW).catch(() => { b.drawn = 0; }) : (b.drawn = 0)); };
+  // While the person flings the page past, new pages are drawn at half resolution (quick); when the scrolling stops they are redrawn sharp.
+  const draw = (b) => { if (b.drawn === b.cssW || !alive) return; b.drawn = b.cssW; const low = fast; queue = queue.then(() => { if (!(alive && b.near)) { b.drawn = 0; return null; } b.low = low; return renderPage(pdf, b.n, b.canvas, b.cssW, low ? 0.5 : undefined).catch(() => { b.drawn = 0; }); }); };
+  const onScroll = () => { const now = performance.now(), y = scrollY + (host.scrollTop || 0), v = Math.abs(y - lastY) / Math.max(1, now - lastT); lastY = y; lastT = now; if (v > 2.5) fast = true; clearTimeout(idle); idle = setTimeout(() => { fast = false; for (const b of boxes) if (b.near && b.low) { b.low = false; b.drawn = 0; draw(b); } }, 220); };
+  addEventListener('scroll', onScroll, { passive: true }); host.addEventListener('scroll', onScroll, { passive: true });
   const io = new IntersectionObserver((es) => { for (const e of es) { const b = e.target._b; b.near = e.isIntersecting; if (b.near) draw(b); else if (b.drawn) { b.drawn = 0; b.canvas.width = b.canvas.height = 1; } } }, { rootMargin: '900px 0px' });
   const seen = new Set(); let last = 0; // the current page = the top-most page that is at least 45% visible
   const vis = new IntersectionObserver((es) => { for (const e of es) { if (e.isIntersecting && e.intersectionRatio > 0.45) seen.add(e.target._b.n); else seen.delete(e.target._b.n); } const n = seen.size ? Math.min(...seen) : 0; if (n && n !== last) { last = n; onPage?.(n); } }, { threshold: [0.45, 0.8] });
@@ -22,6 +25,6 @@ export function mountPages(host, pdf, sizes, { zoom = 1, overlay, onPage } = {})
     setZoom(z) { state.zoom = Math.min(4, Math.max(0.5, z)); layout(); boxes.filter((b) => b.near).forEach(draw); return state.zoom; },
     get zoom() { return state.zoom; },
     scrollTo(n) { boxes[n - 1]?.el.scrollIntoView({ block: 'start' }); },
-    destroy() { alive = false; io.disconnect(); vis.disconnect(); ro.disconnect(); },
+    destroy() { alive = false; clearTimeout(idle); removeEventListener('scroll', onScroll); host.removeEventListener('scroll', onScroll); io.disconnect(); vis.disconnect(); ro.disconnect(); },
   };
 }

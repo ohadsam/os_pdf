@@ -83,6 +83,8 @@ const he = {
   'sc.pending': 'יש סריקה פתוחה ({n} עמודים)', 'sc.pendingHint': 'היא נשמרת רק בזיכרון של המכשיר, ותיעלם אם תסגרו את האפליקציה.', 'sc.continue': 'המשך בסריקה', 'sc.discard': 'מחיקה',
   'res.next': 'אפשר גם:',
   'set.accent': 'צבע האפליקציה', 'acc.red': 'אדום', 'acc.blue': 'כחול', 'acc.green': 'ירוק', 'acc.purple': 'סגול',
+  'cmp.old': 'הגרסה שלכם', 'cmp.new': 'הגרסה האחרת', 'cmp.missing': 'אין עמוד כזה', 'cmp.picAlt': 'עמוד {n} עם המילים ששונו מסומנות',
+  'sc.byTime': 'לפי זמן הצילום', 'sc.sorted': 'העמודים סודרו לפי זמן הצילום',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -167,6 +169,8 @@ const en = {
   'sc.pending': 'You have an open scan ({n} pages)', 'sc.pendingHint': 'It is kept only in this device\'s memory and disappears when you close the app.', 'sc.continue': 'Continue scanning', 'sc.discard': 'Discard',
   'res.next': 'You can also:',
   'set.accent': 'App colour', 'acc.red': 'Red', 'acc.blue': 'Blue', 'acc.green': 'Green', 'acc.purple': 'Purple',
+  'cmp.old': 'Your version', 'cmp.new': 'The other version', 'cmp.missing': 'no such page', 'cmp.picAlt': 'page {n} with the changed words marked',
+  'sc.byTime': 'By time taken', 'sc.sorted': 'Pages sorted by the time they were taken',
 };
 export const STRINGS = { he, en };
 let lang = getLang();

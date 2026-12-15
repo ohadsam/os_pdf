@@ -156,3 +156,4 @@ html[data-text=large]{font-size:125%}
 :root[data-accent=purple]{--brand:#7a35c9;--tint:#eee3fb;--brand2:#a874e8;--hero-ink:#5a2399}
 @media (prefers-color-scheme:dark){:root[data-accent=purple]:not([data-theme=light]){--brand:#c8a0ff;--brand-ink:#1b0838;--tint:#2b1f40;--brand2:#7a35c9;--hero-ink:#5a2399}}
 :root[data-accent=purple][data-theme=dark]{--brand:#c8a0ff;--brand-ink:#1b0838;--tint:#2b1f40;--brand2:#7a35c9;--hero-ink:#5a2399}
+.cmp-pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-block:8px}.cmp-side{margin:0;min-inline-size:0}.cmp-pic{position:relative;border:1px solid var(--line);background:#fff;border-radius:6px;overflow:hidden;line-height:0}.cmp-pic canvas{inline-size:100%;block-size:auto}.cmp-box{position:absolute;border-radius:2px;border:2px solid #c42f21;background:rgba(196,47,33,.18)}.cmp-pic.new .cmp-box{border-color:#0b6b4f;background:rgba(11,107,79,.2)}

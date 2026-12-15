@@ -4,7 +4,7 @@ const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width
 /** Blob/bytes -> {data,w,h} (RGBA, long side <= max). Refuses decompression bombs by looking at the header first. */
 export async function decodeImage(blob, max = 3200) {
   const head = new Uint8Array(await blob.slice(0, 1 << 20).arrayBuffer()); checkImage(head);
-  const bmp = await createImageBitmap(blob), k = Math.min(1, max / Math.max(bmp.width, bmp.height)), w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k)), c = canvasOf(w, h), x = c.getContext('2d', { willReadFrequently: true });
+  const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' }), k = Math.min(1, max / Math.max(bmp.width, bmp.height)), w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k)), c = canvasOf(w, h), x = c.getContext('2d', { willReadFrequently: true });
   x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(bmp, 0, 0, w, h); bmp.close?.(); const im = x.getImageData(0, 0, w, h); c.width = c.height = 1; return { data: im.data, w, h };
 }
 /** {data,w,h} -> Blob (image/jpeg or image/png). */

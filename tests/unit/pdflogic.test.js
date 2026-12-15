@@ -115,3 +115,12 @@ test('splitPlan: every N pages and explicit ranges, rejecting nonsense', async (
   assert.equal(splitPlan(5, { ranges: '1-9' }), null); assert.equal(splitPlan(5, { ranges: 'abc' }), null); assert.equal(splitPlan(5, { ranges: '' }), null); assert.equal(splitPlan(5, { every: 0 }), null);
   assert.equal(splitPlan(500, { every: 1 }), null); // more than 100 files is refused
 });
+
+test('compare: changed words map to boxes on the page', async () => {
+  const { diffWords, changedWords, wordBoxes } = await import('../../web/js/pdf/compare.js');
+  const runs = diffWords('the quick brown fox', 'the slow brown fox jumps'), c = changedWords(runs);
+  assert.deepEqual([...c.del], [1]); assert.deepEqual([...c.add], [1, 4]);
+  const items = [{ str: 'the quick', x: 10, y: 50, w: 90, h: 10 }, { str: 'brown fox', x: 110, y: 50, w: 90, h: 10 }];
+  const boxes = wordBoxes(items, c.del); assert.equal(boxes.length, 1); assert.ok(boxes[0].x > 10 + 90 * 3 / 9 - 1 && boxes[0].x < 10 + 90 * 5 / 9 + 1, 'second word of the first piece'); assert.ok(boxes[0].y < 50);
+  assert.equal(wordBoxes(items, new Set([0, 1, 2, 3]), 2).length, 2); // capped
+});

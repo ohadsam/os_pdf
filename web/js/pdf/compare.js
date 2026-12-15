@@ -23,3 +23,19 @@ export async function comparePages(textA, textB, countA, countB, onProgress) {
 export function withContext(runs, ctx = 6) {
   return runs.flatMap((r, i) => { if (r.t !== 'same') return [r]; const w = r.text.split(' '); if (w.length <= ctx * 2 + 1) return [r]; const head = i > 0 ? w.slice(0, ctx).join(' ') : '', tail = i < runs.length - 1 ? w.slice(-ctx).join(' ') : ''; return [head && { t: 'same', text: head }, { t: 'gap', text: '…' }, tail && { t: 'same', text: tail }].filter(Boolean); });
 }
+
+/** Word positions inside the runs of one page: which words of side A were removed and which of side B were added (indexes into each side's word list). */
+export function changedWords(runs) {
+  const del = new Set(), add = new Set(); let a = 0, b = 0;
+  for (const r of runs) { const n = r.text.split(' ').length; if (r.t === 'same') { a += n; b += n; } else if (r.t === 'del') { for (let k = 0; k < n; k++) del.add(a++); } else { for (let k = 0; k < n; k++) add.add(b++); } }
+  return { del, add };
+}
+/** Boxes (points, y from the top) around the words with the given indexes. `items` are the page's text pieces in reading order, as textItems() gives them. */
+export function wordBoxes(items, indexes, max = 400) {
+  const out = []; let i = 0;
+  for (const it of items) {
+    const str = String(it.str || ''), re = /\S+/g; let m;
+    while ((m = re.exec(str))) { if (indexes.has(i++) && out.length < max) { const len = Math.max(1, str.length); out.push({ x: it.x + (it.w * m.index) / len, y: it.y - it.h * 0.95, w: Math.max(2, (it.w * m[0].length) / len), h: it.h * 1.2 }); } }
+  }
+  return out;
+}

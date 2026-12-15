@@ -20,3 +20,10 @@ test('the service worker precache (without vendored libraries) stays small', () 
   const m = /SHELL = \[([\s\S]*?)\]/.exec(readFileSync('web/sw.js', 'utf8')), files = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).filter((f) => !f.startsWith('vendor/') && !f.endsWith('/'));
   const total = files.reduce((n, f) => { try { return n + statSync(join('web', f)).size; } catch { return n; } }, 0); assert.ok(total < 3.2e6, `shell ${total}`);
 });
+
+test('heavy libraries (pdf-lib, fontkit, pdf.js, Tesseract, fonts) are not part of the first-load script graph', async () => {
+  const { readFileSync } = await import('node:fs'), { resolve, dirname, relative } = await import('node:path'), root = new URL('../../web/js/', import.meta.url).pathname, seen = new Set();
+  const walk = (f) => { if (seen.has(f)) return; seen.add(f); for (const m of readFileSync(f, 'utf8').matchAll(/^\s*(?:import|export)\s[^'"\n]*?from\s+'(\.[^']+)'|^\s*import\s+'(\.[^']+)'/gm)) walk(resolve(dirname(f), m[1] || m[2])); };
+  walk(`${root}app.js`); const files = [...seen].map((f) => relative(root, f));
+  assert.ok(files.length > 20 && !files.some((f) => f.startsWith('..')), `static graph reaches vendor files: ${files.filter((f) => f.startsWith('..'))}`);
+});

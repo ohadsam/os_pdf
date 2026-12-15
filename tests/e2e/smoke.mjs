@@ -427,7 +427,8 @@ await step('ocr: recognises English and Hebrew text from pictures on the device 
 });
 await step('more: compare versions, seal + verify a file, sign-and-send flow, smart names, voice typing, CSP stays strict', async () => {
   const p = await newPage({ lang: 'en', width: 900 }); await openPdf(p, 'toc.pdf'); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Compare versions/ }).click();
-  await choose(p, p.getByRole('button', { name: 'Choose a file to compare' }), FX('sample.pdf')); await p.getByText(/Differences on \d+ of \d+ pages/).waitFor({ timeout: 20000 }); await axe(p, 'compare'); await overflow(p, 'compare');
+  await choose(p, p.getByRole('button', { name: 'Choose a file to compare' }), FX('sample.pdf')); await p.getByText(/Differences on \d+ of \d+ pages/).waitFor({ timeout: 20000 }); await p.locator('.cmp-box').first().waitFor({ timeout: 30000 }); // changed words are boxed on the page picture
+  await axe(p, 'compare'); await overflow(p, 'compare');
   await p.goBack(); await p.waitForURL(/#\/view/); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Seal and verify/ }).click(); await axe(p, 'seal sheet'); await p.getByRole('button', { name: /Create a seal/ }).click();
   await p.getByText('Your seal is ready').waitFor(); const seal = await download(p, p.getByRole('button', { name: 'Download' })); if (!/-seal\.json$/.test(seal.name)) throw new Error(`seal name ${seal.name}`);
   await p.keyboard.press('Escape'); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Seal and verify/ }).click(); await choose(p, p.getByRole('button', { name: /Check a seal/ }), seal.path); await p.getByText(/exactly the one that was sealed/).waitFor();

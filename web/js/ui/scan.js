@@ -9,6 +9,7 @@ import { run } from './viewer.js';
 import { SCAN_MODES, PAGE_SIZES, ORIENTS, FITS, FIXABLE, PRESETS, advice, stackTwo, trim, FULL } from '../convert/docscan.js';
 import { runScan, cancelScans } from '../convert/scanRunner.js';
 import { decodeImage, encodeImage } from '../convert/scanimg.js';
+import { exifTaken, sortByTaken } from '../convert/exif.js';
 import { imagesToPdf } from '../pdf/build.js';
 import { pagesToBlobs, openPdf } from '../pdf/engine.js';
 import { loadZip } from '../pdf/vendor.js';
@@ -49,7 +50,7 @@ async function addBlob(blob, { exact = false, mode } = {}) {
   S.busy = true;
   try {
     const src = await decodeImage(blob, PREVIEW), d = exact ? { found: true } : await runScan('detect', src), corners = exact ? WHOLE() : d.found ? trim(d.corners, 0.012) : FULL();
-    const p = { blob, corners, auto: corners.map((c) => ({ ...c })), turns: 0, found: d.found, exact, adj: ADJ(), fixed: false, mode: mode || S.mode, vw: src.w, vh: src.h, viewUrl: URL.createObjectURL(await encodeImage(src, 'image/jpeg', 0.8)), prevUrl: '' };
+    const taken = blob.type === 'image/jpeg' || /jpe?g/i.test(blob.name || '') ? exifTaken(new Uint8Array(await blob.slice(0, 131072).arrayBuffer())) : null, p = { blob, taken, corners, auto: corners.map((c) => ({ ...c })), turns: 0, found: d.found, exact, adj: ADJ(), fixed: false, mode: mode || S.mode, vw: src.w, vh: src.h, viewUrl: URL.createObjectURL(await encodeImage(src, 'image/jpeg', 0.8)), prevUrl: '' };
     cache = { page: p, src }; await previewOf(p); const at = S.retake; if (at != null && S.pages[at]) { URL.revokeObjectURL(S.pages[at].prevUrl); URL.revokeObjectURL(S.pages[at].viewUrl); S.pages[at] = p; S.i = at; S.retake = null; } else { S.pages.push(p); S.i = S.pages.length - 1; } return true;
   } catch (e) { if (e.message !== 'cancelled') toast(t(e.message === 'too-big' ? 'err.tooBig' : 'err.broken')); return false; } finally { S.busy = false; }
 }
@@ -146,9 +147,10 @@ function edit() {
   const strip = h('div', { class: 'strip', role: 'group', 'aria-label': t('sc.pages') }, ...S.pages.map((q, n) => h('button', { class: `thumb${n === S.i ? ' cur' : ''}`, type: 'button', 'aria-current': n === S.i ? 'true' : null, 'aria-label': t('sc.page', { n: n + 1, m: S.pages.length }), onclick: () => { S.i = n; edit(); } }, h('img', { src: q.prevUrl, alt: '' }))));
   const remove = () => { URL.revokeObjectURL(p.prevUrl); URL.revokeObjectURL(p.viewUrl); S.pages.splice(S.i, 1); S.i = Math.max(0, S.i - 1); cache = NONE; S.pages.length ? edit() : cam(); };
   const all = () => busy(async () => { for (const q of S.pages) { q.mode = p.mode; q.adj = { ...p.adj }; if (q !== p) await previewOf(q); } cache = NONE; });
+  const byTime = () => { const cur = S.pages[S.i]; S.pages = sortByTaken(S.pages); S.i = Math.max(0, S.pages.indexOf(cur)); toast(t('sc.sorted')); edit(); };
   const move = (d) => { const [x] = S.pages.splice(S.i, 1); S.i += d; S.pages.splice(S.i, 0, x); edit(); };
   setChildren(root, h('div', { class: 'scan-top' }, h('b', null, t('sc.page', { n: S.i + 1, m: S.pages.length })), tabs), stage,
-    h('div', { class: 'scan-tools' }, tool('update', 'sc.rotR', turn(1)), tool('update', 'sc.rotL', turn(-1), true), tool('camera', 'sc.retake', () => { S.retake = S.i; cam(); }), tool('trash', 'sc.del', remove), tool('plus', 'sc.add', () => { S.retake = null; cam(); }), S.i > 0 && tool('update', 'sc.earlier', () => move(-1)), S.i < S.pages.length - 1 && tool('update', 'sc.later', () => move(1))),
+    h('div', { class: 'scan-tools' }, tool('update', 'sc.rotR', turn(1)), tool('update', 'sc.rotL', turn(-1), true), tool('camera', 'sc.retake', () => { S.retake = S.i; cam(); }), tool('trash', 'sc.del', remove), tool('plus', 'sc.add', () => { S.retake = null; cam(); }), S.i > 0 && tool('update', 'sc.earlier', () => move(-1)), S.i < S.pages.length - 1 && tool('update', 'sc.later', () => move(1)), S.pages.length > 1 && S.pages.some((q) => q.taken != null) && tool('calendar', 'sc.byTime', byTime)),
     quality(p, adv, tips, fixable, busy), adjustPanel(p, busy),
     h('p', { class: 'muted' }, t('sc.mode')), modes, S.pages.length > 1 && h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: all }, t('sc.allMode')),
     strip, h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => save('pdf') }, icon('save'), t('sc.savePdf')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => save('png') }, icon('image'), t('sc.savePng')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => save('search') }, icon('search'), t('v.searchable')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: text }, icon('text'), t('sc.saveText'))));
