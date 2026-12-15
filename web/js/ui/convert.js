@@ -1,5 +1,6 @@
 // Convert screen: any supported file -> PDF (several pictures merge into one), and the current PDF -> pictures / Word / text.
 import { h, setChildren, toast } from '../util.js';
+import { art } from './art.js';
 import { t } from '../i18n.js';
 import { icon } from '../icons.js';
 import { pickFiles, readFile, cur } from '../doc.js';
@@ -15,7 +16,7 @@ export function convertPage(main) {
     try { const read = await Promise.all(files.map(readFile)); await run(t('c.converting'), async () => ({ ...(await convertToPdf(read)), mime: 'application/pdf' }), true); } catch (e) { toast(t(E[e.message] || 'err.convert')); }
   };
   const fromPdf = async (fn) => { if (!cur.pdf) { const [f] = await pickFiles({ accept: '.pdf,application/pdf' }); if (!f) return; await openAny(f); if (!cur.pdf) return; } await run(t('v.making'), fn); };
-  setChildren(main, h('section', { class: 'page' }, h('h1', null, t('c.title')), h('p', { class: 'lead' }, t('c.lead')),
+  setChildren(main, h('section', { class: 'page' }, h('h1', null, t('c.title')), art('converting', 'art-sm'), h('p', { class: 'lead' }, t('c.lead')),
     h('div', { class: 'card' }, h('h2', null, t('c.toPdf')), h('p', { class: 'muted' }, t('c.toPdfHint')), h('div', { class: 'seg', 'aria-label': t('c.types') }, ...['Word', 'PNG / JPG', 'Excel', 'CSV', 'TXT'].map((x) => h('span', { class: 'chip' }, x))),
       h('button', { class: 'btn btn-primary', type: 'button', onclick: toPdf }, icon('open'), t('c.choose'))),
     h('div', { class: 'card' }, h('h2', null, t('c.fromPdf')), h('p', { class: 'muted' }, cur.pdf ? t('c.fromCurrent', { name: cur.name }) : t('c.fromPick')),

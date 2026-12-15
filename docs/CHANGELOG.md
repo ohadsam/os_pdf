@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.5.2
+
+_2026-12-15_
+
+- en: All the new illustrations and feature icons are now used across the screens (search, convert, scanner, updates, What's New, home).
+- he: כל האיורים החדשים ואייקוני הפיצ'רים משולבים במסכים (חיפוש, המרה, סורק, עדכונים, מה חדש, בית).
+
 ## 0.5.1
 
 _2026-12-15_

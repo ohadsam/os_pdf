@@ -1,5 +1,6 @@
 // What's New sheet: the bullets of this version (from changelog.json), earlier versions collapsed. Shown once after an update, never on the first run; always reachable from About.
 import { h } from '../util.js';
+import { art } from './art.js';
 import { t, getLanguage } from '../i18n.js';
 import { openSheet } from './sheet.js';
 import { getSeenVersion, setSeenVersion } from '../store.js';
@@ -8,7 +9,7 @@ export async function loadChangelog() { try { const r = await fetch('changelog.j
 export async function whatsNewSheet(list) {
   list ||= await loadChangelog(); const lang = getLanguage(), v = runningVersion(), cur = list.find((e) => e.v === v) || list[0]; if (!cur) return;
   const bullets = (e) => h('ul', { class: 'bul' }, ...e[lang].map((l) => h('li', null, l))), older = list.filter((e) => e !== cur);
-  openSheet((close) => [h('h2', null, t('wn.title', { v: cur.v })), bullets(cur),
+  openSheet((close) => [art('success-sent', 'art-sm'), h('h2', null, t('wn.title', { v: cur.v })), bullets(cur),
     older.length > 0 && h('details', { class: 'sec' }, h('summary', null, t('wn.earlier')), h('div', null, ...older.map((e) => h('div', null, h('h3', null, e.v), bullets(e))))),
     h('button', { class: 'btn btn-primary', type: 'button', autofocus: true, onclick: close }, t('wn.ok'))], { label: t('wn.title', { v: cur.v }) });
 }

@@ -32,7 +32,7 @@ function shell(r) {
     h('div', { class: 'top-actions' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('s.title'), onclick: () => go('/search') }, icon('search')), h('button', { class: 'icon-btn', type: 'button', 'aria-label': `${t('set.theme')}: ${t(`theme.${th}`)}`, onclick: () => { setTheme(['auto', 'light', 'dark'][(['auto', 'light', 'dark'].indexOf(th) + 1) % 3]); applyTheme(); shell(r); } }, icon(th === 'dark' ? 'moon' : 'sun')),
       h('button', { class: 'btn btn-ghost btn-sm', type: 'button', lang: getLanguage() === 'he' ? 'en' : 'he', onclick: () => { setLanguage(getLanguage() === 'he' ? 'en' : 'he'); render(); } }, icon('globe'), t('top.lang'))));
   const nb = $('#bottomnav'); nb.classList.toggle('hidden', inner);
-  setChildren(nb, nav('#/', 'nav.home', 'home', r === '/'), nav('#/scan', 'nav.scan', 'scan', false), nav('#/convert', 'nav.convert', 'convert', r === '/convert'), nav('#/templates', 'nav.templates', 'stamp', r === '/templates'), nav('#/settings', 'nav.settings', 'settings', r === '/settings' || r === '/about' || r === '/guide'));
+  setChildren(nb, nav('#/', 'nav.home', 'home', r === '/'), nav('#/scan', 'nav.scan', 'scan', false), nav('#/convert', 'nav.convert', 'fConv', r === '/convert'), nav('#/templates', 'nav.templates', 'fTpl', r === '/templates'), nav('#/settings', 'nav.settings', 'settings', r === '/settings' || r === '/about' || r === '/guide'));
 }
 let prev = '';
 function render() {

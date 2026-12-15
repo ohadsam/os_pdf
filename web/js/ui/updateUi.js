@@ -1,5 +1,6 @@
 // Update UI: the "new version" banner on Home, and the update sheet (what's new in that version + Update now with progress). Texts in both languages.
 import { h } from '../util.js';
+import { art } from './art.js';
 import { t, getLanguage } from '../i18n.js';
 import { icon } from '../icons.js';
 import { openSheet } from './sheet.js';
@@ -16,7 +17,7 @@ const PHASES = { downloading: 'upd.downloading', verifying: 'upd.verifying', ins
 export function updateSheet(info) {
   const status = h('p', { class: 'muted', role: 'status' }, ''), bar = h('i'), prog = h('div', { class: 'progress', role: 'progressbar', 'aria-label': t('upd.progress'), hidden: true }, bar);
   let btn; const onEvt = (e) => {
-    const d = e.detail || {}; prog.hidden = false; status.textContent = d.phase === 'error' ? t(`upd.err.${['network', 'verify', 'package', 'version', 'signature', 'permission'].includes(d.reason) ? d.reason : 'other'}`) : t(PHASES[d.phase] || 'upd.installing');
+    const d = e.detail || {}; prog.hidden = false; if (d.phase === 'error' && d.reason === 'network' && !status.previousElementSibling?.classList.contains('art')) status.before(art('offline', 'art-sm')); status.textContent = d.phase === 'error' ? t(`upd.err.${['network', 'verify', 'package', 'version', 'signature', 'permission'].includes(d.reason) ? d.reason : 'other'}`) : t(PHASES[d.phase] || 'upd.installing');
     if (typeof d.pct === 'number') bar.style.inlineSize = `${Math.round(d.pct)}%`; if (d.phase === 'error' || d.phase === 'done') { if (btn) btn.disabled = false; prog.hidden = d.phase === 'done'; }
   };
   addEventListener('pdfos-update', onEvt);

@@ -1,6 +1,7 @@
 // Document scanner screen (#/scan): live camera that outlines the page, capture (button or automatic), straighten + clean up, adjust the corners, many pages, save as PDF or PNG.
 // Pictures stay on the device. The maths is in convert/docscan.js (run in a Worker through scanRunner.js); this file is only screens and glue.
 import { h, setChildren, toast, announce } from '../util.js';
+import { art } from './art.js';
 import { t } from '../i18n.js';
 import { icon } from '../icons.js';
 import { pickFiles, readFile } from '../doc.js';
@@ -101,7 +102,7 @@ function cam() {
     status.textContent = ok ? t('sc.page', { n: S.pages.length, m: S.pages.length }) : t('sc.search'); if (ok) { buzz('ok'); announce(status.textContent); }
   }
   watch(video, frame, poly, status, capture).catch(() => {
-    if (!alive || S.view !== 'cam') return; frame.hidden = status.hidden = shoot.hidden = true; lead.textContent = t('sc.noCam');
+    if (!alive || S.view !== 'cam') return; frame.hidden = status.hidden = shoot.hidden = true; lead.textContent = t('sc.noCam'); root.prepend(art('scanned-no-text', 'art-sm'));
     root.append(h('button', { class: 'btn btn-primary', type: 'button', onclick: async () => { if (await addFiles(await pickFiles({ accept: 'image/*', capture: 'environment' }))) edit(); } }, icon('camera'), t('sc.camApp')));
   });
 }
