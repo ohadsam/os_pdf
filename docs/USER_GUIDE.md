@@ -36,3 +36,9 @@
 30. **Compare, seal, sign and send.** More -> Compare versions (words added/removed per page). More -> Seal and verify: a small seal file proves the PDF was not changed after sealing (it does not prove who made it). Home -> **Sign and send**: pick a file, tap where to sign, save and send.
 31. **Feedback and lock.** Settings -> Vibration and reading: short vibrations; in the Android app also "ask for the phone lock before using saved signatures and details". Voice typing (microphone button in the text box) uses the phone's speech service.
 32. **Polish a document / Pictures to PDF.** Home -> Polish a document (PDF or pictures) or Pictures to PDF (screenshots and gallery pictures, kept as they are). Pick a page size and orientation, brightness, contrast, sharpness, shadow removal; scanned pages show advice and an Improve automatically button; Retake redoes one page. Save as PDF/PNG, send or print from the result.
+
+33. **Recent files.** Home shows the last 5 files and the page you stopped on. Settings -> Privacy and data: switch it off, delete the list, or delete everything pdfOS stores.
+34. **Searchable PDF.** Viewer -> More -> Searchable PDF, or the scanner's Searchable PDF button: the copy looks the same but you can search and copy its text.
+35. **Both sides on one page.** With exactly two scanned pages open Page size and adjustments -> Both sides on one page, then save.
+36. **Remove personal details / Trim margins.** Viewer -> More: new copies without author, title, software and dates, or with the margins trimmed (mm).
+37. **On a computer.** Ctrl+O open, Ctrl+P print, Ctrl+F search, + / - zoom; drop several pictures to make one PDF.

@@ -135,3 +135,7 @@ html[data-text=large]{font-size:125%}
 @media (min-width:760px){.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);align-items:center;column-gap:28px}.hero>*{grid-column:1}.hero>.hero-art{grid-column:2;grid-row:1/span 3;margin:0}}
 .pageind{direction:ltr}
 .l-short{display:none}@media (max-width:480px){.l-full{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.l-short{display:inline}}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}#app>*{animation:pageIn .2s ease-out}
+@media (min-width:760px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.ltr{direction:ltr;unicode-bidi:isolate}kbd{font:inherit;font-weight:700;background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 8px}

@@ -12,7 +12,7 @@ import { go } from '../router.js';
 import { printSheet } from './print.js';
 import { mountSidebar } from './sidebar.js';
 import { scanRisks } from '../pdf/risk.js';
-import { stampSheet, shrinkSheet } from './pagetools.js';
+import { stampSheet, shrinkSheet, cropSheet, metaFlow, searchableFlow } from './pagetools.js';
 import { getNight, setNight } from '../store.js';
 import { markHits } from './hits.js';
 import { readAloud } from './readaloud.js';
@@ -21,6 +21,8 @@ import { sealSheet } from './seal.js';
 import { pagesToBlobs } from '../pdf/engine.js';
 import { canSpeak } from '../speak.js';
 import { anim } from './art.js';
+import { recentPage } from '../recent.js';
+let pageTimer = 0;
 let mounted = null, side = null, reader = null, shown = 1;
 export function unmountViewer() { mounted?.destroy(); mounted = null; side?.destroy(); side = null; reader?.destroy(); reader = null; }
 export async function viewerPage(main) {
@@ -35,7 +37,7 @@ export async function viewerPage(main) {
   unmountViewer(); side = mountSidebar({ host, pdf: cur.pdf, count: cur.sizes.length, goto: (n) => mounted?.scrollTo(n), onToggle: (on) => bar.querySelector('[data-role=nav]')?.setAttribute('aria-pressed', String(on)) });
   const risk = scanRisks(cur.bytes), why = [risk.js && t('risk.js'), risk.launch && t('risk.launch'), risk.embedded && t('risk.embedded')].filter(Boolean);
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), bar, why.length ? h('div', { class: 'risk', role: 'status' }, icon('shield'), h('span', { class: 'grow' }, t('risk.title'), ' ', why.join(' · ')), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => run(t('v.making'), (p) => safeCopy(cur.pdf, cur.name, p), true) }, t('v.safe'))) : null, side.el, indWrap);
-  mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { shown = n; ind.textContent = `${n} / ${cur.sizes.length}`; side?.setPage(n); } });
+  mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { shown = n; if (cur.recentId) { clearTimeout(pageTimer); const id = cur.recentId; pageTimer = setTimeout(() => recentPage(id, n), 800); } ind.textContent = `${n} / ${cur.sizes.length}`; side?.setPage(n); } });
   ind.textContent = `1 / ${cur.sizes.length}`; if (cur.find) markHits(mounted, cur.pdf, cur.sizes, cur.find); if (cur.jump) { const n = cur.jump; cur.jump = 0; setTimeout(() => mounted?.scrollTo(n), 120); } announce(t('v.opened', { name: cur.name, n: cur.sizes.length }));
   function zoom(d) { const z = mounted.setZoom(mounted.zoom + d); toast(`${Math.round(z * 100)}%`); }
   function moreSheet() {
@@ -46,6 +48,9 @@ export async function viewerPage(main) {
         row('moon', t('v.night'), t('v.nightHint'), () => { setNight(!getNight()); host.classList.toggle('night', getNight()); close(); toast(t(getNight() ? 'v.nightOn' : 'v.nightOff')); }),
         row('sparkle', t('v.polish'), t('v.polishHint'), async () => { close(); const { polishOpen } = await import('./scan.js'); await polishOpen(cur.pdf); go('/scan'); }),
         row('text', t('ocr.title'), t('ocr.hint'), () => { close(); ocrFlow(cur.name, async () => (await pagesToBlobs(cur.pdf, { width: 1800, only: Array.from({ length: Math.min(cur.sizes.length, 30) }, (_, k) => k + 1) })).map((x) => x.blob)); }),
+        row('lock', t('v.meta'), t('v.metaHint'), () => { close(); metaFlow(); }),
+        row('copy', t('v.crop'), t('v.cropHint'), () => { close(); cropSheet(); }),
+        row('search', t('v.searchable'), t('v.searchableHint'), () => { close(); searchableFlow(); }),
         row('lock', t('seal.title'), t('seal.hint'), () => { close(); sealSheet(); }),
         row('convert', t('cmp.title'), t('cmp.hint'), () => { close(); go('/compare'); }),
         row('copy', t('o.title'), t('o.hint'), () => { close(); go('/organize'); }),
@@ -67,7 +72,7 @@ export async function viewerPage(main) {
       h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close'))], { label: t('v.convert') });
   }
 }
-const tb = (ic, label, fn, on = false, role = null) => h('button', { class: `tb${on ? ' on' : ''}`, type: 'button', onclick: fn, 'aria-label': label, 'data-role': role, 'aria-pressed': role ? 'true' : null }, icon(ic), h('span', null, label));
+const tb = (ic, label, fn, on = false, role = null) => h('button', { class: `tb${on ? ' on' : ''}`, type: 'button', onclick: fn, 'aria-label': label, 'data-role': role, 'data-act': ic, 'aria-pressed': role ? 'true' : null }, icon(ic), h('span', null, label));
 export const row = (ic, title, hint, fn) => h('button', { class: 'item', type: 'button', onclick: fn }, icon(ic), h('span', { class: 'grow' }, h('b', null, title), h('br'), h('span', { class: 'muted' }, hint)));
 /** Runs a conversion with a busy sheet; shows the result sheet (or a friendly error). */
 export async function run(label, job, openable = false) {
@@ -75,5 +80,5 @@ export async function run(label, job, openable = false) {
   try {
     const r = await job((i, n) => { bar.style.inlineSize = `${Math.round((i / n) * 100)}%`; }); s.close();
     const open = async () => { const { openDoc } = await import('../doc.js'); await openDoc(r.name, r.bytes); go('/view'); }; resultSheet(r, { onOpen: openable ? open : null, onPrint: openable ? async () => { await open(); printSheet(); } : null });
-  } catch (e) { s.close(); toast(t(e.message === 'already-small' ? 'cp.already' : e.message === 'no-text' ? 'err.noText' : e.message === 'too-big' ? 'err.tooBig' : 'err.convert')); }
+  } catch (e) { s.close(); toast(t(e.message === 'already-small' ? 'cp.already' : e.message === 'no-text' ? 'err.noText' : e.message === 'bad-crop' ? 'crop.bad' : e.message === 'too-big' ? 'err.tooBig' : 'err.convert')); }
 }

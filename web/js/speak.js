@@ -17,9 +17,9 @@ export const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis'
 const voiceFor = (lang) => { const v = speechSynthesis.getVoices(), base = lang.slice(0, 2), alt = base === 'he' ? ['he', 'iw'] : [base]; return v.find((x) => x.lang === lang) || v.find((x) => alt.some((a) => x.lang.toLowerCase().startsWith(a))) || null; };
 /** Reads pages one after another. cb: {onPage(n), onState('playing'|'paused'|'idle'), onNoVoice(lang)}. */
 export function createReader(pdf, count, cb) {
-  let run = 0, rate = 1, page = 1, paused = false;
+  let run = 0, rate = 1, page = 1, paused = false, chosen = '';
   const say = (text, lang) => new Promise((res) => {
-    const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate; const v = voiceFor(lang); if (v) u.voice = v; else if (lang.startsWith('he')) cb.onNoVoice?.(lang);
+    const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate; const v = (chosen && speechSynthesis.getVoices().find((x) => x.voiceURI === chosen)) || voiceFor(lang); if (v) u.voice = v; else if (lang.startsWith('he')) cb.onNoVoice?.(lang);
     u.onend = res; u.onerror = res; speechSynthesis.speak(u);
   });
   async function loop(id) {
@@ -35,6 +35,7 @@ export function createReader(pdf, count, cb) {
     pause() { if (paused) return; paused = true; speechSynthesis.pause(); cb.onState('paused'); },
     resume() { if (!paused) return; paused = false; speechSynthesis.resume(); cb.onState('playing'); },
     stop() { run++; paused = false; speechSynthesis.cancel(); cb.onState('idle'); },
+    setVoice(uri) { chosen = uri || ''; if (!paused && run) { const p = page; speechSynthesis.cancel(); run++; page = p; cb.onState('playing'); loop(run); } },
     setRate(r) { rate = r; if (!paused && run) { const p = page; speechSynthesis.cancel(); run++; page = p; cb.onState('playing'); loop(run); } },
     get playing() { return run > 0 && !paused; },
   };

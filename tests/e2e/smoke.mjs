@@ -321,6 +321,35 @@ await step('desktop: Hebrew is the default language, 1440 px layout (hero art, n
   await overflow(p, 'desktop home'); await axe(p, 'desktop home dark'); await c.close();
   const m = JSON.parse(readFileSync('web/manifest.webmanifest', 'utf8')); if (m.lang !== 'he' || m.dir !== 'rtl' || m.display !== 'standalone' || !m.icons.some((i) => i.purpose === 'maskable') || !m.id) throw new Error('manifest');
 });
+await step('convenience: recent files + last page, desktop shortcuts, multi-picture drop, both-sides page, quick looks, privacy section and delete-all', async () => {
+  const p = await newPage({ lang: 'en', width: 1100 });
+  await p.keyboard.press('Control+o').catch(() => {}); // (no file chooser expected to block: handled below)
+  await openPdf(p, 'toc.pdf'); await p.getByRole('button', { name: 'Zoom in' }).waitFor(); await p.keyboard.press('+'); await p.waitForTimeout(300);
+  await p.goBack().catch(() => {}); await p.goto(`${BASE}#/`); await p.getByText('Recently opened').waitFor({ timeout: 10000 }); await p.locator('.item', { hasText: 'toc.pdf' }).click(); await p.waitForURL(/#\/view/); await p.getByRole('button', { name: 'Zoom in' }).waitFor();
+  await p.goto(`${BASE}#/`); const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.keyboard.press('Control+o')]); await fc.setFiles([]);
+  await overflow(p, 'home with recent'); await axe(p, 'home with recent');
+  const pics = await p.evaluate(async () => { const mk = (c) => new Promise((r) => { const k = document.createElement('canvas'); k.width = 300; k.height = 190; const x = k.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 300, 190); x.fillStyle = '#000'; x.fillRect(20, 20, 200, 20); k.toBlob(r, 'image/png'); }); const dt = new DataTransfer(); dt.items.add(new File([await mk('#cfe')], 'front.png', { type: 'image/png' })); dt.items.add(new File([await mk('#fec')], 'back.png', { type: 'image/png' })); document.querySelector('.drop').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); return true; });
+  await p.waitForURL(/#\/scan/); await p.locator('.scan-img').waitFor({ timeout: 30000 }); await p.locator('summary', { hasText: 'Page size and adjustments' }).click(); await p.getByRole('button', { name: 'Receipt' }).click(); await p.waitForTimeout(600);
+  await p.getByRole('checkbox', { name: /Both sides on one page/ }).check(); await p.getByRole('button', { name: 'Save as PDF' }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 60000 });
+  const f = await download(p, p.getByRole('button', { name: 'Download' })), n = await p.evaluate(async (arr) => { const { PDFDocument } = await import('./vendor/pdf-lib.esm.min.js'); return (await PDFDocument.load(new Uint8Array(arr))).getPageCount(); }, [...f.bytes]); if (n !== 1) throw new Error(`both sides on one page: ${n} pages`);
+  await p.keyboard.press('Escape'); await p.goto(`${BASE}#/settings`); await p.locator('summary', { hasText: 'Privacy and data' }).click(); await p.getByText(/Stored on this device/).waitFor(); await axe(p, 'privacy section');
+  await p.getByRole('button', { name: 'Delete all pdfOS data' }).click(); await p.getByRole('button', { name: 'Delete all pdfOS data' }).last().click(); await p.waitForLoadState('load'); await p.waitForTimeout(1200);
+  const left = await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('pdfos.') && k !== 'pdfos.tour' && k !== 'pdfos.seenVersion' && k !== 'pdfos.lang')); if (left.length > 2) throw new Error(`still stored: ${left}`);
+  await p.context().close();
+});
+await step('pdf tools: remove personal details, trim margins, searchable scan text layer (Hebrew + English), new writer templates', async () => {
+  const p = await newPage({ lang: 'en', width: 900 }); await openPdf(p, 'sample.pdf');
+  const moreRow = async (name) => { await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name }).click(); };
+  await moreRow(/Remove personal details/); await p.getByText('Your file is ready').waitFor({ timeout: 30000 }); const a = await download(p, p.getByRole('button', { name: 'Download' })); if (!/-clean\.pdf$/.test(a.name)) throw new Error(a.name);
+  const meta = await p.evaluate(async (arr) => { const { PDFDocument } = await import('./vendor/pdf-lib.esm.min.js'), d = await PDFDocument.load(new Uint8Array(arr), { updateMetadata: false }); return [d.getProducer() || '', d.getAuthor() || '', d.getTitle() || '']; }, [...a.bytes]); if (meta.some(Boolean)) throw new Error(`metadata left: ${meta}`);
+  await p.keyboard.press('Escape'); await moreRow(/Trim margins/); await p.getByLabel('Top (mm)').fill('30'); await p.getByRole('button', { name: 'Create the file' }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 30000 }); const b = await download(p, p.getByRole('button', { name: 'Download' }));
+  const box = await p.evaluate(async (arr) => { const { PDFDocument } = await import('./vendor/pdf-lib.esm.min.js'), d = await PDFDocument.load(new Uint8Array(arr)), pg = d.getPage(0); return [pg.getCropBox().height, pg.getMediaBox().height]; }, [...b.bytes]); if (!(box[0] < box[1] - 50)) throw new Error(`crop ${box}`);
+  const txt = await p.evaluate(async () => {
+    const { searchablePdf } = await import('./js/pdf/searchable.js'), { openPdf, pageText } = await import('./js/pdf/engine.js'), k = document.createElement('canvas'); k.width = 400; k.height = 300; const x = k.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 400, 300); const png = new Uint8Array(await (await new Promise((r) => k.toBlob(r, 'image/png'))).arrayBuffer());
+    const bytes = await searchablePdf([{ bytes: png, type: 'image/png', w: 400, h: 300, page: [595, 446], words: [{ text: 'שלום', x0: 300, y0: 20, x1: 380, y1: 50 }, { text: 'hello', x0: 20, y0: 20, x1: 100, y1: 50 }] }]); const doc = await openPdf(bytes); return pageText(doc, 1);
+  }); if (!txt.includes('hello') || !txt.includes('שלום')) throw new Error(`text layer: ${txt}`);
+  await p.context().close(); const w = await newPage({ lang: 'en', width: 900 }); await w.goto(`${BASE}#/write`); await w.getByRole('button', { name: /Start from a template/i }).first().click(); for (const n of ['Rental agreement', 'Power of attorney', 'General confirmation', 'Declaration']) await w.getByText(n, { exact: false }).first().waitFor({ timeout: 5000 }); await axe(w, 'writer templates'); await w.context().close();
+});
 await step('forms: real AcroForm fields are typed into on the page, filled from saved details, and saved as real values (Hebrew too)', async () => {
   const seed = { templates: [{ id: 'aaaa1111', kind: 'text', name: 'Name', field: 'name', value: 'Dana Levi' }, { id: 'aaaa3333', kind: 'text', name: 'Mail', field: 'email', value: 'dana@example.com' }] };
   const p = await newPage({ lang: 'en', seed, width: 900 }); await openPdf(p, 'acroform.pdf'); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.locator('.ff').first().waitFor({ timeout: 15000 });
@@ -351,6 +380,8 @@ await step('ocr: recognises English and Hebrew text from pictures on the device 
   const pdf = await p.evaluate(async (arr) => { const { convertToPdf } = await import('./js/convert/toPdf.js'); return [...(await convertToPdf([{ name: 'a.png', bytes: new Uint8Array(arr) }])).bytes]; }, await shot('Hello OCR report 2024'));
   await choose(p, p.getByRole('button', { name: /Open a file/ }), { name: 'scan.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) }); await p.waitForURL(/#\/view/); await p.getByRole('button', { name: 'More' }).click(); await axe(p, 'more sheet with OCR'); await p.getByRole('button', { name: /Recognise text/ }).click();
   await p.waitForURL(/#\/write/, { timeout: 90000 }); await p.waitForFunction(() => /Hello/i.test(document.querySelector('textarea')?.value || ''), null, { timeout: 5000 });
+  await p.goto(`${BASE}#/`); await choose(p, p.getByRole('button', { name: /Open a file/ }), { name: 'scan.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) }); await p.waitForURL(/#\/view/); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Searchable PDF/ }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 120000 });
+  const sp = await download(p, p.getByRole('button', { name: 'Download' })), found = await p.evaluate(async (arr) => { const { openPdf, pageText } = await import('./js/pdf/engine.js'); return pageText(await openPdf(new Uint8Array(arr)), 1); }, [...sp.bytes]); if (!/Hello/i.test(found)) throw new Error(`searchable text layer: ${found}`);
   await p.context().close();
 });
 await step('more: compare versions, seal + verify a file, sign-and-send flow, smart names, voice typing, CSP stays strict', async () => {

@@ -25,7 +25,8 @@ export function toast(msg) {
 /** Only https links are ever rendered as hrefs. */
 export const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/[^\s]+$/.test(u) ? u : null);
 /** Bytes -> "1.2 MB". */
-export function fmtSize(n) { return n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(1)} MB`; }
+/** "4 KB", kept as one left-to-right unit so it never reads "KB 4" inside Hebrew text. */
+export function fmtSize(n) { return `\u2066${n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(1)} MB`}\u2069`; }
 /** File name without its extension, safe for the file system. */
 export const baseName = (n) => String(n || 'document').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 80) || 'document';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

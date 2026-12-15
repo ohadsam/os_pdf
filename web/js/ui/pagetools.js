@@ -6,6 +6,9 @@ import { openSheet } from './sheet.js';
 import { run } from './viewer.js';
 import { stampPdf, POSITIONS, NUMBER_FORMATS, numberText } from '../pdf/stamp.js';
 import { pagesToBlobs } from '../pdf/engine.js';
+import { stripMeta, cropPages, searchablePdf } from '../pdf/searchable.js';
+import { recognize } from '../convert/ocr.js';
+import { toast } from '../util.js';
 export const SHRINK = { medium: { width: 1240, quality: 0.7 }, strong: { width: 900, quality: 0.5 } };
 export function stampSheet() {
   openSheet((close) => {
@@ -30,4 +33,24 @@ export function shrinkSheet() {
       return { bytes, name: `${baseName(cur.name)}-small.pdf`, mime: 'application/pdf' };
     }, true);
   }
+}
+/** New copy without author, title, software and dates. */
+export const metaFlow = () => run(t('v.making'), async () => ({ bytes: await stripMeta(cur.bytes), name: `${baseName(cur.name)}-clean.pdf`, mime: 'application/pdf' }), true);
+/** Trim the margins of every page (millimetres, as seen on screen). */
+export function cropSheet() {
+  openSheet((close) => {
+    const f = (k) => { const i = h('input', { type: 'number', id: `cr-${k}`, min: 0, max: 200, step: 1, value: '0', inputmode: 'numeric' }); return [h('label', { class: 'f', for: `cr-${k}` }, t(`crop.${k}`), i), i]; };
+    const fs = { top: f('top'), bottom: f('bottom'), left: f('left'), right: f('right') }, val = (k) => Math.max(0, Math.min(200, +fs[k][1].value || 0));
+    return [h('h2', null, t('v.crop')), h('p', { class: 'muted' }, t('v.cropHint')), ...Object.values(fs).map((x) => x[0]),
+      h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('cancel')), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { const mm = { top: val('top'), bottom: val('bottom'), left: val('left'), right: val('right') }; close(); run(t('v.making'), async () => ({ bytes: await cropPages(cur.bytes, mm), name: `${baseName(cur.name)}-trimmed.pdf`, mime: 'application/pdf' }), true); } }, t('crop.go')))];
+  }, { label: t('v.crop') });
+}
+/** Picture pages + an invisible text layer from OCR, so the copy can be searched and copied from. */
+export function searchableFlow() {
+  run(t('ocr.preparing'), async (p) => {
+    const n = Math.min(cur.sizes.length, 30); if (cur.sizes.length > n) toast(t('sc.full', { n }));
+    const pages = await pagesToBlobs(cur.pdf, { width: 1800, only: Array.from({ length: n }, (_, k) => k + 1) }), ocr = await recognize(pages.map((x) => x.blob), { detail: true, langs: getLanguage() === 'he' ? 'heb+eng' : 'eng+heb', onProgress: (i, m) => p(i, m + 1) });
+    const items = await Promise.all(pages.map(async (x, i) => ({ bytes: new Uint8Array(await x.blob.arrayBuffer()), type: 'image/jpeg', w: 1800, h: Math.round((1800 * x.h) / x.w), page: [x.w, x.h], words: ocr[i].words })));
+    return { bytes: await searchablePdf(items), name: `${baseName(cur.name)}-searchable.pdf`, mime: 'application/pdf' };
+  }, true);
 }

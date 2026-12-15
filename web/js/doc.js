@@ -1,13 +1,16 @@
 // The document currently open (bytes, pdf.js handle, additions made in the editor) and file intake (picker, drag-drop, "open with"). UI-free except the hidden file input.
 import { openPdf, MAX_BYTES } from './pdf/engine.js';
 import { takeIncoming } from './native.js';
-export const cur = { name: '', bytes: null, pdf: null, items: [], form: {}, signFlow: false, sizes: [], jump: 0, merge: null, find: null };
+import { remember } from './recent.js';
+import { getRecent } from './store.js';
+export const cur = { recentId: '', name: '', bytes: null, pdf: null, items: [], form: {}, signFlow: false, sizes: [], jump: 0, merge: null, find: null };
 export const hasDoc = () => !!cur.pdf;
 export function closeDoc() { try { cur.pdf?.destroy(); } catch { /* already gone */ } cur.name = ''; cur.bytes = null; cur.pdf = null; cur.items = []; cur.form = {}; cur.sizes = []; cur.find = null; }
 /** Opens PDF bytes as the current document. askPassword(retry) -> Promise<string|null>. */
 export async function openDoc(name, bytes, askPassword) {
   const pdf = await openPdf(bytes, askPassword); closeDoc();
-  cur.name = name; cur.bytes = bytes; cur.pdf = pdf; cur.items = [];
+  cur.name = name; cur.bytes = bytes; cur.pdf = pdf; cur.items = []; cur.recentId = '';
+  if (getRecent()) remember(name, bytes).then((r) => { if (r && cur.bytes === bytes) { cur.recentId = r.id; if (r.page > 1 && !cur.jump) cur.jump = r.page; } });
   return cur;
 }
 /** Opens the system file picker (must be called from a tap). Resolves to File[] ([] when cancelled). */

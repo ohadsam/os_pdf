@@ -45,6 +45,16 @@ function render() {
   document.title = 'pdfOS'; main.focus({ preventScroll: true });
 }
 addEventListener('keydown', (e) => { if ((e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); go('/search'); } });
+/** Desktop shortcuts: Ctrl/Cmd+O open, +P print, +F search, plus / minus zoom (only when not typing). */
+function shortcuts(e) {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable, mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), act = (n) => document.querySelector(`[data-act="${n}"]`);
+  if (mod && k === 'o') { e.preventDefault(); if (route() !== '/') { go('/'); return; } document.querySelector('.hero .btn-primary')?.click(); }
+  else if (mod && k === 'p' && act('print')) { e.preventDefault(); act('print').click(); }
+  else if (mod && k === 'f') { e.preventDefault(); go('/search'); }
+  else if (!typing && !mod && (k === '+' || k === '=') && act('zoomIn')) act('zoomIn').click();
+  else if (!typing && !mod && k === '-' && act('zoomOut')) act('zoomOut').click();
+}
+document.addEventListener('keydown', shortcuts);
 async function checkIncoming() { const f = await readIncoming(); if (f) await openAny(f); }
 async function boot() {
   applyLang(); applyTheme(); registerWorker(); render();

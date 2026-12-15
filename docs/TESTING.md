@@ -17,3 +17,6 @@ Unit: page layout (A4 portrait/landscape, fit/fill, auto), manual adjust, qualit
 
 ## 0.5.1 tests
 E2E `desktop`: default language/direction, translated skip link and menu label, 1440 px home (hero art pair follows dark mode, no overflow, axe), manifest fields. A throw-away crawl of every route in Hebrew listed any Latin words (only brand/technical terms remain).
+
+## 0.6.0 tests
+Unit: `pdftools` (remove personal details, trim margins incl. rotated pages, OCR word shapes), `perf` (scanner maths time, first-load weight, precache size), `docscan` (two sides on one page). E2E: `convenience` (recent files, shortcuts, multi-picture drop, both sides, quick looks, privacy + delete-all) and `pdf tools` (clean copy, trimmed copy, searchable text layer Hebrew + English, writer templates); `ocr` now also reads the text layer of a real searchable copy.

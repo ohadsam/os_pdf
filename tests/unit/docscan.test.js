@@ -56,3 +56,10 @@ test('quality advice: a sharp page is good, a blurred / dark / unfound one gets 
   assert.ok(advice({ found: false, sharp: 99, light: 200, shadow: 0, tilt: 0, cut: false }).tips.includes('nopage')); assert.ok(advice({ found: true, sharp: 99, light: 60, shadow: 0.5, tilt: 0.3, cut: false }, 3000).tips.join() === 'dark,shadow,angle');
   const dark = scanPixels(scene, { mode: 'document', bright: -40 }); assert.ok(dark.data[0] < 255);
 });
+
+import { stackTwo, PRESETS } from '../../web/js/convert/docscan.js';
+test('two sides on one page: A4 page, both pictures present, white between', () => {
+  const mk = (v) => { const d = new Uint8ClampedArray(160 * 100 * 4).fill(v); for (let i = 3; i < d.length; i += 4) d[i] = 255; return { data: d, w: 160, h: 100 }; };
+  const s = stackTwo(mk(0), mk(90)); assert.deepEqual(s.page, [595, 842]); const at = (fx, fy) => s.data[(Math.floor(fy * s.h) * s.w + Math.floor(fx * s.w)) * 4];
+  assert.equal(at(0.5, 0.25), 0); assert.equal(at(0.5, 0.75), 90); assert.equal(at(0.5, 0.5), 255); assert.ok(PRESETS.receipt.mode === 'bw');
+});

@@ -223,6 +223,15 @@ export function assess(img, corners, found) {
   const p95 = percentile(hb, 0.95), p5 = percentile(hb, 0.05), c = corners, dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), side = (a, b) => Math.abs(a - b) / Math.max(a, b, 1e-6);
   return { found: !!found, sharp: Math.sqrt(lap / Math.max(1, cnt)), light: percentile(hs, 0.9), shadow: p95 ? (p95 - p5) / p95 : 0, tilt: Math.max(side(dist(c[0], c[1]), dist(c[3], c[2])), side(dist(c[0], c[3]), dist(c[1], c[2]))), cut: found && c.some((p) => p.x < 0.012 || p.x > 0.988 || p.y < 0.012 || p.y > 0.988) };
 }
+/** One A4-like page carrying two pictures, one above the other (both sides of an ID card or a document). */
+export function stackTwo(a, b) {
+  const pw = 595, ph = 842, W = 1600, H = Math.round((W * ph) / pw), out = new Uint8ClampedArray(W * H * 4).fill(255), slotH = Math.round(H * 0.44), gap = Math.round(H * 0.04);
+  [a, b].forEach((img, k) => { const s = Math.min((W * 0.86) / img.w, slotH / img.h), nw = Math.round(img.w * s), nh = Math.round(img.h * s), r = downOrUp(img, nw, nh), ox = Math.round((W - nw) / 2), oy = Math.round(H * 0.04 + k * (slotH + gap) + (slotH - nh) / 2);
+    for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) { const i = (y * nw + x) * 4, o = ((oy + y) * W + ox + x) * 4; out[o] = r.data[i]; out[o + 1] = r.data[i + 1]; out[o + 2] = r.data[i + 2]; } });
+  return { data: out, w: W, h: H, page: [pw, ph] };
+}
+/** Quick looks for the scanner: settings that suit a kind of paper. */
+export const PRESETS = { receipt: { mode: 'bw', adj: { bright: 5, contrast: 15, sharp: 1.4, shadows: true } }, hand: { mode: 'document', adj: { bright: 0, contrast: 15, sharp: 1.2, shadows: true } }, book: { mode: 'color', adj: { bright: 0, contrast: 5, sharp: 1.2, shadows: true } } };
 export const FIXABLE = ['blur', 'dark', 'shadow'];
 /** Advice keys for a measurement (see i18n `sc.tip.*`) and an overall level: good | fair | poor. */
 export function advice(q, px = 2000) {

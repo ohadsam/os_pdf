@@ -2,6 +2,23 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.6.0
+
+_2026-12-15_
+
+- en: Recently opened files on Home (remembers the page you stopped on); turn it off or delete everything in Settings -> Privacy and data.
+- en: Searchable PDF: recognises text in scans and adds a hidden text layer so you can search and copy - from the viewer or straight from the scanner.
+- en: Both sides of an ID card on one page, quick looks for receipts, handwriting and books, and a voice picker for read aloud.
+- en: New tools: remove personal details from a file, trim page margins, four ready writing templates (rental, power of attorney, confirmation, declaration).
+- en: On a computer: Ctrl+O, Ctrl+P, Ctrl+F, + and -, dropping several pictures makes one PDF, dropping several PDFs opens them for merging.
+- en: Soft page transitions and a tidier home grid.
+- he: קבצים שנפתחו לאחרונה בבית (זוכר את העמוד שבו עצרתם); אפשר לכבות או למחוק הכול בהגדרות -> פרטיות ונתונים.
+- he: PDF שאפשר לחפש בו: מזהה טקסט בסריקות ומוסיף שכבת טקסט נסתרת לחיפוש והעתקה - מהצפיין או ישירות מהסורק.
+- he: שני צדדי תעודה על דף אחד, מראות מהירים לקבלות, כתב יד וספרים, ובחירת קול להקראה.
+- he: כלים חדשים: הסרת פרטים אישיים מקובץ, חיתוך שוליים, וארבע תבניות כתיבה מוכנות (שכירות, ייפוי כוח, אישור, תצהיר).
+- he: במחשב: Ctrl+O, Ctrl+P, Ctrl+F, + ו-, גרירת כמה תמונות יוצרת PDF אחד, וגרירת כמה קובצי PDF פותחת אותם למיזוג.
+- he: מעברים רכים בין מסכים ורשת אריחים מסודרת יותר בבית.
+
 ## 0.5.3
 
 _2026-12-15_

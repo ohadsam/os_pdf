@@ -31,6 +31,8 @@ export const getSafeOpen = () => get('safeOpen') === '1';
 export const setSafeOpen = (on) => set('safeOpen', on ? '1' : '0');
 export const getNight = () => get('night') === '1';
 export const setNight = (on) => set('night', on ? '1' : '0');
+export const getRecent = () => get('recent') !== '0';
+export const setRecent = (on) => set('recent', on ? '1' : '0');
 export const getTourSeen = () => get('tour') === '1';
 export const setTourSeen = () => set('tour', '1');
 

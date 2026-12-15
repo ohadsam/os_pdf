@@ -2,11 +2,11 @@
 // Pictures stay on the device. The maths is in convert/docscan.js (run in a Worker through scanRunner.js); this file is only screens and glue.
 import { h, setChildren, toast, announce } from '../util.js';
 import { art } from './art.js';
-import { t } from '../i18n.js';
+import { t, getLanguage } from '../i18n.js';
 import { icon } from '../icons.js';
 import { pickFiles, readFile } from '../doc.js';
 import { run } from './viewer.js';
-import { SCAN_MODES, PAGE_SIZES, ORIENTS, FITS, FIXABLE, advice, trim, FULL } from '../convert/docscan.js';
+import { SCAN_MODES, PAGE_SIZES, ORIENTS, FITS, FIXABLE, PRESETS, advice, stackTwo, trim, FULL } from '../convert/docscan.js';
 import { runScan, cancelScans } from '../convert/scanRunner.js';
 import { decodeImage, encodeImage } from '../convert/scanimg.js';
 import { imagesToPdf } from '../pdf/build.js';
@@ -17,7 +17,7 @@ import { ocrFlow } from './ocr.js';
 import { getScanAuto, setScanAuto } from '../store.js';
 const MAX_PAGES = 40, MAX_TOTAL = 150e6, NS = 'http://www.w3.org/2000/svg', PREVIEW = 1100, NONE = { page: null, src: null };
 /** Survives language switches and trips to other screens (memory only; nothing is stored on disk). */
-const S = { pages: [], i: 0, view: 'cam', tab: 'result', mode: 'auto', busy: false, retake: null, adjOpen: false, layout: { size: 'auto', orient: 'auto', fit: 'fit' } };
+const S = { pages: [], i: 0, view: 'cam', tab: 'result', mode: 'auto', busy: false, card: false, retake: null, adjOpen: false, layout: { size: 'auto', orient: 'auto', fit: 'fit' } };
 const WHOLE = () => [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }], ADJ = () => ({ bright: 0, contrast: 0, sharp: 1, shadows: true });
 /** What the Worker needs to render a page: its own corners/mode/turns/adjustments plus the shared page layout. */
 const optsOf = (p, max) => ({ corners: p.corners, found: p.found, mode: p.mode, turns: p.turns, max, ...p.adj, ...S.layout });
@@ -76,12 +76,12 @@ export async function polishOpen(pdf) {
   S.i = 0; S.view = 'edit';
 }
 /** Home tiles: "Polish a document" (PDF or pictures; photos are straightened) and "Pictures to PDF" (kept exactly as they are). Returns true when something was added. */
-export async function importFlow(kind) {
-  const files = await pickFiles({ accept: kind === 'pics' ? 'image/*' : 'application/pdf,image/*', multiple: true }); if (!files.length) return false;
-  reset(); S.busy = true; let n = 0; try { n = await addFiles(files, kind === 'pics' ? { exact: true, mode: 'photo' } : {}); } finally { S.busy = false; }
+export async function importFlow(kind) { return importFiles(kind, await pickFiles({ accept: kind === 'pics' ? 'image/*' : 'application/pdf,image/*', multiple: true })); }
+export async function importFiles(kind, files) {
+  if (!files.length) return false; reset(); S.busy = true; let n = 0; try { n = await addFiles(files, kind === 'pics' ? { exact: true, mode: 'photo' } : {}); } finally { S.busy = false; }
   if (!n) return false; S.i = 0; S.view = 'edit'; if (kind === 'pics') S.layout = { size: 'a4', orient: 'auto', fit: 'fit' }; return true;
 }
-function reset() { for (const q of S.pages) { URL.revokeObjectURL(q.prevUrl); URL.revokeObjectURL(q.viewUrl); } S.pages = []; S.i = 0; S.retake = null; cache = NONE; S.layout = { size: 'auto', orient: 'auto', fit: 'fit' }; }
+function reset() { for (const q of S.pages) { URL.revokeObjectURL(q.prevUrl); URL.revokeObjectURL(q.viewUrl); } S.pages = []; S.i = 0; S.retake = null; S.card = false; cache = NONE; S.layout = { size: 'auto', orient: 'auto', fit: 'fit' }; }
 
 // ---------- live camera ----------
 function stopCam() { if (timer) clearTimeout(timer); timer = null; if (stream) stream.getTracks().forEach((x) => x.stop()); stream = null; }
@@ -148,7 +148,7 @@ function edit() {
     h('div', { class: 'scan-tools' }, tool('update', 'sc.rotR', turn(1)), tool('update', 'sc.rotL', turn(-1), true), tool('camera', 'sc.retake', () => { S.retake = S.i; cam(); }), tool('trash', 'sc.del', remove), tool('plus', 'sc.add', () => { S.retake = null; cam(); }), S.i > 0 && tool('update', 'sc.earlier', () => move(-1)), S.i < S.pages.length - 1 && tool('update', 'sc.later', () => move(1))),
     quality(p, adv, tips, fixable, busy), adjustPanel(p, busy),
     h('p', { class: 'muted' }, t('sc.mode')), modes, S.pages.length > 1 && h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: all }, t('sc.allMode')),
-    strip, h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => save('pdf') }, icon('save'), t('sc.savePdf')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => save('png') }, icon('image'), t('sc.savePng')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: text }, icon('text'), t('sc.saveText'))));
+    strip, h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => save('pdf') }, icon('save'), t('sc.savePdf')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => save('png') }, icon('image'), t('sc.savePng')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => save('search') }, icon('search'), t('v.searchable')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: text }, icon('text'), t('sc.saveText'))));
 }
 /** How good the scan is, what to do about it, and a one-tap automatic improvement. */
 function quality(p, adv, tips, fixable, busy) {
@@ -167,6 +167,8 @@ function adjustPanel(p, busy) {
   const shadows = h('input', { type: 'checkbox', id: 'sc-shadows' }); shadows.checked = p.adj.shadows; shadows.addEventListener('change', () => { p.adj.shadows = shadows.checked; busy(async () => { await previewOf(p); }); });
   const d = h('details', { class: 'adj' }, h('summary', null, t('sc.adjust')), sel('size', Object.keys(PAGE_SIZES)), sel('orient', ORIENTS), sel('fit', FITS), range('bright', -50, 50, 5), range('contrast', -50, 50, 5), range('sharp', 0, 2, 0.2),
     h('label', { class: 'check' }, shadows, h('span', null, t('sc.shadows'))), S.pages.length > 1 && h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => busy(async () => { for (const q of S.pages) { q.adj = { ...p.adj }; if (q !== p) await previewOf(q); } cache = NONE; }) }, t('sc.applyAll')));
+  const presets = h('div', { class: 'presets', role: 'group', 'aria-label': t('sc.preset') }, ...[...Object.keys(PRESETS), 'reset'].map((k) => h('button', { class: 'chip', type: 'button', onclick: () => busy(async () => { const x = PRESETS[k]; p.mode = x ? x.mode : 'auto'; p.adj = x ? { ...x.adj } : ADJ(); p.fixed = false; await previewOf(p); }) }, t(`sc.preset.${k}`))));
+  d.prepend(presets); d.append(...(S.pages.length === 2 ? [h('label', { class: 'check' }, h('input', { type: 'checkbox', id: 'sc-card', checked: S.card || null, onchange: (e) => { S.card = e.target.checked; } }), h('span', null, t('sc.card')))] : []));
   d.open = S.adjOpen; d.addEventListener('toggle', () => { S.adjOpen = d.open; }); return d;
 }
 /** Source photo with the detected outline and four draggable corners (also movable with the arrow keys). */
@@ -193,12 +195,15 @@ function text() {
   ocrFlow(t('sc.title'), async () => { const out = []; for (const pg of pages) { const src = await decodeImage(pg.blob, 2400), r = await runScan('scan', src, { corners: pg.corners, mode: 'bw', turns: pg.turns, max: 2000 }); out.push(await encodeImage(r, 'image/png')); } return out; });
 }
 function save(kind) {
-  const pages = S.pages.slice(), date = new Date().toISOString().slice(0, 10), ext = kind === 'png' ? 'png' : 'jpg', layout = { ...S.layout };
+  const pages = S.pages.slice(), date = new Date().toISOString().slice(0, 10), ext = kind === 'png' ? 'png' : 'jpg', layout = { ...S.layout }, card = S.card && S.pages.length === 2;
   run(t('sc.saving'), async (progress) => {
-    const out = [];
-    for (let i = 0; i < pages.length; i++) {
-      progress(i, pages.length + 1); const pg = pages[i], src = await decodeImage(pg.blob, 3200), r = await runScan('scan', src, { ...optsOf(pg, 2600), ...layout });
-      const b = await encodeImage(r, kind === 'png' ? 'image/png' : 'image/jpeg', 0.85); out.push({ name: `scan-${i + 1}.${ext}`, bytes: new Uint8Array(await b.arrayBuffer()), type: kind === 'png' ? 'image/png' : 'image/jpeg', page: r.page });
+    let res = [];
+    for (let i = 0; i < pages.length; i++) { progress(i, pages.length + 1); const pg = pages[i], src = await decodeImage(pg.blob, 3200); res.push(await runScan('scan', src, { ...optsOf(pg, 2600), ...layout })); }
+    if (card && res.length === 2) res = [stackTwo(res[0], res[1])];
+    const out = []; for (const [i, r] of res.entries()) { const b = await encodeImage(r, kind === 'png' ? 'image/png' : 'image/jpeg', 0.85); out.push({ name: `scan-${i + 1}.${ext}`, bytes: new Uint8Array(await b.arrayBuffer()), type: kind === 'png' ? 'image/png' : 'image/jpeg', page: r.page, w: r.w, h: r.h }); }
+    if (kind === 'search') {
+      const { recognize } = await import('../convert/ocr.js'), { searchablePdf } = await import('../pdf/searchable.js'), ocr = await recognize(out.map((o) => new Blob([o.bytes], { type: o.type })), { detail: true, langs: getLanguage() === 'he' ? 'heb+eng' : 'eng+heb', onProgress: (i, m) => progress(i, m + 1) });
+      return { bytes: await searchablePdf(out.map((o, i) => ({ ...o, words: ocr[i].words }))), name: `scan-${date}-searchable.pdf`, mime: 'application/pdf' };
     }
     progress(pages.length, pages.length + 1); buzz('ok');
     if (kind === 'pdf') return { bytes: await imagesToPdf(out), name: `scan-${date}.pdf`, mime: 'application/pdf' };

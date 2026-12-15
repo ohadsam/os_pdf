@@ -8,6 +8,25 @@ import { buzz } from '../haptic.js';
 import { runningVersion } from '../update.js';
 import { manualCheck } from './updateUi.js';
 import { go } from '../router.js';
+import { confirmSheet } from './sheet.js';
+import { getRecent, setRecent } from '../store.js';
+import { getTemplates } from '../templates.js';
+import { recentList, recentClear } from '../recent.js';
+/** What is stored on this device, whether to keep recent files, and a delete-everything button. */
+function privacy() {
+  const info = h('p', { class: 'muted', role: 'status' }, ''), prefs = () => { let n = 0; try { for (let i = 0; i < localStorage.length; i++) if (localStorage.key(i).startsWith('pdfos.')) n++; } catch { /* blocked */ } return n; };
+  const refresh = async () => { const rec = await recentList(); let seal = false; try { seal = ((await indexedDB.databases?.()) || []).some((d) => d.name === 'pdfos-seal'); } catch { /* old browser */ }
+    info.textContent = t('set.stored', { prefs: prefs(), tpl: getTemplates().length, rec: rec.length, seal: seal ? t('set.sealKey') : '' }); };
+  refresh();
+  const wipe = async () => {
+    if (!(await confirmSheet({ title: t('set.wipeQ'), text: t('set.wipeText'), ok: t('set.wipeAll'), cancel: t('cancel'), danger: true }))) return;
+    await recentClear(); try { indexedDB.deleteDatabase('pdfos-seal'); } catch { /* none */ } try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('pdfos.')) ks.push(k); } ks.forEach((k) => localStorage.removeItem(k)); } catch { /* blocked */ }
+    toast(t('set.wiped')); setTimeout(() => location.reload(), 600);
+  };
+  return h('details', { class: 'sec' }, h('summary', null, icon('shield'), t('set.privacy')), h('div', null, h('label', { class: 'row', for: 'recent' }, h('input', { type: 'checkbox', id: 'recent', checked: getRecent() || null, onchange: async (e) => { setRecent(e.target.checked); if (!e.target.checked) await recentClear(); refresh(); } }), t('set.recent')), h('p', { class: 'muted' }, t('set.recentHint')), info,
+    h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: async () => { await recentClear(); toast(t('set.cleared')); refresh(); } }, t('set.clearRecent')), h('button', { class: 'btn btn-danger', type: 'button', onclick: wipe }, icon('trash'), t('set.wipeAll'))),
+    h('h3', null, t('set.shortcuts')), h('dl', { class: 'kv' }, ...[['Ctrl+O', 'set.scOpen'], ['Ctrl+P', 'set.scPrint'], ['Ctrl+F', 'set.scFind'], ['+  /  -', 'set.scZoom']].flatMap(([k, d]) => [h('dt', { class: 'ltr' }, h('kbd', null, k)), h('dd', null, t(d))]))));
+}
 export function settingsPage(main, { applyTheme, rerender }) {
   const msg = h('p', { class: 'muted', role: 'status' }, t('upd.version', { v: runningVersion() }));
   const seg = (items, cur, on) => h('div', { class: 'seg', role: 'radiogroup' }, ...items.map(([v, label]) => h('button', { class: `chip${cur === v ? ' on' : ''}`, type: 'button', role: 'radio', 'aria-checked': String(cur === v), onclick: () => on(v) }, label)));
@@ -19,6 +38,7 @@ export function settingsPage(main, { applyTheme, rerender }) {
     h('details', { class: 'sec' }, h('summary', null, icon('sun'), t('set.theme'), h('span', { class: 'muted' }, ` - ${t(`theme.${getTheme()}`)}`)), h('div', null, seg([['auto', t('theme.auto')], ['light', t('theme.light')], ['dark', t('theme.dark')]], getTheme(), (v) => { setTheme(v); applyTheme(); rerender(); }))),
     h('details', { class: 'sec' }, h('summary', null, icon('shield'), t('set.protect')), h('div', null, h('label', { class: 'row', for: 'safeopen' }, h('input', { type: 'checkbox', id: 'safeopen', checked: getSafeOpen() || null, onchange: (e) => setSafeOpen(e.target.checked) }), t('set.safeOpen')), h('p', { class: 'muted' }, t('set.safeOpenHint')))),
     h('details', { class: 'sec' }, h('summary', null, icon('sound'), t('set.feedback')), h('div', null, h('label', { class: 'row', for: 'haptics' }, h('input', { type: 'checkbox', id: 'haptics', checked: getHaptics() || null, onchange: (e) => { setHaptics(e.target.checked); buzz('ok'); } }), t('set.haptics')), h('p', { class: 'muted' }, t('set.hapticsHint')), isNative() && h('label', { class: 'row', for: 'lockset' }, h('input', { type: 'checkbox', id: 'lockset', checked: getLock() || null, onchange: (e) => setLock(e.target.checked) }), t('set.lock')), isNative() && h('p', { class: 'muted' }, t('set.lockHint')))),
+    privacy(),
     h('details', { class: 'sec' }, h('summary', null, icon('text'), t('set.comfort')), h('div', null, h('label', { class: 'row', for: 'bigtext' }, h('input', { type: 'checkbox', id: 'bigtext', checked: getTextSize() === 'large' || null, onchange: (e) => { setTextSize(e.target.checked ? 'large' : 'normal'); applyTheme(); } }), t('set.bigText')), h('label', { class: 'row', for: 'hicon' }, h('input', { type: 'checkbox', id: 'hicon', checked: getContrast() || null, onchange: (e) => { setContrast(e.target.checked); applyTheme(); } }), t('set.contrast')))),
     h('button', { class: 'tile', type: 'button', onclick: () => go('/templates') }, icon('stamp'), h('b', null, t('home.templates')), h('span', null, t('home.templatesHint'))),
     h('button', { class: 'tile', type: 'button', onclick: () => go('/about') }, icon('info'), h('b', null, t('nav.about')), h('span', null, t('about.hint')))));
