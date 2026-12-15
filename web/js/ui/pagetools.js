@@ -9,7 +9,7 @@ import { pagesToBlobs } from '../pdf/engine.js';
 import { stripMeta, cropPages, searchablePdf } from '../pdf/searchable.js';
 import { recognize } from '../convert/ocr.js';
 import { toast } from '../util.js';
-export const SHRINK = { medium: { width: 1240, quality: 0.7 }, strong: { width: 900, quality: 0.5 } };
+export const SHRINK = { light: { width: 1600, quality: 0.8 }, chat: { width: 1000, quality: 0.6 }, medium: { width: 1240, quality: 0.7 }, strong: { width: 900, quality: 0.5 } };
 export function stampSheet() {
   openSheet((close) => {
     const on = h('input', { type: 'checkbox', id: 'st-num', checked: true }), pos = h('select', { id: 'st-pos' }, ...POSITIONS.map((p) => h('option', { value: p, selected: p === 'bc' || null }, t(`st.pos.${p}`)))), fmt = h('select', { id: 'st-fmt' }, ...NUMBER_FORMATS.map((f) => h('option', { value: f }, numberText(f, 3, 12, getLanguage())))), start = h('input', { type: 'number', id: 'st-start', value: '1', min: '1', max: '9999', inputmode: 'numeric' });

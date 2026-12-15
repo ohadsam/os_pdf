@@ -12,7 +12,7 @@ import { readPptx } from '../../web/js/convert/pptx.js';
 import { parseXml } from '../../web/js/convert/xml.js';
 import { parseMd } from '../../web/js/convert/markdown.js';
 import { parseCsv } from '../../web/js/convert/csv.js';
-import { scanRisks } from '../../web/js/pdf/risk.js';
+import { scanRisksDeep, scanRisks } from '../../web/js/pdf/risk.js';
 const fx = (n) => new Uint8Array(readFileSync(new URL(`../fixtures/${n}`, import.meta.url)));
 const rng = (seed) => () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
 function mutate(b, r) {
@@ -43,4 +43,12 @@ test('fuzz: zip container, XML, markdown, csv and the PDF risk scan survive garb
 test('deeply nested or huge inputs are refused fast', () => {
   assert.throws(() => parseXml('<a>'.repeat(5000)), /too-deep/);
   const t0 = Date.now(); parseMd('*'.repeat(3e5)); parseMd('`'.repeat(3e5)); parseMd('> '.repeat(1e5)); assert.ok(Date.now() - t0 < 3000);
+});
+
+test('deep risk scan finds names hidden in a compressed stream', async () => {
+  const zlib = await import('node:zlib'), body = zlib.deflateSync(Buffer.from('<< /S /JavaScript /JS (app.alert(1)) >>')),
+    pdf = Buffer.concat([Buffer.from('%PDF-1.5\n1 0 obj\n<< /Type /ObjStm /Filter /FlateDecode /Length ' + body.length + ' >>\nstream\n'), body, Buffer.from('\nendstream\nendobj\n')]);
+  assert.equal(scanRisks(new Uint8Array(pdf)).js, false);
+  assert.equal((await scanRisksDeep(new Uint8Array(pdf))).js, true);
+  assert.equal((await scanRisksDeep(fx('sample.pdf'))).any, false);
 });

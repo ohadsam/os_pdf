@@ -11,7 +11,7 @@ import { pageSizes } from '../pdf/engine.js';
 import { go } from '../router.js';
 import { printSheet } from './print.js';
 import { mountSidebar } from './sidebar.js';
-import { scanRisks } from '../pdf/risk.js';
+import { scanRisks, scanRisksDeep } from '../pdf/risk.js';
 import { stampSheet, shrinkSheet, cropSheet, metaFlow, searchableFlow } from './pagetools.js';
 import { getNight, setNight } from '../store.js';
 import { markHits } from './hits.js';
@@ -35,8 +35,10 @@ export async function viewerPage(main) {
   host.classList.toggle('night', getNight());
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
   unmountViewer(); side = mountSidebar({ host, pdf: cur.pdf, count: cur.sizes.length, goto: (n) => mounted?.scrollTo(n), onToggle: (on) => bar.querySelector('[data-role=nav]')?.setAttribute('aria-pressed', String(on)) });
-  const risk = scanRisks(cur.bytes), why = [risk.js && t('risk.js'), risk.launch && t('risk.launch'), risk.embedded && t('risk.embedded')].filter(Boolean);
-  setChildren(main, h('h1', { class: 'sr-only' }, cur.name), bar, why.length ? h('div', { class: 'risk', role: 'status' }, icon('shield'), h('span', { class: 'grow' }, t('risk.title'), ' ', why.join(' · ')), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => run(t('v.making'), (p) => safeCopy(cur.pdf, cur.name, p), true) }, t('v.safe'))) : null, side.el, indWrap);
+  const riskBar = (risk) => { const why = [risk.js && t('risk.js'), risk.launch && t('risk.launch'), risk.embedded && t('risk.embedded')].filter(Boolean); return why.length ? h('div', { class: 'risk', role: 'status' }, icon('shield'), h('span', { class: 'grow' }, t('risk.title'), ' ', why.join(' · ')), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => run(t('v.making'), (p) => safeCopy(cur.pdf, cur.name, p), true) }, t('v.safe'))) : null; };
+  const quick = riskBar(scanRisks(cur.bytes)), doc0 = cur.bytes;
+  setChildren(main, h('h1', { class: 'sr-only' }, cur.name), bar, quick, side.el, indWrap);
+  if (!quick) scanRisksDeep(doc0).then((r) => { const b = r.any && cur.bytes === doc0 && riskBar(r); if (b) bar.after(b); }).catch(() => {});
   mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { shown = n; if (cur.recentId) { clearTimeout(pageTimer); const id = cur.recentId; pageTimer = setTimeout(() => recentPage(id, n), 800); } ind.textContent = `${n} / ${cur.sizes.length}`; side?.setPage(n); } });
   ind.textContent = `1 / ${cur.sizes.length}`; if (cur.find) markHits(mounted, cur.pdf, cur.sizes, cur.find); if (cur.jump) { const n = cur.jump; cur.jump = 0; setTimeout(() => mounted?.scrollTo(n), 120); } announce(t('v.opened', { name: cur.name, n: cur.sizes.length }));
   function zoom(d) { const z = mounted.setZoom(mounted.zoom + d); toast(`${Math.round(z * 100)}%`); }

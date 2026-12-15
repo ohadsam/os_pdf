@@ -1,5 +1,19 @@
 [
   {
+    "v": "0.6.1",
+    "date": "2026-12-15",
+    "en": [
+      "Safety check now also looks inside compressed parts of a PDF, so hidden scripts are found too.",
+      "Smaller file: two new levels - Light (almost no visible change) and For WhatsApp and e-mail.",
+      "Scanner: swipe sideways on the page to move between pages."
+    ],
+    "he": [
+      "בדיקת הבטיחות מציצה עכשיו גם לתוך חלקים דחוסים בקובץ, כך שסקריפטים נסתרים נמצאים גם הם.",
+      "קובץ קטן יותר: שתי רמות חדשות - קל (כמעט בלי שינוי לעין) ולוואטסאפ ולמייל.",
+      "בסורק: החלקה הצידה על העמוד עוברת בין עמודים."
+    ]
+  },
+  {
     "v": "0.6.0",
     "date": "2026-12-15",
     "en": [

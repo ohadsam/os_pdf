@@ -136,7 +136,7 @@ function edit() {
   const busy = async (fn) => { if (S.busy) return; S.busy = true; try { await fn(); } catch (e) { if (e.message !== 'cancelled') toast(t('err.broken')); } finally { S.busy = false; if (alive && S.view === 'edit') edit(); } };
   const tabs = h('div', { class: 'seg', role: 'group', 'aria-label': t('sc.title') }, ...['result', 'edges'].map((k) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.tab === k), onclick: () => { S.tab = k; edit(); } }, t(`sc.${k}`))));
   const adv = advice(p.q, p.q?.px), tips = adv.tips.filter((k) => !(p.fixed && FIXABLE.includes(k))), fixable = !p.fixed && adv.tips.some((k) => FIXABLE.includes(k)) || (!p.fixed && !p.found && !p.exact);
-  const stage = S.tab === 'edges' ? edges(p, busy) : h('div', { class: 'scan-stage' }, h('img', { class: 'scan-img', src: p.prevUrl, alt: t('sc.page', { n: S.i + 1, m: S.pages.length }) }));
+  const stage = S.tab === 'edges' ? edges(p, busy) : swipeable(h('div', { class: 'scan-stage' }, h('img', { class: 'scan-img', draggable: 'false', src: p.prevUrl, alt: t('sc.page', { n: S.i + 1, m: S.pages.length }) })));
   const tool = (ic, key, fn, flip) => h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: fn }, icon(ic, flip ? 'flip-rtl' : ''), h('span', null, t(key)));
   const turn = (d) => () => busy(async () => { p.turns = (p.turns + d + 4) % 4; await previewOf(p); });
   const modes = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': t('sc.mode') }, ...SCAN_MODES.map((m) => h('button', { class: `chip${p.mode === m ? ' on' : ''}`, type: 'button', role: 'radio', 'aria-checked': String(p.mode === m), onclick: () => busy(async () => { p.mode = m; S.mode = m; await previewOf(p); }) }, t(`sc.mode.${m}`))));
@@ -149,6 +149,17 @@ function edit() {
     quality(p, adv, tips, fixable, busy), adjustPanel(p, busy),
     h('p', { class: 'muted' }, t('sc.mode')), modes, S.pages.length > 1 && h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: all }, t('sc.allMode')),
     strip, h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => save('pdf') }, icon('save'), t('sc.savePdf')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => save('png') }, icon('image'), t('sc.savePng')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => save('search') }, icon('search'), t('v.searchable')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: text }, icon('text'), t('sc.saveText'))));
+}
+/** A sideways swipe on the picture moves to the neighbouring page (direction follows the reading direction); the thumbnails and buttons remain for everyone else. */
+function swipeable(stage) {
+  let x0 = 0, y0 = 0;
+  stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
+  stage.addEventListener('pointerup', (e) => {
+    const dx = e.clientX - x0, dy = e.clientY - y0; if (Math.abs(dx) < 70 || Math.abs(dy) > 45 || S.busy) return;
+    const next = (dx < 0) !== (getComputedStyle(document.documentElement).direction === 'rtl'), n = S.i + (next ? 1 : -1);
+    if (n >= 0 && n < S.pages.length) { S.i = n; buzz('tap'); edit(); }
+  });
+  return stage;
 }
 /** How good the scan is, what to do about it, and a one-tap automatic improvement. */
 function quality(p, adv, tips, fixable, busy) {

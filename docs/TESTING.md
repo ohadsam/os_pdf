@@ -20,3 +20,6 @@ E2E `desktop`: default language/direction, translated skip link and menu label, 
 
 ## 0.6.0 tests
 Unit: `pdftools` (remove personal details, trim margins incl. rotated pages, OCR word shapes), `perf` (scanner maths time, first-load weight, precache size), `docscan` (two sides on one page). E2E: `convenience` (recent files, shortcuts, multi-picture drop, both sides, quick looks, privacy + delete-all) and `pdf tools` (clean copy, trimmed copy, searchable text layer Hebrew + English, writer templates); `ocr` now also reads the text layer of a real searchable copy.
+
+## 0.6.1 tests
+Unit: deep risk scan finds a name hidden in a deflated stream (and none in the clean sample). E2E `polish` step: a sideways swipe on the scanned page moves to the next page.

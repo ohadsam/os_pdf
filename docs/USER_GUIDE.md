@@ -42,3 +42,5 @@
 35. **Both sides on one page.** With exactly two scanned pages open Page size and adjustments -> Both sides on one page, then save.
 36. **Remove personal details / Trim margins.** Viewer -> More: new copies without author, title, software and dates, or with the margins trimmed (mm).
 37. **On a computer.** Ctrl+O open, Ctrl+P print, Ctrl+F search, + / - zoom; drop several pictures to make one PDF.
+
+38. **Scanner swipe and smaller-file levels.** Swipe sideways on a scanned page to change page; Smaller file now offers Light, For WhatsApp and e-mail, Smaller, Smallest.

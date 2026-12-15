@@ -139,3 +139,5 @@ html[data-text=large]{font-size:125%}
 @media (min-width:760px){.tiles{grid-template-columns:repeat(3,1fr)}}
 .presets{display:flex;gap:6px;flex-wrap:wrap}
 .ltr{direction:ltr;unicode-bidi:isolate}kbd{font:inherit;font-weight:700;background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+.scan-stage{touch-action:pan-y}
+.scan-img{-webkit-user-drag:none;user-select:none}
