@@ -85,6 +85,7 @@ const SHELL = [
   'js/pdf/save.js',
   'js/pdf/searchable.js',
   'js/pdf/stamp.js',
+  'js/pdf/textedit.js',
   'js/pdf/textlayout.js',
   'js/pdf/vendor.js',
   'js/recent.js',

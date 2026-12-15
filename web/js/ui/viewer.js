@@ -57,6 +57,7 @@ export async function viewerPage(main) {
         row('convert', t('cmp.title'), t('cmp.hint'), () => { close(); go('/compare'); }),
         row('copy', t('o.title'), t('o.hint'), () => { close(); go('/organize'); }),
         row('stamp', t('st.title'), t('st.hint'), () => { close(); stampSheet(); }),
+        row('fEdit', t('e.origText'), t('e.origHint'), () => { close(); cur.origEdit = true; go('/edit'); }),
         row('download', t('cp.title'), t('cp.hint'), () => { close(); shrinkSheet(); }),
         row('x', t('v.close'), t('v.closeHint'), () => { close(); closeDoc(); go('/'); })),
       h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close'))], { label: t('v.more') });

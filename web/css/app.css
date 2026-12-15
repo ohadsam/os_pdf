@@ -146,3 +146,4 @@ html[data-text=large]{font-size:125%}
 .tb.sm{min-inline-size:44px;min-block-size:44px;padding:4px}.tb.sm svg{inline-size:22px;block-size:22px}
 .swatches{display:flex;flex-wrap:wrap;gap:10px;margin-block:8px}.swatch.big{inline-size:44px;block-size:44px;border-radius:50%;border:2px solid var(--line)}
 .md-pb{border:0;border-block-start:2px dashed var(--line);margin-block:16px;position:relative}
+.tbox{position:absolute;z-index:1;padding:0;border:1px dashed var(--accent);border-radius:3px;background:rgba(15,107,138,.10);cursor:text;min-block-size:10px}.tbox:hover,.tbox:focus-visible{background:rgba(15,107,138,.28)}.it{z-index:2}

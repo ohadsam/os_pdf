@@ -22,3 +22,17 @@ test('wordsOf: flat words or nested blocks, low confidence and blanks dropped', 
   assert.deepEqual(wordsOf({ words: [w, { ...w, text: ' ' }, { ...w, confidence: 10 }] }), [{ text: 'שלום', x0: 1, y0: 2, x1: 30, y1: 20 }]);
   assert.equal(wordsOf({ blocks: [{ paragraphs: [{ lines: [{ words: [w] }] }] }] }).length, 1);
 });
+
+test('original-text editing maths: lines, colours, replacement item', async () => {
+  const { groupLines, sampleColors, replacementItem } = await import('../../web/js/pdf/textedit.js');
+  const p = (str, x, y, w, h = 10) => ({ str, x, y, w, h, page: 1 });
+  const lines = groupLines([p('World', 60, 100, 30), p('Hello', 10, 100, 40), p('Next row', 10, 120, 50), p('far away', 300, 100, 40)]);
+  assert.deepEqual(lines.map((l) => l.str), ['Hello World', 'far away', 'Next row']); // same baseline joins, a wide gap starts a new box, rows go top to bottom
+  const he = groupLines([p('עולם', 10, 50, 30), p('שלום', 45, 50, 30)])[0]; assert.equal(he.str, 'שלום עולם'); assert.equal(he.rtl, true); // rightmost piece first
+  const px = new Uint8ClampedArray(40 * 4); for (let i = 0; i < 40; i++) { const dark = i % 8 === 0; px.set(dark ? [20, 30, 40, 255] : [250, 240, 200, 255], i * 4); }
+  const c = sampleColors(px, 40, 1); assert.equal(c.bg, '#faf0c8'); assert.equal(c.fg, '#141e28');
+  assert.equal(sampleColors(new Uint8ClampedArray(16).fill(255), 4, 1).fg, '#111111'); // blank patch: dark text on a light background
+  let n = 0; const it = replacementItem({ str: 'שלום', x: 400, w: 100, h: 12, base: 100, y: 88, rtl: true, page: 2 }, 'חדש', { w: 600, h: 800 }, { bg: '#ffffff', fg: '#000000' }, () => `i${++n}`);
+  assert.equal(it.page, 2); assert.equal(it.align, 'right'); assert.ok(Math.abs(it.x + it.w - 500 / 600) < 1e-9); assert.ok(it.w > 100 / 600 && it.orig && it.bg === '#ffffff'); // keeps the right edge, may grow to the left
+  const en = replacementItem({ str: 'Hi', x: 60, w: 30, h: 10, base: 100, y: 90, rtl: false, page: 1 }, 'Hello', { w: 600, h: 800 }, { bg: '#fff', fg: '#000' }, () => 'x'); assert.equal(en.x, 0.1); assert.equal(en.align, 'left');
+});

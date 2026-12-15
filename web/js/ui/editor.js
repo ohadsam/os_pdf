@@ -5,7 +5,7 @@ import { t, getLanguage } from '../i18n.js';
 import { icon } from '../icons.js';
 import { cur } from '../doc.js';
 import { mountPages } from './pages.js';
-import { openSheet } from './sheet.js';
+import { openSheet, confirmSheet } from './sheet.js';
 import { signatureSheet } from './signpad.js';
 import { resultSheet } from './shareSheet.js';
 import { run } from './viewer.js';
@@ -27,24 +27,26 @@ import { go } from '../router.js';
 import { baseName } from '../util.js';
 import { markSheet, attachMarks, renderMark } from './marks.js';
 import { flattenPages } from '../pdf/redact.js';
+import { groupLines, sampleColors, replacementItem } from '../pdf/textedit.js';
 const FIELDS = [...FIELD_KINDS.filter((k) => k !== 'signature'), 'other'];
-let signMode = false, fields = [], markTool = null, mounted = null, sel = null, tapDown = null, visible = 1, hist = [], sugs = [], overlays = new Map(), els = new Map(), bar = null, cleanup = [];
+let origOn = false, origLines = new Map(), signMode = false, fields = [], markTool = null, mounted = null, sel = null, tapDown = null, visible = 1, hist = [], sugs = [], overlays = new Map(), els = new Map(), bar = null, cleanup = [];
 const uid = () => Math.random().toString(36).slice(2, 9);
-export function unmountEditor() { markTool = null; mounted?.destroy(); mounted = null; sel = null; sugs = []; fields = []; overlays = new Map(); els = new Map(); bar?.remove(); bar = null; cleanup.forEach((f) => f()); cleanup = []; }
+export function unmountEditor() { origOn = false; origLines = new Map(); markTool = null; mounted?.destroy(); mounted = null; sel = null; sugs = []; fields = []; overlays = new Map(); els = new Map(); bar?.remove(); bar = null; cleanup.forEach((f) => f()); cleanup = []; }
 const snap = () => { hist.push(cur.items.map((i) => ({ ...i }))); if (hist.length > 40) hist.shift(); };
 export async function editorPage(main) {
   if (!cur.pdf) { go('/'); return; }
   main.classList.add('wide'); hist = []; sel = null; sugs = [];
   const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), tools = h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('e.tools') },
     tb('back', t('back'), () => go('/view'), 'flip-rtl'), h('span', { class: 'tb-sep' }),
-    tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill), tb('edit', t('m.title'), pickMark, '', false, 'mark'),
+    tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
     h('span', { class: 'tb-sep' }), tb('undo', t('e.undo'), undo), tb('save', t('e.save'), save, '', true));
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), tools, host, h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind));
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
   mounted?.destroy(); overlays = new Map(); els = new Map();
   mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { visible = n; ind.textContent = `${n} / ${cur.sizes.length}`; }, overlay: (n) => { const o = h('div', { class: 'ovl' }); attachMarks(o, n, () => markTool, (it) => { const m = { id: uid(), ...it }; snap(); cur.items.push(m); draw(m); }); o.addEventListener('pointerdown', (e) => { if (e.target !== o) return; tapDown = { x: e.clientX, y: e.clientY, had: !!sel }; select(null); });
-      o.addEventListener('pointerup', (e) => { const d = tapDown; tapDown = null; if (!d || e.target !== o || d.had || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return; const r = o.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height; if (signMode) signHere(n, fx, fy); else placeHere(n, fx, fy); }); overlays.set(n, o); return o; } });
+      o.addEventListener('pointerup', (e) => { const d = tapDown; tapDown = null; if (!d || e.target !== o || d.had || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return; const r = o.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height; if (signMode) signHere(n, fx, fy); else placeHere(n, fx, fy); }); overlays.set(n, o); if (origOn) showBoxes(n); return o; } });
   cur.items.forEach(draw); ind.textContent = `1 / ${cur.sizes.length}`; announce(t('e.hint'));
+  if (cur.origEdit) { cur.origEdit = false; toggleOrig(); } // "Edit original text" from the viewer's More menu
   if (cur.signFlow) { cur.signFlow = false; signMode = true; toast(t('sf.tap')); } // "Sign and send" from Home: the next tap on the page puts the signature there
   loadFields(cur.pdf, cur.bytes).then((fs) => { fields = fs; fs.forEach((f) => { f.el = fieldEl(f, () => cur.form[f.name], (v) => { cur.form[f.name] = v; }); overlays.get(f.page)?.append(f.el); }); if (fs.length) toast(t('e.formHint', { n: new Set(fs.map((f) => f.name)).size })); }).catch(() => {});
   const key = (e) => { if (!sel || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const it = item(sel), d = e.shiftKey ? 0.02 : 0.005;
@@ -71,7 +73,7 @@ function place(it) {
   if (it.kind === 'mark') { renderMark(el, it); return; }
   if (it.kind === 'text') {
     const tx = el.querySelector('.tx') || el.insertBefore(h('div', { class: 'tx' }), el.firstChild);
-    el.style.fontSize = `${(it.size / s.w) * 100}cqw`; el.style.color = it.color; el.style.fontWeight = it.bold ? '700' : '400'; el.style.fontStyle = it.italic ? 'italic' : 'normal'; el.style.textAlign = it.align && it.align !== 'auto' ? it.align : 'start'; el.style.inlineSize = it.w > 0 ? `${it.w * 100}%` : 'max-content';
+    el.style.fontSize = `${(it.size / s.w) * 100}cqw`; el.style.color = it.color; el.style.fontWeight = it.bold ? '700' : '400'; el.style.fontStyle = it.italic ? 'italic' : 'normal'; el.style.textAlign = it.align && it.align !== 'auto' ? it.align : 'start'; el.style.inlineSize = it.w > 0 ? `${it.w * 100}%` : 'max-content'; el.style.background = it.bg || ''; el.style.textDecoration = [it.underline && 'underline', it.strike && 'line-through'].filter(Boolean).join(' ') || 'none';
     if (el._txt !== it.text) { el._txt = it.text; tx.replaceChildren(...String(it.text).split('\n').map((l) => h('div', { dir: 'auto' }, l || '​'))); } // each line picks its own direction: Hebrew lines start on the right
     el.setAttribute('aria-label', `${t('e.text')}: ${it.text}`);
   } else { el.style.width = `${it.w * 100}%`; if (!el.querySelector('img')) el.prepend(h('img', { src: it.src, alt: t('e.image') })); }
@@ -84,6 +86,23 @@ function select(id, formatting = false) {
     : h('div', { class: 'itbar', role: 'toolbar', 'aria-label': t('e.selected') }, txt && b('edit', t('e.editText'), editText), txt && b('style', t('e.format'), () => select(id, true)), !txt && !mk && b('minus', t('e.smaller'), () => resize(-1)), !txt && !mk && b('plus', t('e.bigger'), () => resize(1)),
       b('file', t('e.copy'), copy), !mk && b('bookmark', t('e.saveTpl'), saveTemplate), b('trash', t('e.delete'), remove), b('check', t('e.done'), () => select(null)));
   $('#app').append(bar);
+}
+/** "Edit original text": every line of text on the pages becomes tappable; a tap opens its text for changing. The change is a patch in the page's own colours with the new text on it. */
+function toggleOrig() {
+  origOn = !origOn; $('[data-role=orig]')?.setAttribute('aria-pressed', String(origOn)); $('[data-role=orig]')?.classList.toggle('on', origOn);
+  if (origOn) { toast(t('e.origOn')); overlays.forEach((_, n) => showBoxes(n)); } else document.querySelectorAll('.tbox').forEach((b) => b.remove());
+}
+async function showBoxes(n) {
+  const ov = overlays.get(n); if (!ov || ov.querySelector('.tbox')) return; let ls = origLines.get(n);
+  if (!ls) { try { ls = groupLines(await textItems(cur.pdf, [n])); } catch { ls = []; } origLines.set(n, ls); }
+  if (!origOn || !ov.isConnected || ov.querySelector('.tbox')) return; const s = sizeOf(n);
+  for (const l of ls) { const b = h('button', { class: 'tbox', type: 'button', 'aria-label': `${t('e.editThis')}: ${l.str.slice(0, 60)}` }); b.style.left = `${(l.x / s.w) * 100}%`; b.style.top = `${(l.y / s.h) * 100}%`; b.style.width = `${(l.w / s.w) * 100}%`; b.style.height = `${((l.h * 1.25) / s.h) * 100}%`; b.addEventListener('click', (e) => { e.stopPropagation(); editOrig(l, ov); }); ov.append(b); }
+  if (!ls.length && n === visible) toast(t('e.origNone'));
+}
+async function editOrig(l, ov) {
+  const s = sizeOf(l.page), cv = ov.parentElement?.querySelector('canvas'); let colors = { bg: '#ffffff', fg: '#111111' };
+  if (cv && cv.width) { const k = cv.width / s.w, x0 = Math.max(0, Math.floor((l.x - 2) * k)), y0 = Math.max(0, Math.floor((l.y - 1) * k)), w = Math.min(cv.width - x0, Math.ceil((l.w + 4) * k)), hh = Math.min(cv.height - y0, Math.ceil(l.h * 1.3 * k)); if (w > 0 && hh > 0) try { colors = sampleColors(cv.getContext('2d').getImageData(x0, y0, w, hh).data, w, hh); } catch { /* keep the defaults */ } }
+  const v = await textSheet(l.str); if (v == null) return; addItem(replacementItem(l, v, s, colors, uid));
 }
 /** The round handle at the bottom corner: drag to change the width (a picture keeps its shape; a text box wraps inside it). */
 function addGrip(it, el) {
@@ -190,10 +209,12 @@ async function save() {
   const hasForm = Object.keys(cur.form).length > 0;
   if (!cur.items.length && !hasForm) { toast(t('e.nothingToSave')); return; }
   select(null);
+  const origPages = new Set(cur.items.filter((i) => i.orig).map((i) => i.page)); let flat = false;
+  if (origPages.size) flat = await confirmSheet({ title: t('e.flatTitle'), text: t('e.flatText'), ok: t('e.flatYes'), cancel: t('e.flatNo') });
   const job = async () => {
     const items = cur.items.map((i) => ({ ...i })), base = hasForm ? await fillForm(cur.bytes, cur.form) : cur.bytes; // real form fields first, then the person's own additions on top
     let bytes = base; if (items.length) { try { bytes = await applyItems(base, items); } catch { if (hasForm) throw new Error('broken'); const safe = await safeCopy(cur.pdf, cur.name); bytes = await applyItems(safe.bytes, items); } } // encrypted/odd files: fall back to a rebuilt copy
-    const burn = new Set(items.filter((i) => i.kind === 'mark' && i.mark === 'redact').map((i) => i.page)); if (burn.size) bytes = await flattenPages(bytes, burn);
+    const burn = new Set(items.filter((i) => i.kind === 'mark' && i.mark === 'redact').map((i) => i.page)); if (flat) origPages.forEach((n) => burn.add(n)); if (burn.size) bytes = await flattenPages(bytes, burn);
     return { bytes, name: outName(cur.name, items, hasForm), mime: 'application/pdf' };
   };
   await run(t('e.saving'), job, true);

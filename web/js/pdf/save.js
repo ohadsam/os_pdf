@@ -19,9 +19,15 @@ export async function applyItems(bytes, items) {
     if (it.kind === 'text') {
       const size = it.size, [r, g, b] = rgbOf(it.color), font = await fontOf(it.bold, it.italic), has = sets.get(font) || sets.set(font, new Set(font.getCharacterSet())).get(font);
       const lay = layoutText(it, (s) => font.widthOfTextAtSize([...s].map((c) => (has.has(c.codePointAt(0)) ? c : '?')).join(''), size), sw);
+      const lh = lay.lineH; // patch behind the text (a replaced original line, or a highlight), underline and strike-through: thin rectangles turned like the text
+      const box = (ax, ay, aw, ah, col) => { const [x, y] = map(vx + ax, vy + ay + ah); pg.drawRectangle({ x, y, width: aw, height: ah, color: col, borderWidth: 0, rotate }); };
+      if (it.bg && /^#[0-9a-f]{6}$/i.test(it.bg)) { const [br, bgc, bb] = rgbOf(it.bg); box(0, 0, it.w > 0 ? it.w * sw : lay.width, lay.lines.length * lh + size * 0.1, rgb(br, bgc, bb)); }
       lay.lines.forEach((ln, i) => {
         const safe = [...ln.text].map((c) => (has.has(c.codePointAt(0)) ? c : '?')).join(''), [x, y] = map(vx + ln.x, vy + size * 0.97 + i * lay.lineH);
         if (safe.trim()) pg.drawText(safe, { x, y, size, font, color: rgb(r, g, b), rotate });
+        const lw = font.widthOfTextAtSize(safe, size), by = size * 0.97 + i * lay.lineH; // baseline of this line, from the box top
+        if (safe.trim() && it.underline) box(ln.x, by + size * 0.12, lw, Math.max(0.6, size / 16), rgb(r, g, b));
+        if (safe.trim() && it.strike) box(ln.x, by - size * 0.3, lw, Math.max(0.6, size / 16), rgb(r, g, b));
       });
     } else if (it.kind === 'mark') {
       const [r, g, b] = rgbOf(it.color), color = rgb(r, g, b), pw = it.w * sw, ph = it.h * sh;

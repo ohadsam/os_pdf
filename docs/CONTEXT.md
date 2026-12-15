@@ -47,3 +47,4 @@ Follow the release checklist for every change; docs current in the same change; 
 
 ## Next steps
 See `docs/ROADMAP.md`.
+- Editing (0.7.0): `web/js/pdf/textedit.js` (pure: group a page's text pieces into lines, sample background/text colour, build the replacement item) used by the editor's "Edit original text" mode (`ui/editor.js`); the writer's rich toolbar lives in `ui/compose.js` with the extra Markdown markers in `convert/markdown.js` (`++u++`, `==hl==`, `{color:#hex|x}`, `{size:N|x}`, `{hl:#hex|x}`, `{center} `, `{pagebreak}`).

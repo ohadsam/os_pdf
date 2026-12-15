@@ -47,7 +47,7 @@ await step('view: rejects a non-PDF named .pdf, and a corrupt PDF, with a friend
 });
 await step('edit: add text, signature, picture; drag; undo; save a new PDF with the text inside; original untouched', async () => {
   const p = await newPage({ lang: 'en' }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
-  await p.getByRole('button', { name: 'Text' }).click(); await p.locator('#txt-in').fill('Hello pdfOS שלום'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text');
+  await p.getByRole('button', { name: 'Text', exact: true }).click(); await p.locator('#txt-in').fill('Hello pdfOS שלום'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text');
   const before = await p.locator('.it.text').boundingBox(); const bx = before.x + 5, by = before.y + 5; await p.mouse.move(bx, by); await p.mouse.down(); await p.mouse.move(bx + 60, by + 90, { steps: 5 }); await p.mouse.up(); const after = await p.locator('.it.text').boundingBox(); if (Math.abs(after.y - before.y) < 40) throw new Error('drag did not move');
   await p.getByRole('button', { name: 'Style' }).click(); await p.getByRole('button', { name: 'Bigger' }).click(); await axe(p, 'editor format panel'); await p.getByRole('button', { name: 'Done' }).click(); await axe(p, 'editor with item');
   await p.getByRole('button', { name: 'Done' }).click(); await p.getByRole('button', { name: 'Signature' }).first().click(); const cv = p.locator('.sign-canvas'); const box = await cv.boundingBox(); await p.mouse.move(box.x + 40, box.y + 100); await p.mouse.down(); for (let i = 0; i < 30; i++) await p.mouse.move(box.x + 40 + i * 8, box.y + 100 + Math.sin(i / 3) * 40); await p.mouse.up(); await p.locator('[role=dialog]').getByRole('button', { name: 'Use' }).click(); await p.waitForSelector('.it.image');
@@ -67,7 +67,7 @@ await step('edit: saved templates + auto-fill finds Name/Phone/Email/Date/Signat
 });
 await step('edit: Hebrew text aligns right in the saved file, Latin left; style, resize handle, duplicate, save as template, tap to place', async () => {
   const p = await newPage({ lang: 'en' }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
-  await p.getByRole('button', { name: 'Text' }).click(); await p.locator('#txt-in').fill('Hello wide line here\nשלום עולם'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text');
+  await p.getByRole('button', { name: 'Text', exact: true }).click(); await p.locator('#txt-in').fill('Hello wide line here\nשלום עולם'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text');
   const dirs = await p.locator('.it.text .tx > div').evaluateAll((ds) => ds.map((d) => getComputedStyle(d).direction)); if (dirs.join() !== 'ltr,rtl') throw new Error(`line directions ${dirs}`);
   await p.getByRole('button', { name: 'Save', exact: true }).last().click(); await p.getByText('Your file is ready').waitFor({ timeout: 15000 });
   const f = await download(p, p.getByRole('button', { name: 'Download' }));
@@ -76,8 +76,8 @@ await step('edit: Hebrew text aligns right in the saved file, Latin left; style,
   const hx1 = Math.min(...heb.map((i) => i.x)), hx2 = Math.max(...heb.map((i) => i.x + i.w)); if (Math.abs(hx2 - (lat.x + lat.w)) > 4 || hx1 < lat.x + 20) throw new Error(`Hebrew line not right-aligned: lat ${lat.x}+${lat.w}, heb ${hx1}..${hx2}`);
   await p.keyboard.press('Escape'); await p.context().close();
   const q = await newPage({ lang: 'en' }); await openPdf(q); await q.getByRole('button', { name: 'Edit' }).first().click(); await q.waitForSelector('.ovl');
-  await q.getByRole('button', { name: 'Text' }).click(); await q.locator('#txt-in').fill('Boxed sample words go here'); await q.getByRole('button', { name: 'OK' }).click(); await q.waitForSelector('.it.text');
-  await q.getByRole('button', { name: 'Style' }).click(); await q.getByRole('button', { name: 'Bold' }).click(); await q.getByRole('button', { name: 'Right' }).click(); await q.getByRole('button', { name: 'Blue' }).click();
+  await q.getByRole('button', { name: 'Text', exact: true }).click(); await q.locator('#txt-in').fill('Boxed sample words go here'); await q.getByRole('button', { name: 'OK' }).click(); await q.waitForSelector('.it.text');
+  await q.getByRole('button', { name: 'Style' }).click(); await q.getByRole('button', { name: 'Bold' }).click(); await q.getByRole('button', { name: 'Right' }).click(); await q.getByRole('button', { name: 'Blue', exact: true }).click();
   const st = await q.locator('.it.text').evaluate((e) => [getComputedStyle(e).fontWeight, e.style.textAlign, e.style.color].join()); if (!/^700,right,/.test(st)) throw new Error(`style ${st}`);
   await q.getByRole('button', { name: 'Done' }).click();
   const g = await q.locator('.grip').boundingBox(); await q.mouse.move(g.x + 8, g.y + 8); await q.mouse.down(); await q.mouse.move(g.x - 60, g.y + 8, { steps: 4 }); await q.mouse.up(); if ((await q.locator('.it.text').evaluate((e) => e.style.inlineSize)) === 'max-content') throw new Error('the handle did not set a width');
@@ -85,14 +85,14 @@ await step('edit: Hebrew text aligns right in the saved file, Latin left; style,
   await q.getByRole('button', { name: 'Save as template' }).click(); await q.locator('#st-name').fill('My box'); await q.locator('#st-kind').selectOption('address'); await axe(q, 'save as template sheet'); await q.getByRole('button', { name: 'Save', exact: true }).last().click();
   const saved = await q.evaluate(() => JSON.parse(localStorage.getItem('pdfos.templates') || '[]')); const s0 = saved[0]; if (!s0 || s0.field !== 'address' || !s0.style?.bold || s0.style.align !== 'right') throw new Error(`template ${JSON.stringify(saved)}`);
   await q.getByRole('button', { name: 'Done' }).click(); const ob = await q.locator('.ovl').first().boundingBox(); await q.mouse.click(ob.x + ob.width * 0.4, ob.y + ob.height * 0.85);
-  await q.getByRole('heading', { name: 'What goes here?' }).waitFor(); await axe(q, 'place sheet'); await q.getByRole('button', { name: 'Text' }).last().click(); await q.locator('#txt-in').fill('Placed by tap'); await q.getByRole('button', { name: 'OK' }).click();
+  await q.getByRole('heading', { name: 'What goes here?' }).waitFor(); await axe(q, 'place sheet'); await q.getByRole('button', { name: 'Text', exact: true }).last().click(); await q.locator('#txt-in').fill('Placed by tap'); await q.getByRole('button', { name: 'OK' }).click();
   await q.waitForFunction(() => document.querySelectorAll('.it.text').length === 3); await q.context().close();
 });
 await step('edit: with NO templates auto-fill still suggests places and offers type / sign / picture; a generic "Label:" is found', async () => {
   const p = await newPage({ lang: 'en' }); await openPdf(p, 'form.pdf'); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
   await p.getByRole('button', { name: 'Auto-fill' }).click(); await p.getByText(/Found \d+ places/).waitFor({ timeout: 15000 }); if (await p.getByRole('button', { name: 'Fill all' }).count()) throw new Error('Fill all offered without templates');
   await p.getByRole('button', { name: 'I will fill them' }).click(); await p.locator('.sug').first().dispatchEvent('click'); await p.getByRole('heading').filter({ hasText: /./ }).first().waitFor();
-  for (const n of ['Text', 'Signature', 'Picture']) await p.getByRole('dialog').getByRole('button', { name: n }).waitFor(); await p.getByRole('dialog').getByRole('button', { name: 'Text' }).click(); await p.locator('#txt-in').fill('Typed here'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text');
+  for (const n of ['Text', 'Signature', 'Picture']) await p.getByRole('dialog').getByRole('button', { name: n }).waitFor(); await p.getByRole('dialog').getByRole('button', { name: 'Text', exact: true }).click(); await p.locator('#txt-in').fill('Typed here'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text');
   await p.context().close();
 });
 await step('convert to PDF: docx, doc, xlsx, xls, csv, png/jpg (merged) - each result opens as a PDF with its content', async () => {
@@ -351,6 +351,22 @@ await step('convenience: recent files + last page, desktop shortcuts, multi-pict
   const left = await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('pdfos.') && k !== 'pdfos.tour' && k !== 'pdfos.seenVersion' && k !== 'pdfos.lang')); if (left.length > 2) throw new Error(`still stored: ${left}`);
   await p.context().close();
 });
+await step('edit original text: tap a line, change it; saved copy has the new text; "remove for good" leaves no old text; formatting (underline, highlight) applies', async () => {
+  const textOf = (page, bytes) => page.evaluate(async (arr) => { const { openPdf, textItems } = await import('./js/pdf/engine.js'); const d = await openPdf(new Uint8Array(arr)); const t = (await textItems(d)).map((i) => i.str).join(' '); d.destroy(); return t; }, [...bytes]);
+  for (const keep of [true, false]) {
+    const p = await newPage({ lang: 'en', width: 900 }); await openPdf(p, 'sample.pdf'); const before = await textOf(p, readFileSync(FX('sample.pdf'))); if (!before.trim()) throw new Error('fixture has no text');
+    await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Edit original text/ }).click(); await p.waitForURL(/#\/edit/);
+    const box = p.locator('.tbox').first(); await box.waitFor({ timeout: 30000 }); const oldLine = ((await box.getAttribute('aria-label')) || '').replace(/^[^:]*: /, '').split(' ')[0]; await box.click();
+    await p.locator('#txt-in').fill('CHANGED TEXT 123'); await p.getByRole('button', { name: 'OK', exact: true }).click(); await p.locator('.it.text').first().waitFor();
+    if (keep) { await p.getByRole('button', { name: 'Style', exact: true }).click(); await p.getByRole('button', { name: 'Underline' }).click(); await p.getByRole('button', { name: /Highlight: yellow/i }).click(); await p.getByRole('button', { name: 'Done' }).click(); }
+    await overflow(p, 'edit original text'); await axe(p, 'edit original text');
+    await p.getByRole('button', { name: 'Save', exact: true }).click(); await p.getByText('Remove the old text for good?').waitFor(); await p.getByRole('button', { name: keep ? /No, keep selectable text/ : /Yes, remove it/ }).click();
+    await p.getByText('Your file is ready').waitFor({ timeout: 90000 }); const f = await download(p, p.getByRole('button', { name: 'Download' })), after = await textOf(p, f.bytes);
+    if (keep) { if (!after.includes('CHANGED TEXT 123')) throw new Error(`new text missing: ${after.slice(0, 120)}`); }
+    else if (after.trim() || !oldLine) { if (after.includes(oldLine) && oldLine) throw new Error('old text still in the file after "remove for good"'); }
+    await p.context().close();
+  }
+});
 await step('pdf tools: remove personal details, trim margins, searchable scan text layer (Hebrew + English), new writer templates', async () => {
   const p = await newPage({ lang: 'en', width: 900 }); await openPdf(p, 'sample.pdf');
   const moreRow = async (name) => { await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name }).click(); };
@@ -416,7 +432,7 @@ await step('more: compare versions, seal + verify a file, sign-and-send flow, sm
 });
 await step('italic: the Italic button and *markdown italics* are really drawn in an italic font', async () => {
   let p = await newPage({ lang: 'en', width: 900 }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
-  await p.getByRole('button', { name: 'Text' }).click(); await p.locator('#txt-in').fill('Slanted words'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text'); await p.getByRole('button', { name: 'Style' }).click(); await p.getByRole('button', { name: 'Italic' }).click();
+  await p.getByRole('button', { name: 'Text', exact: true }).click(); await p.locator('#txt-in').fill('Slanted words'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text'); await p.getByRole('button', { name: 'Style' }).click(); await p.getByRole('button', { name: 'Italic' }).click();
   if ((await p.locator('.it.text').evaluate((e) => getComputedStyle(e).fontStyle)) !== 'italic') throw new Error('not italic on screen'); await p.getByRole('button', { name: 'Done' }).click(); await p.getByRole('button', { name: 'Done' }).click();
   await p.getByRole('button', { name: 'Save' }).last().click(); await p.getByText('Your file is ready').waitFor({ timeout: 15000 }); const f = await download(p, p.getByRole('button', { name: 'Download' })); if (!/LiberationSans-Italic/.test(await fontNames(p, f.bytes))) throw new Error('editor italic font missing'); await p.context().close();
   p = await newPage({ lang: 'en', width: 900 }); await p.goto(`${BASE}#/write`); await p.locator('textarea').first().fill('A *leaning* word and **bold** one'); await p.getByRole('button', { name: /Save as PDF/ }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 15000 });
