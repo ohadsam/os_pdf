@@ -107,3 +107,11 @@ test('smart output names say what was done and never stack suffixes', async () =
   assert.equal(outName('Contract.pdf', [{ kind: 'image', sig: true }]), 'Contract-signed.pdf'); assert.equal(outName('Contract-signed.pdf', [{ kind: 'text' }]), 'Contract-edited.pdf'); assert.equal(outName('f.pdf', [], true), 'f-filled.pdf');
   assert.equal(outName('f.pdf', [{ sig: true }], true), 'f-filled-signed.pdf'); assert.equal(outName('f.pdf', [{ kind: 'mark', mark: 'redact' }]), 'f-redacted.pdf'); assert.equal(outName('f.pdf', [{ kind: 'mark', mark: 'hl' }]), 'f-marked.pdf'); assert.equal(outName('.pdf', []), 'document-pdfOS.pdf');
 });
+
+test('splitPlan: every N pages and explicit ranges, rejecting nonsense', async () => {
+  const { splitPlan } = await import('../../web/js/pdf/organize.js');
+  assert.deepEqual(splitPlan(5, { every: 2 }), [[1, 2], [3, 4], [5]]);
+  assert.deepEqual(splitPlan(9, { ranges: '1-3, 5, 9-7' }), [[1, 2, 3], [5], [7, 8, 9]]);
+  assert.equal(splitPlan(5, { ranges: '1-9' }), null); assert.equal(splitPlan(5, { ranges: 'abc' }), null); assert.equal(splitPlan(5, { ranges: '' }), null); assert.equal(splitPlan(5, { every: 0 }), null);
+  assert.equal(splitPlan(500, { every: 1 }), null); // more than 100 files is refused
+});

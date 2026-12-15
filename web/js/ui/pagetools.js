@@ -9,6 +9,9 @@ import { pagesToBlobs } from '../pdf/engine.js';
 import { stripMeta, cropPages, searchablePdf } from '../pdf/searchable.js';
 import { recognize } from '../convert/ocr.js';
 import { toast } from '../util.js';
+import { splitPlan, buildFrom } from '../pdf/organize.js';
+import { parseRange } from '../pdf/printplan.js';
+import { loadPdfLib, loadZip } from '../pdf/vendor.js';
 export const SHRINK = { light: { width: 1600, quality: 0.8 }, chat: { width: 1000, quality: 0.6 }, medium: { width: 1240, quality: 0.7 }, strong: { width: 900, quality: 0.5 } };
 export function stampSheet() {
   openSheet((close) => {
@@ -25,6 +28,7 @@ export function stampSheet() {
 export function shrinkSheet() {
   openSheet((close) => [h('h2', null, t('cp.title')), h('p', { class: 'muted' }, t('cp.lead')),
     h('div', { class: 'list' }, ...Object.keys(SHRINK).map((k) => h('button', { class: 'item', type: 'button', onclick: () => { close(); go(k); } }, h('span', { class: 'grow' }, h('b', null, t(`cp.${k}`)), h('br'), h('span', { class: 'muted' }, t(`cp.${k}.h`)))))),
+    h('button', { class: 'item', type: 'button', onclick: () => { close(); targetSheet(); } }, h('span', { class: 'grow' }, h('b', null, t('cp.target')), h('br'), h('span', { class: 'muted' }, t('cp.target.h')))),
     h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('cancel'))], { label: t('cp.title') });
   function go(level) {
     run(t('v.making'), async (p) => {
@@ -53,4 +57,54 @@ export function searchableFlow() {
     const items = await Promise.all(pages.map(async (x, i) => ({ bytes: new Uint8Array(await x.blob.arrayBuffer()), type: 'image/jpeg', w: 1800, h: Math.round((1800 * x.h) / x.w), page: [x.w, x.h], words: ocr[i].words })));
     return { bytes: await searchablePdf(items), name: `${baseName(cur.name)}-searchable.pdf`, mime: 'application/pdf' };
   }, true);
+}
+
+/** "Smaller than N MB": tries the quality steps from gentle to strong and keeps the first result that fits (or the smallest one, with a note). */
+const LADDER = [{ width: 1600, quality: 0.8 }, { width: 1240, quality: 0.7 }, { width: 1000, quality: 0.6 }, { width: 900, quality: 0.5 }, { width: 700, quality: 0.4 }, { width: 560, quality: 0.3 }];
+function targetSheet() {
+  openSheet((close) => {
+    const mb = h('input', { type: 'number', id: 'tg-mb', min: 0.1, max: 50, step: 0.1, value: '1', inputmode: 'decimal', dir: 'ltr' });
+    return [h('h2', null, t('cp.target')), h('p', { class: 'muted' }, t('cp.target.lead')), h('div', { class: 'seg' }, ...[0.5, 1, 2, 5].map((n) => h('button', { class: 'chip', type: 'button', onclick: () => { mb.value = String(n); } }, `${n} MB`))), h('label', { class: 'f', for: 'tg-mb' }, t('cp.target.mb'), mb),
+      h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('cancel')), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { const limit = Math.round(Math.min(50, Math.max(0.1, +mb.value || 1)) * 1e6); close(); shrinkTo(limit); } }, t('cp.target.go')))];
+  }, { label: t('cp.target') });
+}
+function shrinkTo(limit) {
+  run(t('v.making'), async (p) => {
+    const { flattenToPdf } = await import('../pdf/build.js'); let best = null;
+    for (let i = 0; i < LADDER.length; i++) {
+      const pages = await pagesToBlobs(cur.pdf, { ...LADDER[i], type: 'image/jpeg', onProgress: (k, m) => p(i * m + k, LADDER.length * m) }), bytes = await flattenToPdf(await Promise.all(pages.map(async (x) => ({ bytes: new Uint8Array(await x.blob.arrayBuffer()), w: x.w, h: x.h }))));
+      if (!best || bytes.length < best.length) best = bytes; if (bytes.length <= limit) break;
+    }
+    if (best.length >= cur.bytes.length) throw new Error('already-small'); if (best.length > limit) toast(t('cp.target.no', { mb: (best.length / 1e6).toFixed(1) }));
+    return { bytes: best, name: `${baseName(cur.name)}-small.pdf`, mime: 'application/pdf' };
+  }, true);
+}
+/** Cut the file into several: every N pages, or by page ranges. The result is one .zip. */
+export function splitSheet() {
+  openSheet((close) => {
+    const every = h('input', { type: 'number', id: 'sp-n', min: 1, max: 500, step: 1, value: '1', inputmode: 'numeric', dir: 'ltr' }), ranges = h('input', { type: 'text', id: 'sp-r', placeholder: '1-3, 4, 5-9', dir: 'ltr', autocomplete: 'off', maxlength: 200 });
+    const go = (spec) => { const plan = splitPlan(cur.sizes.length, spec); if (!plan) { toast(t('sp.bad')); return; } close(); run(t('v.making'), async (p) => {
+      const lib = await loadPdfLib(), { zipSync } = await loadZip(), files = {}; let k = 0;
+      for (const pages of plan) { files[`${baseName(cur.name)}-${String(++k).padStart(2, '0')}.pdf`] = [await buildFrom(lib, [cur.bytes], pages.map((n) => ({ src: 0, n, rot: 0 }))), { level: 0 }]; p(k, plan.length); }
+      return { bytes: zipSync(files), name: `${baseName(cur.name)}-parts.zip`, mime: 'application/zip' };
+    }, true); };
+    return [h('h2', null, t('sp.title')), h('p', { class: 'muted' }, t('sp.lead', { n: cur.sizes.length })), h('label', { class: 'f', for: 'sp-n' }, t('sp.every'), every), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go({ every: every.value }) }, t('sp.goEvery')),
+      h('label', { class: 'f', for: 'sp-r' }, t('sp.ranges'), ranges), h('p', { class: 'muted' }, t('sp.rangesHint')), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go({ ranges: ranges.value }) }, t('sp.goRanges')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('cancel'))];
+  }, { label: t('sp.title') });
+}
+/** Pages as pictures (PNG or JPEG), one file or a .zip. */
+export function imagesSheet() {
+  openSheet((close) => {
+    let fmt = 'image/png'; const pages = h('input', { type: 'text', id: 'im-p', placeholder: t('im.all'), dir: 'ltr', autocomplete: 'off', maxlength: 200 }), chips = ['image/png', 'image/jpeg'].map((m) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(m === fmt), onclick: () => { fmt = m; chips.forEach((c, i) => c.setAttribute('aria-pressed', String(['image/png', 'image/jpeg'][i] === fmt))); } }, m === 'image/png' ? 'PNG' : 'JPEG'));
+    return [h('h2', null, t('im.title')), h('p', { class: 'muted' }, t('im.lead')), h('div', { class: 'seg', role: 'group', 'aria-label': t('im.format') }, ...chips), h('label', { class: 'f', for: 'im-p' }, t('im.pages'), pages),
+      h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('cancel')), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => {
+        const list = parseRange(pages.value, cur.sizes.length); if (!list || !list.length) { toast(t('im.bad')); return; } if (list.length > 100) { toast(t('sc.full', { n: 100 })); return; } const type = fmt; close();
+        run(t('v.making'), async (p) => {
+          const ext = type === 'image/png' ? 'png' : 'jpg', out = await pagesToBlobs(cur.pdf, { width: 1800, type, quality: 0.92, only: list, onProgress: p }), base = baseName(cur.name);
+          if (out.length === 1) return { bytes: new Uint8Array(await out[0].blob.arrayBuffer()), name: `${base}-page-${list[0]}.${ext}`, mime: type };
+          const { zipSync } = await loadZip(), files = {}; for (let i = 0; i < out.length; i++) files[`${base}-page-${String(list[i]).padStart(3, '0')}.${ext}`] = [new Uint8Array(await out[i].blob.arrayBuffer()), { level: 0 }];
+          return { bytes: zipSync(files), name: `${base}-pages.zip`, mime: 'application/zip' };
+        }, true);
+      } }, t('im.go')))];
+  }, { label: t('im.title') });
 }

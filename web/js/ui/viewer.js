@@ -12,7 +12,7 @@ import { go } from '../router.js';
 import { printSheet } from './print.js';
 import { mountSidebar } from './sidebar.js';
 import { scanRisks, scanRisksDeep } from '../pdf/risk.js';
-import { stampSheet, shrinkSheet, cropSheet, metaFlow, searchableFlow } from './pagetools.js';
+import { stampSheet, shrinkSheet, cropSheet, metaFlow, searchableFlow, splitSheet, imagesSheet } from './pagetools.js';
 import { getNight, setNight } from '../store.js';
 import { markHits } from './hits.js';
 import { readAloud } from './readaloud.js';
@@ -56,6 +56,8 @@ export async function viewerPage(main) {
         row('lock', t('seal.title'), t('seal.hint'), () => { close(); sealSheet(); }),
         row('convert', t('cmp.title'), t('cmp.hint'), () => { close(); go('/compare'); }),
         row('copy', t('o.title'), t('o.hint'), () => { close(); go('/organize'); }),
+        row('pages', t('sp.title'), t('sp.hint'), () => { close(); splitSheet(); }),
+        row('image', t('im.title'), t('im.hint'), () => { close(); imagesSheet(); }),
         row('stamp', t('st.title'), t('st.hint'), () => { close(); stampSheet(); }),
         row('fEdit', t('e.origText'), t('e.origHint'), () => { close(); cur.origEdit = true; go('/edit'); }),
         row('download', t('cp.title'), t('cp.hint'), () => { close(); shrinkSheet(); }),

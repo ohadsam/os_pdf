@@ -367,6 +367,17 @@ await step('edit original text: tap a line, change it; saved copy has the new te
     await p.context().close();
   }
 });
+await step('more pdf tools: split into files, pages as pictures, shrink to a target size', async () => {
+  const p = await newPage({ lang: 'en', width: 900 }); await openPdf(p, 'sample.pdf'); const pagesN = await p.evaluate(() => document.querySelectorAll('.pagebox').length), more = async (name) => { await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name }).click(); };
+  const names = (bytes) => p.evaluate(async (arr) => { const { unzipSync } = await import('./vendor/fflate.js'); return Object.keys(unzipSync(new Uint8Array(arr))); }, [...bytes]);
+  await more(/Split into files/); await p.locator('#sp-r').fill('9-9999'); await p.getByRole('button', { name: 'Split by ranges' }).click(); await p.getByText(/ranges are not valid/).waitFor();
+  await p.locator('#sp-n').fill('1'); await p.getByRole('button', { name: 'Split by page count' }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 60000 }); let f = await download(p, p.getByRole('button', { name: 'Download' })); let n = await names(f.bytes);
+  if (n.length !== pagesN || !n.every((x) => /\.pdf$/.test(x))) throw new Error(`split gave ${n}`); await p.keyboard.press('Escape');
+  await more(/Save pages as pictures/); await p.getByRole('button', { name: 'JPEG' }).click(); await p.getByRole('button', { name: 'Save as pictures' }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 60000 }); f = await download(p, p.getByRole('button', { name: 'Download' }));
+  if (pagesN > 1) { n = await names(f.bytes); if (n.length !== pagesN || !n.every((x) => /\.jpg$/.test(x))) throw new Error(`pictures gave ${n}`); } else if (!/\.jpg$/.test(f.name)) throw new Error(f.name);
+  await p.keyboard.press('Escape'); await more(/Smaller file/); await p.getByRole('button', { name: /By a wanted size/i }).click(); await p.locator('#tg-mb').fill('0.5'); await p.getByRole('button', { name: 'Make smaller', exact: true }).click();
+  await p.getByText(/Your file is ready|already small/).first().waitFor({ timeout: 90000 }); await overflow(p, 'target size'); await p.context().close();
+});
 await step('pdf tools: remove personal details, trim margins, searchable scan text layer (Hebrew + English), new writer templates', async () => {
   const p = await newPage({ lang: 'en', width: 900 }); await openPdf(p, 'sample.pdf');
   const moreRow = async (name) => { await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name }).click(); };

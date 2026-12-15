@@ -24,3 +24,14 @@ export function moveSelected(list, selected, d) {
   const a = [...list], idx = a.map((e, i) => (selected.has(e.id) ? i : -1)).filter((i) => i >= 0); if (d < 0) { for (const i of idx) if (i > 0 && !selected.has(a[i - 1].id)) [a[i - 1], a[i]] = [a[i], a[i - 1]]; } else for (const i of idx.reverse()) if (i < a.length - 1 && !selected.has(a[i + 1].id)) [a[i + 1], a[i]] = [a[i], a[i + 1]];
   return a;
 }
+
+/** How to cut a file of `total` pages into several: {every: N} (N pages per file) or {ranges: "1-3, 5, 7-9"} (each comma-separated part is one file). Returns [[pages...], ...] or null when the text is not understood. At most 100 files. */
+export function splitPlan(total, spec) {
+  const out = [];
+  if (spec.every) { const n = Math.max(1, Math.min(total, Math.floor(+spec.every) || 0)); if (!n) return null; for (let a = 1; a <= total; a += n) out.push(Array.from({ length: Math.min(n, total - a + 1) }, (_, k) => a + k)); }
+  else for (const part of String(spec.ranges ?? '').split(/[,;]+/).map((x) => x.trim()).filter(Boolean)) {
+    const m = /^(\d{1,5})(?:\s*-\s*(\d{1,5}))?$/.exec(part); if (!m) return null; let a = +m[1], b = m[2] ? +m[2] : a; if (a > b) [a, b] = [b, a]; if (a < 1 || b > total) return null;
+    out.push(Array.from({ length: b - a + 1 }, (_, k) => a + k));
+  }
+  return out.length && out.length <= 100 ? out : null;
+}
