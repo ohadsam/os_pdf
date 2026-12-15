@@ -25,9 +25,16 @@ export async function readFile(file) {
   if (file.size > MAX_BYTES) throw new Error('too-big');
   return { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) };
 }
-/** A file handed over by Android ("Open with" / "Share to"): fetched from the app's own origin. null when none. */
+/** Files handed over by Android ("Open with" / "Share to", one or several): fetched from the app's own origin, returned as File objects. [] when none. */
 export async function readIncoming() {
-  const inc = takeIncoming(); if (!inc || !/^https:\/\/appassets\.androidplatform\.net\/_incoming\/\d+$/.test(inc.url)) return null;
-  const r = await fetch(inc.url); if (!r.ok) return null; const bytes = new Uint8Array(await r.arrayBuffer());
-  return bytes.length > MAX_BYTES ? null : { name: String(inc.name || 'file').slice(0, 120), bytes };
+  const out = []; let total = 0;
+  for (const inc of takeIncoming()) {
+    if (!inc || !/^https:\/\/appassets\.androidplatform\.net\/_incoming\/\d+$/.test(inc.url)) continue;
+    try {
+      const r = await fetch(inc.url); if (!r.ok) continue; const bytes = new Uint8Array(await r.arrayBuffer()); total += bytes.length;
+      if (bytes.length > MAX_BYTES || total > 4 * MAX_BYTES) continue;
+      out.push(new File([bytes], String(inc.name || 'file').slice(0, 120), { type: /^[\w.+-]+\/[\w.+-]+$/.test(inc.mime || '') ? inc.mime : '' }));
+    } catch { /* skip this one */ }
+  }
+  return out;
 }

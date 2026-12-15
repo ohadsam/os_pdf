@@ -69,6 +69,14 @@
                 <data android:mimeType="image/png" />
                 <data android:mimeType="image/jpeg" />
             </intent-filter>
+            <!-- "Share to pdfOS": several pictures or PDFs at once -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="image/png" />
+                <data android:mimeType="image/jpeg" />
+            </intent-filter>
         </activity>
 
         <receiver

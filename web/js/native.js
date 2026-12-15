@@ -14,8 +14,10 @@ export function shareFile(name, mime, bytes, target, subject = '', text = '') {
 export function saveFile(name, mime, bytes) { const b = B(); if (!b || bytes.length > CAP) return false; try { return !!b.saveFile(name, mime, toBase64(bytes)); } catch { return false; } }
 /** Android print dialog for a print-ready PDF. paper: a4|a5|letter|legal. Returns true when the dialog was requested. */
 export function printPdf(name, bytes, paper, landscape) { const b = B(); if (!b || bytes.length > CAP || typeof b.printPdf !== 'function') return false; try { return !!b.printPdf(name, toBase64(bytes), paper, !!landscape); } catch { return false; } }
-/** A file the system handed to the app ("Open with pdfOS" / "Share to pdfOS"): {name, mime, size, url} or null; url is fetchable. */
-export function takeIncoming() { try { const j = B()?.takeIncoming(); return j ? JSON.parse(j) : null; } catch { return null; } }
+/** The files the system handed to the app ("Open with pdfOS" / "Share to pdfOS", one or several): [{name, mime, size, url}], url is fetchable. Empty when none. */
+export function takeIncoming() {
+  try { const j = B()?.takeIncoming(), v = j ? JSON.parse(j) : null; return (Array.isArray(v) ? v : v ? [v] : []).slice(0, 20); } catch { return []; }
+}
 /** In-app update: start the verified download+install; progress comes as 'pdfos-update' window events. */
 export const startUpdate = () => { try { B()?.startUpdate(); return true; } catch { return false; } };
 export const cancelUpdate = () => { try { B()?.cancelUpdate(); } catch { /* ignore */ } };

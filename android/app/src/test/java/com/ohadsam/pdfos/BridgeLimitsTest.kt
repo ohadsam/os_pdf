@@ -40,4 +40,5 @@ class BridgeLimitsTest {
     fun speechLanguagesAreFixed() {
         assertTrue(BridgeLimits.langOk("he-IL")); assertTrue(BridgeLimits.langOk("en-US")); assertFalse(BridgeLimits.langOk("fr-FR")); assertFalse(BridgeLimits.langOk("he-IL; rm"))
     }
+    @Test fun sharingSeveralFilesIsBounded() { assertTrue(BridgeLimits.MAX_INCOMING_FILES in 2..50); assertTrue(BridgeLimits.MAX_INCOMING_BYTES <= 200L * 1024 * 1024) }
 }

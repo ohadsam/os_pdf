@@ -7,7 +7,7 @@ import { icon } from './icons.js';
 import { route, go } from './router.js';
 import { registerWorker, checkForUpdate, shouldAutoCheck } from './update.js';
 import { cur, readIncoming } from './doc.js';
-import { homePage, openAny } from './ui/home.js';
+import { homePage, dropFiles } from './ui/home.js';
 import { viewerPage, unmountViewer } from './ui/viewer.js';
 import { editorPage, unmountEditor } from './ui/editor.js';
 import { convertPage } from './ui/convert.js';
@@ -55,7 +55,7 @@ function shortcuts(e) {
   else if (!typing && !mod && k === '-' && act('zoomOut')) act('zoomOut').click();
 }
 document.addEventListener('keydown', shortcuts);
-async function checkIncoming() { const f = await readIncoming(); if (f) await openAny(f); }
+async function checkIncoming() { const files = await readIncoming(); if (files.length) await dropFiles(files); }
 async function boot() {
   applyLang(); applyTheme(); registerWorker(); render();
   addEventListener('hashchange', render); addEventListener('pdfos-incoming', checkIncoming); checkIncoming();

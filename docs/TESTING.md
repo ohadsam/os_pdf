@@ -23,3 +23,6 @@ Unit: `pdftools` (remove personal details, trim margins incl. rotated pages, OCR
 
 ## 0.6.1 tests
 Unit: deep risk scan finds a name hidden in a deflated stream (and none in the clean sample). E2E `polish` step: a sideways swipe on the scanned page moves to the next page.
+
+## 0.6.2 tests
+E2E `android share`: the shell's incoming list (several pictures -> picture-to-PDF screen with 2 pages; one PDF -> viewer), with the own-origin fetch stood in for. Kotlin `BridgeLimitsTest` bounds the number/size of shared files (compiled in CI only; the share intent itself needs a real phone).

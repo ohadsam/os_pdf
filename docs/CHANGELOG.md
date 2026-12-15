@@ -2,6 +2,15 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.6.2
+
+_2026-12-15_
+
+- en: Share several pictures or PDFs to pdfOS from the gallery or Files at once: pictures become one PDF, PDFs open for merging.
+- en: Little animations when organising pages and when drawing a signature.
+- he: אפשר לשתף כמה תמונות או קבצי PDF ל-pdfOS בבת אחת מהגלריה או מהקבצים: תמונות הופכות ל-PDF אחד, וקבצי PDF נפתחים למיזוג.
+- he: הנפשות קטנות בסידור עמודים ובציור חתימה.
+
 ## 0.6.1
 
 _2026-12-15_

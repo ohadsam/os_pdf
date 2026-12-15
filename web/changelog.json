@@ -1,5 +1,17 @@
 [
   {
+    "v": "0.6.2",
+    "date": "2026-12-15",
+    "en": [
+      "Share several pictures or PDFs to pdfOS from the gallery or Files at once: pictures become one PDF, PDFs open for merging.",
+      "Little animations when organising pages and when drawing a signature."
+    ],
+    "he": [
+      "אפשר לשתף כמה תמונות או קבצי PDF ל-pdfOS בבת אחת מהגלריה או מהקבצים: תמונות הופכות ל-PDF אחד, וקבצי PDF נפתחים למיזוג.",
+      "הנפשות קטנות בסידור עמודים ובציור חתימה."
+    ]
+  },
+  {
     "v": "0.6.1",
     "date": "2026-12-15",
     "en": [

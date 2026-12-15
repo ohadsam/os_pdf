@@ -31,3 +31,5 @@ Android: `update.js` asks `GET /repos/ohadsam/os_pdf/releases/latest` (name `vX.
 
 ## Known limits
 Hebrew text in PDFs we write is drawn in visual order with an embedded font: it displays correctly, but some extractors return it reversed (ActualText planned). `.doc` and `.xls` readers give text/tables only; scanned PDFs have no text to convert; encrypted files are opened through a flattened copy for editing; pages with `/Rotate` are supported, annotations/forms of the original are kept but not edited.
+
+Incoming files (0.6.2): "Open with" and "Share to" (one or several, at most 20 files / 120 MB) are kept as content:// URIs only, listed once to the page by `takeIncoming()` and served from the app origin `/_incoming/<id>`; the page re-checks the URL shape and size before reading.

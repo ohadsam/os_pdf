@@ -295,6 +295,17 @@ await step('scanner: live camera finds the page, auto-capture, edges, 2 pages, m
     const h = await newPage({ lang: 'en', width: 320 }); await h.getByRole('link', { name: 'Scan' }).waitFor(); await overflow(h, 'nav with scan'); await h.getByRole('button', { name: 'Scan a document' }).first().click(); await h.waitForURL(/#\/scan/); await h.context().close();
   } finally { await cb.close(); }
 });
+await step('android share: several pictures shared at once open the picture-to-PDF screen; one PDF opens the viewer', async () => {
+  const { renderScene, encodePng } = await import('../helpers/scene.js'), full = [{ x: 0, y: 0 }, { x: 300, y: 0 }, { x: 300, y: 500 }, { x: 0, y: 500 }], png = (bg) => Buffer.from(encodePng(renderScene({ w: 300, h: 500, quad: full, bg, shadow: 0 })));
+  const files = { 1: png(80), 2: png(170), 3: readFileSync(FX('sample.pdf')) }, share = (ids) => ids.map((id) => ({ name: id === 3 ? 'doc.pdf' : `shot${id}.png`, mime: id === 3 ? 'application/pdf' : 'image/png', size: files[id].length, url: `https://appassets.androidplatform.net/_incoming/${id}` }));
+  for (const [ids, expect] of [[[1, 2], /#\/scan/], [[3], /#\/view/]]) {
+    const p = await newPage({ lang: 'en', width: 390, bridge: true }), bodies = Object.fromEntries(ids.map((id) => [id, [...files[id]]]));
+    // the page's CSP only allows its own origin, so the shell's own-origin fetch is stood in for here
+    await p.evaluate(({ list, bodies }) => { const real = window.fetch.bind(window); window.fetch = (u, ...r) => (/_incoming\/(\d+)$/.test(String(u)) ? Promise.resolve(new Response(new Uint8Array(bodies[String(u).match(/(\d+)$/)[1]]))) : real(u, ...r)); window.NativeBridge.takeIncoming = () => JSON.stringify(list); dispatchEvent(new Event('pdfos-incoming')); }, { list: share(ids), bodies });
+    await p.waitForURL(expect, { timeout: 30000 }); if (ids.length > 1) await p.getByRole('button', { name: 'Page 2 of 2' }).waitFor({ timeout: 30000 });
+    await p.context().close();
+  }
+});
 await step('polish: pictures to PDF (screenshots), polish a PDF and a photo, retake, page size, quality advice, print from the result', async () => {
   const { renderScene, encodePng } = await import('../helpers/scene.js'), dir = mkdtempSync(join(tmpdir(), 'pdfos-pol-')), shot = (n, bg) => { const f = join(dir, n); const s = renderScene({ w: 400, h: 800, quad: [{ x: 0, y: 0 }, { x: 400, y: 0 }, { x: 400, y: 800 }, { x: 0, y: 800 }], bg, shadow: 0 }); writeFileSync(f, encodePng(s)); return f; };
   const a = shot('shot-a.png', 90), b = shot('shot-b.png', 160), photo = join(dir, 'photo.png'); writeFileSync(photo, encodePng(renderScene({ quad: [{ x: 240, y: 25 }, { x: 570, y: 45 }, { x: 620, y: 575 }, { x: 180, y: 555 }] })));

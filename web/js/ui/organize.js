@@ -10,6 +10,7 @@ import { buildFrom, moveSelected, turn, MAX_PAGES_OUT } from '../pdf/organize.js
 import { run } from './viewer.js';
 import { confirmSheet } from './sheet.js';
 import { go } from '../router.js';
+import { anim } from './art.js';
 let io = null, alive = false, held = [];
 export function unmountOrganize() { alive = false; io?.disconnect(); io = null; for (const s of held) if (!s.own) { try { s.pdf.destroy(); } catch { /* already gone */ } } held = []; }
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -52,6 +53,6 @@ export async function organizePage(main) {
     const list = onlySelected ? entries.filter((e) => sel.has(e.id)) : entries; if (!list.length) { toast(t('o.pickFirst')); return; }
     await run(t('o.saving'), async () => ({ bytes: await buildFrom(await loadPdfLib(), sources.map((s) => s.bytes), list), name: `${baseName(cur.name)}-${onlySelected ? 'pages' : 'organized'}.pdf`, mime: 'application/pdf' }), true);
   }
-  setChildren(main, h('h1', { class: 'sr-only' }, t('o.title')), bar, h('div', { class: 'org' }, h('p', { class: 'lead' }, t('o.lead')), info, grid)); main.classList.add('wide'); paint();
+  setChildren(main, h('h1', { class: 'sr-only' }, t('o.title')), bar, h('div', { class: 'org' }, anim('page-flip', 48), h('p', { class: 'lead' }, t('o.lead')), info, grid)); main.classList.add('wide'); paint();
   if (cur.merge?.length) { const more = cur.merge; cur.merge = null; await addFiles(more); }
 }

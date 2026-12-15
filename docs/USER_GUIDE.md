@@ -44,3 +44,5 @@
 37. **On a computer.** Ctrl+O open, Ctrl+P print, Ctrl+F search, + / - zoom; drop several pictures to make one PDF.
 
 38. **Scanner swipe and smaller-file levels.** Swipe sideways on a scanned page to change page; Smaller file now offers Light, For WhatsApp and e-mail, Smaller, Smallest.
+
+39. **Share several files.** In the gallery or Files, select several pictures, Share -> pdfOS: they become one PDF; several PDFs open for merging.

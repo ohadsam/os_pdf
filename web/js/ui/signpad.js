@@ -6,6 +6,7 @@ import { getTemplates, addTemplate } from '../templates.js';
 import { cropInk, fileToDataUrl } from './imageTools.js';
 import { pickFiles } from '../doc.js';
 import { toast } from '../util.js';
+import { anim } from './art.js';
 export function signatureSheet() {
   return new Promise((res) => {
     let done = false; const fin = (v, close) => { if (!done) { done = true; close(); res(v); } };
@@ -17,7 +18,7 @@ export function signatureSheet() {
       canvas.addEventListener('pointermove', (e) => { if (!drawing) return; const p = pos(e); g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(p[0], p[1]); g.stroke(); last = p; });
       const up = () => { drawing = false; }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
       const keep = h('input', { type: 'checkbox', id: 'sig-keep', checked: true }), saved = getTemplates().filter((x) => x.kind === 'signature');
-      return [h('h2', null, t('sig.title')),
+      return [anim('signature-draw', 48), h('h2', null, t('sig.title')),
         saved.length > 0 && h('div', null, h('p', { class: 'muted' }, t('sig.saved')), h('div', { class: 'seg' }, ...saved.map((x) => h('button', { class: 'chip', type: 'button', onclick: () => fin(x.data, close) }, h('img', { class: 'thumb', src: x.data, alt: x.name }), x.name)))),
         h('p', { class: 'muted' }, t('sig.draw')), canvas,
         h('label', { class: 'row', for: 'sig-keep' }, keep, t('sig.keep')),

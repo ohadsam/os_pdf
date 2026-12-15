@@ -4,7 +4,8 @@ package com.ohadsam.pdfos
 object BridgeLimits {
     const val MAX_FILE_BYTES = 24 * 1024 * 1024 // keep in step with native.js CAP
     const val MAX_B64_CHARS = MAX_FILE_BYTES / 3 * 4 + 8
-    const val MAX_INCOMING_BYTES = 120L * 1024 * 1024
+    const val MAX_INCOMING_BYTES = 120L * 1024 * 1024 // total for everything one share carries
+    const val MAX_INCOMING_FILES = 20
     val TARGETS = setOf("whatsapp", "email", "sms", "any")
     private val MIMES = mapOf(
         "application/pdf" to "pdf",
