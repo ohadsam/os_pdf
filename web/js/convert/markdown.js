@@ -76,3 +76,29 @@ export function paragraphsToMd(pages) {
     const b = /^[•◦▪‣·\-–]\s+(.*)$/.exec(t); return b ? `- ${esc(b[1])}` : esc(t);
   }).filter(Boolean).join('\n\n')).filter(Boolean).join('\n\n---\n\n') + '\n';
 }
+
+const mdEsc = (x) => x.replace(/[\\`*_{}[\]#+=~|>]/g, '\\$&');
+const hexOk = (c) => (/^[0-9a-f]{6}$/i.test(c || '') && c.toLowerCase() !== '000000' ? c.toLowerCase() : '');
+/** One run -> Markdown with this writer's markers (spaces stay outside the markers so they still work). */
+function runMd(r, base) {
+  const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(String(r.text ?? '')); if (!m[2]) return String(r.text ?? '').replace(/\n/g, ' '); let x = mdEsc(m[2]);
+  if (r.code) x = `\`${m[2]}\``;
+  if (r.bold && !base.bold) x = `**${x}**`; if (r.italic) x = `*${x}*`; if (r.strike) x = `~~${x}~~`; if (r.underline) x = `++${x}++`; if (r.hl) x = `{hl:#${r.hl}|${x}}`;
+  const c = hexOk(r.color); if (c) x = `{color:#${c}|${x}}`; if (r.size && Math.abs(r.size - (base.size || 11)) >= 2 && r.size >= 6 && r.size <= 72 && !base.heading) x = `{size:${Math.round(r.size)}|${x}}`;
+  return m[1] + x + m[3];
+}
+/** Blocks from the Word reader (or parseMd) -> Markdown for the writer, so an existing document can be edited with the toolbar. Pictures are left out (counted in `lost`). */
+export function blocksToMd(blocks) {
+  const out = []; let lost = 0;
+  for (const b of blocks) {
+    if (b.type === 'img') { lost++; continue; } if (b.type === 'hr') { out.push('---'); continue; } if (b.type === 'pb') { out.push('{pagebreak}'); continue; }
+    if (b.type === 'table') { const rows = b.rows.map((r) => r.map((c) => c.map((p) => (p.runs || []).map((x) => mdEsc(String(x.text ?? '').replace(/\n/g, ' '))).join('')).join(' ').replace(/\|/g, '\\|').trim())); if (!rows.length) continue; const w = Math.max(...rows.map((r) => r.length)), pad = (r) => Array.from({ length: w }, (_, i) => r[i] ?? ''); out.push([`| ${pad(rows[0]).join(' | ')} |`, `| ${Array(w).fill('---').join(' | ')} |`, ...rows.slice(1).map((r) => `| ${pad(r).join(' | ')} |`)].join('\n')); continue; }
+    if (b.type !== 'p') continue;
+    const runs = b.runs || [], plain = runs.map((r) => r.text).join(''); if (b.breakBefore) out.push('{pagebreak}'); if (!plain.trim()) continue;
+    const size = b.size || 11, boldAll = runs.every((r) => r.bold || !String(r.text).trim()), head = boldAll && size >= 14 && plain.length < 200 ? (size >= 20 ? 1 : size >= 16 ? 2 : 3) : 0;
+    const base = { size, bold: head > 0, heading: head > 0 }, body = runs.map((r) => runMd(r, base)).join('').replace(/\s+$/, '');
+    const al = b.align === 'center' ? '{center} ' : b.align === 'justify' ? '{justify} ' : b.align === 'end' ? (b.rtl ? '{left} ' : '{right} ') : '';
+    out.push(`${al}${head ? `${'#'.repeat(head)} ` : b.bullet ? '- ' : ''}${body.replace(/^(\d+)([.)]) /, '$1\\$2 ').replace(/^([-*+]) /, '\\$1 ')}`);
+  }
+  return { md: `${out.join('\n\n')}\n`, lost };
+}

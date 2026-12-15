@@ -1,5 +1,5 @@
 // Viewer screen: pages, zoom, page indicator, and the actions (edit, share, convert, safe copy, close). Reading only - nothing in the file is executed.
-import { h, setChildren, toast, announce, fmtSize } from '../util.js';
+import { h, setChildren, toast, announce, fmtSize, baseName } from '../util.js';
 import { t } from '../i18n.js';
 import { icon } from '../icons.js';
 import { cur, closeDoc } from '../doc.js';
@@ -76,6 +76,7 @@ export async function viewerPage(main) {
         row('file', t('v.toDocx'), t('v.toDocxHint'), () => { close(); run(t('v.making'), () => pdfToDocx(cur.pdf, cur.name)); }),
         row('text', t('v.toTxt'), t('v.toTxtHint'), () => { close(); run(t('v.making'), () => pdfToText(cur.pdf, cur.name)); }),
         row('convert', t('v.toPptx'), t('v.toPptxHint'), () => { close(); run(t('v.making'), (p) => pdfToPptx(cur.pdf, cur.name, p)); }),
+        row('fEdit', t('v.toWriter'), t('v.toWriterHint'), async () => { close(); try { const r = await pdfToMarkdown(cur.pdf, cur.name), { setDraft } = await import('./compose.js'); setDraft({ name: baseName(cur.name), text: new TextDecoder().decode(r.bytes), images: {} }); go('/write'); toast(t('v.toWriterDone')); } catch (e) { toast(t(e.message === 'no-text' ? 'ocr.none' : 'err.broken')); } }),
         row('edit', t('v.toMd'), t('v.toMdHint'), () => { close(); run(t('v.making'), () => pdfToMarkdown(cur.pdf, cur.name)); }),
         row('globe', t('v.toHtml'), t('v.toHtmlHint'), () => { close(); run(t('v.making'), () => pdfToHtml(cur.pdf, cur.name)); })),
       h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close'))], { label: t('v.convert') });

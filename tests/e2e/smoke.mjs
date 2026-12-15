@@ -467,6 +467,12 @@ await step('writer: rich toolbar (underline, colour, highlight, size, alignment,
   const f = await download(p, p.getByRole('button', { name: 'Download' })), n = await p.evaluate(async (arr) => { const { PDFDocument } = await import('./vendor/pdf-lib.esm.min.js'); return (await PDFDocument.load(new Uint8Array(arr))).getPageCount(); }, [...f.bytes]); if (n !== 2) throw new Error(`page break should give 2 pages, got ${n}`);
   await p.context().close();
 });
+await step('edit an existing document: Word file and PDF text open in the writer with the toolbar', async () => {
+  const p = await newPage({ lang: 'en' }); await p.getByRole('button', { name: /New document/ }).first().click(); await p.waitForSelector('#md-in');
+  await choose(p, p.getByRole('button', { name: /Open a file to edit/ }), FX('sample.docx')); await p.waitForFunction(() => document.getElementById('md-in').value.trim().length > 5, null, { timeout: 15000 }); await p.getByRole('button', { name: 'Bold' }).waitFor();
+  const q = await newPage({ lang: 'en', width: 900 }); await openPdf(q, 'sample.pdf'); await q.getByRole('button', { name: 'Convert' }).click(); await q.getByRole('button', { name: /Edit in the writer/ }).click(); await q.waitForURL(/#\/write/); await q.waitForFunction(() => document.getElementById('md-in').value.trim().length > 5, null, { timeout: 15000 });
+  await p.context().close(); await q.context().close();
+});
 await step('writer templates + night reading', async () => {
   let p = await newPage({ lang: 'he', width: 900 }); await p.goto(`${BASE}#/write`); await p.getByRole('button', { name: 'התחלה מתבנית' }).click(); await axe(p, 'md templates'); await p.locator('button.item', { hasText: 'חשבונית' }).click(); const v = await p.locator('textarea').first().inputValue(); if (!/\| תיאור \|/.test(v)) throw new Error('template not applied');
   await p.getByRole('button', { name: /^שמירה כ-PDF|שמירה כ/ }).first().click().catch(() => {}); await p.context().close();

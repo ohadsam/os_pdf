@@ -25,7 +25,7 @@ export function detectKind(name, b) {
   if (['html', 'htm'].includes(e) || /^\s*(\ufeff)?<(!doctype html|html)/i.test(new TextDecoder().decode(b.subarray(0, 64)))) return 'html';
   return ['csv', 'tsv'].includes(e) ? 'csv' : e === 'txt' ? 'txt' : null;
 }
-async function unzip(bytes) {
+export async function unzip(bytes) {
   const { unzipSync } = await loadZip(); let total = 0;
   try { return unzipSync(bytes, { filter: (f) => { total += f.originalSize; if (f.originalSize > 40e6 || total > 120e6) throw new Error('too-big'); return /^(word|xl|ppt)\/|^\[Content_Types\]/.test(f.name); } }); }
   catch (e) { throw new Error(e.message === 'too-big' ? 'too-big' : 'broken'); }

@@ -146,3 +146,15 @@ test('writer formatting: colour, size, underline, highlight, alignment, page bre
   assert.deepEqual(b.map((x) => [x.type, x.align]), [['p', 'center'], ['p', 'start'], ['pb', undefined], ['p', 'justify']]); // Hebrew "right" is the start side
   assert.equal(parseMd('{right} hello')[0].align, 'end');
 });
+
+test('blocksToMd: a Word document becomes Markdown with the same look, and survives a round trip', async () => {
+  const { blocksToMd, parseMd } = await import('../../web/js/convert/markdown.js'), run = (text, o = {}) => ({ text, size: 11, ...o });
+  const blocks = [{ type: 'p', runs: [run('Report', { bold: true, size: 24 })], align: 'center', rtl: false, size: 24 }, { type: 'p', runs: [run('plain '), run('bold', { bold: true }), run(' and '), run('red', { color: 'B00020' }), run(' ', {}), run('big', { size: 20 })], align: 'start', rtl: false, size: 11 },
+    { type: 'p', runs: [run('item *one*')], bullet: true, align: 'start', size: 11 }, { type: 'p', runs: [run('שלום עולם')], align: 'end', rtl: true, size: 11 }, { type: 'p', runs: [run('new page')], breakBefore: true, align: 'start', size: 11 }, { type: 'img' },
+    { type: 'table', rows: [[[{ type: 'p', runs: [run('A')] }], [{ type: 'p', runs: [run('B')] }]], [[{ type: 'p', runs: [run('1')] }], [{ type: 'p', runs: [run('2')] }]]] }];
+  const { md, lost } = blocksToMd(blocks); assert.equal(lost, 1);
+  assert.match(md, /^\{center\} # Report$/m); assert.match(md, /\*\*bold\*\*/); assert.match(md, /\{color:#b00020\|red\}/); assert.match(md, /\{size:20\|big\}/); assert.match(md, /^- item \\\*one\\\*$/m); assert.match(md, /^\{left\} שלום עולם$/m); assert.match(md, /\{pagebreak\}/); assert.match(md, /^\| A \| B \|$/m);
+  const back = parseMd(md), texts = back.filter((b) => b.type === 'p').map((b) => b.runs.map((r) => r.text).join(''));
+  assert.deepEqual(texts.slice(0, 4), ['Report', 'plain bold and red big', 'item *one*', 'שלום עולם']); assert.ok(back.some((b) => b.type === 'pb') && back.some((b) => b.type === 'table'));
+  assert.equal(back.find((b) => b.runs?.[0]?.text === 'Report').align, 'center');
+});
