@@ -20,6 +20,7 @@ import { ocrFlow } from './ocr.js';
 import { sealSheet } from './seal.js';
 import { pagesToBlobs } from '../pdf/engine.js';
 import { canSpeak } from '../speak.js';
+import { anim } from './art.js';
 let mounted = null, side = null, reader = null, shown = 1;
 export function unmountViewer() { mounted?.destroy(); mounted = null; side?.destroy(); side = null; reader?.destroy(); reader = null; }
 export async function viewerPage(main) {
@@ -70,7 +71,7 @@ const tb = (ic, label, fn, on = false, role = null) => h('button', { class: `tb$
 export const row = (ic, title, hint, fn) => h('button', { class: 'item', type: 'button', onclick: fn }, icon(ic), h('span', { class: 'grow' }, h('b', null, title), h('br'), h('span', { class: 'muted' }, hint)));
 /** Runs a conversion with a busy sheet; shows the result sheet (or a friendly error). */
 export async function run(label, job, openable = false) {
-  const bar = h('i'), s = openSheet(() => [h('h2', null, label), h('div', { class: 'progress', role: 'progressbar', 'aria-label': label }, bar)], { label });
+  const bar = h('i'), s = openSheet(() => [anim('working'), h('h2', null, label), h('div', { class: 'progress', role: 'progressbar', 'aria-label': label }, bar)], { label });
   try {
     const r = await job((i, n) => { bar.style.inlineSize = `${Math.round((i / n) * 100)}%`; }); s.close();
     const open = async () => { const { openDoc } = await import('../doc.js'); await openDoc(r.name, r.bytes); go('/view'); }; resultSheet(r, { onOpen: openable ? open : null, onPrint: openable ? async () => { await open(); printSheet(); } : null });

@@ -312,6 +312,15 @@ await step('polish: pictures to PDF (screenshots), polish a PDF and a photo, ret
   const q = await newPage({ lang: 'en', width: 390 }); await choose(q, q.getByRole('button', { name: /Polish a document/ }), FX('sample.pdf')); await q.locator('.scan-img').waitFor({ timeout: 30000 }); if (!(await q.getByRole('button', { name: /Page 1 of/ }).count())) throw new Error('polish pages'); await q.context().close();
   const v = await newPage({ lang: 'en', width: 390 }); await openPdf(v, 'sample.pdf'); await v.getByRole('button', { name: 'More' }).click(); await v.getByRole('button', { name: /Polish the pages/ }).click(); await v.waitForURL(/#\/scan/); await v.locator('.scan-img').waitFor({ timeout: 30000 }); await v.context().close();
 });
+await step('desktop: Hebrew is the default language, 1440 px layout (hero art, no overflow, axe), brand pictures follow dark mode, manifest is installable', async () => {
+  const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme: 'dark' }), p = await c.newPage();
+  p.on('console', (m) => { if (m.type() === 'error') errors.push(`${m.text()} ${m.location().url}`); }); p.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+  await p.addInitScript(({ ver }) => { localStorage.setItem('pdfos.seenVersion', ver); localStorage.setItem('pdfos.tour', '1'); }, { ver: VER }); await p.goto(BASE);
+  const st = await p.evaluate(() => [document.documentElement.lang, document.documentElement.dir, document.querySelector('.skip').textContent, document.getElementById('bottomnav').getAttribute('aria-label')]); if (st[0] !== 'he' || st[1] !== 'rtl' || /[A-Za-z]/.test(st[2] + st[3])) throw new Error(`default language: ${st}`);
+  await p.locator('.hero-art img.art-d').waitFor(); const vis = await p.evaluate(() => [...document.querySelectorAll('.hero-art img')].map((i) => getComputedStyle(i).display)); if (vis.join() !== 'none,block') throw new Error(`dark art pair: ${vis}`);
+  await overflow(p, 'desktop home'); await axe(p, 'desktop home dark'); await c.close();
+  const m = JSON.parse(readFileSync('web/manifest.webmanifest', 'utf8')); if (m.lang !== 'he' || m.dir !== 'rtl' || m.display !== 'standalone' || !m.icons.some((i) => i.purpose === 'maskable') || !m.id) throw new Error('manifest');
+});
 await step('forms: real AcroForm fields are typed into on the page, filled from saved details, and saved as real values (Hebrew too)', async () => {
   const seed = { templates: [{ id: 'aaaa1111', kind: 'text', name: 'Name', field: 'name', value: 'Dana Levi' }, { id: 'aaaa3333', kind: 'text', name: 'Mail', field: 'email', value: 'dana@example.com' }] };
   const p = await newPage({ lang: 'en', seed, width: 900 }); await openPdf(p, 'acroform.pdf'); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.locator('.ff').first().waitFor({ timeout: 15000 });

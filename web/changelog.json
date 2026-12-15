@@ -1,5 +1,21 @@
 [
   {
+    "v": "0.5.1",
+    "date": "2026-12-15",
+    "en": [
+      "New look: app icon, logo, illustrations and small animations (light and dark).",
+      "Adaptive launcher icon on Android, including the themed (monochrome) icon.",
+      "Better on a computer: two-column home, clean focus, page counter reads 1 / 6.",
+      "Hebrew is the default everywhere, including the skip link and menu labels."
+    ],
+    "he": [
+      "מראה חדש: אייקון, לוגו, איורים ואנימציות קטנות (בהיר וכהה).",
+      "אייקון מותאם באנדרואיד, כולל אייקון נושאי (חד-צבעי).",
+      "נוח יותר במחשב: מסך בית בשתי עמודות, מיקוד נקי, מונה העמודים נקרא 1 / 6.",
+      "עברית כברירת מחדל בכל מקום, כולל קישור הדילוג ותוויות התפריט."
+    ]
+  },
+  {
     "v": "0.5.0",
     "date": "2026-12-14",
     "en": [

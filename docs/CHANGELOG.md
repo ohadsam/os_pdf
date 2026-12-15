@@ -2,6 +2,19 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.5.1
+
+_2026-12-15_
+
+- en: New look: app icon, logo, illustrations and small animations (light and dark).
+- en: Adaptive launcher icon on Android, including the themed (monochrome) icon.
+- en: Better on a computer: two-column home, clean focus, page counter reads 1 / 6.
+- en: Hebrew is the default everywhere, including the skip link and menu labels.
+- he: מראה חדש: אייקון, לוגו, איורים ואנימציות קטנות (בהיר וכהה).
+- he: אייקון מותאם באנדרואיד, כולל אייקון נושאי (חד-צבעי).
+- he: נוח יותר במחשב: מסך בית בשתי עמודות, מיקוד נקי, מונה העמודים נקרא 1 / 6.
+- he: עברית כברירת מחדל בכל מקום, כולל קישור הדילוג ותוויות התפריט.
+
 ## 0.5.0
 
 _2026-12-14_

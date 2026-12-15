@@ -14,3 +14,6 @@ Unit: `docscan` (synthetic photographed page: corners found, straightened, shado
 
 ## 0.5.0 tests
 Unit: page layout (A4 portrait/landscape, fit/fill, auto), manual adjust, quality advice (sharp vs blurred, dark, shadow, angle, no page). E2E step `polish`: pictures to PDF without scan advice, reorder, Letter landscape read back from the saved PDF, retake with a photo (advice shown), Print on the result, polish a PDF and the viewer's Polish the pages. Real-phone only: how the advice thresholds feel on real photos.
+
+## 0.5.1 tests
+E2E `desktop`: default language/direction, translated skip link and menu label, 1440 px home (hero art pair follows dark mode, no overflow, axe), manifest fields. A throw-away crawl of every route in Hebrew listed any Latin words (only brand/technical terms remain).

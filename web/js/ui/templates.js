@@ -9,12 +9,13 @@ import { fileToDataUrl } from './imageTools.js';
 import { pickFiles } from '../doc.js';
 import { openSheet, confirmSheet } from './sheet.js';
 import { resultSheet } from './shareSheet.js';
+import { art } from './art.js';
 const FIELDS = FIELD_KINDS.filter((k) => k !== 'signature');
 export function templatesPage(main) {
   const draw = () => {
     const list = getTemplates(), by = (k) => list.filter((x) => x.kind === k);
     const section = (title, hint, kind, addBtn) => h('details', { class: 'sec', open: by(kind).length > 0 || null }, h('summary', null, title, h('span', { class: 'muted' }, ` (${by(kind).length})`)),
-      h('div', null, h('p', { class: 'muted' }, hint), by(kind).length ? h('ul', { class: 'list' }, ...by(kind).map(row)) : h('p', { class: 'note' }, t('tpl.empty')), addBtn));
+      h('div', null, h('p', { class: 'muted' }, hint), by(kind).length ? h('ul', { class: 'list' }, ...by(kind).map(row)) : h('div', null, art('templates', 'art-sm'), h('p', { class: 'note' }, t('tpl.empty'))), addBtn));
     const row = (x) => h('li', { class: 'item' }, x.data ? h('img', { class: 'thumb', src: x.data, alt: '' }) : icon(x.kind === 'date' ? 'calendar' : 'text'),
       h('span', { class: 'grow' }, h('b', null, x.name), x.kind === 'text' && h('div', { class: 'muted' }, `${t(`f.${x.field}`)}: ${x.value.slice(0, 50)}`), x.kind === 'date' && h('div', { class: 'muted' }, t('tpl.dateHint'))),
       x.kind !== 'date' && h('button', { class: 'icon-btn', type: 'button', 'aria-label': `${t('tpl.edit')} ${x.name}`, onclick: () => editSheet(x) }, icon('edit')),

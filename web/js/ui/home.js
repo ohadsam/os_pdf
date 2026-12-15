@@ -9,6 +9,7 @@ import { openSheet } from './sheet.js';
 import { updateBanner } from './updateUi.js';
 import { run } from './viewer.js';
 import { getSafeOpen } from '../store.js';
+import { art, brandArt } from './art.js';
 const ERR = { 'not-pdf': 'err.notPdf', 'too-big': 'err.tooBig', broken: 'err.broken', password: 'err.password' };
 /** Opens a File/{name,bytes}: a PDF opens in the viewer, any other supported type is offered for conversion. */
 export async function openAny(file) {
@@ -23,7 +24,7 @@ export async function openAny(file) {
 export function askPassword(retry) {
   return new Promise((res) => { let done = false; const fin = (v, close) => { if (!done) { done = true; close(); res(v); } };
     const s = openSheet((close) => { const inp = h('input', { type: 'password', id: 'pw', autofocus: true, autocomplete: 'off' }); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') fin(inp.value, close); });
-      return [h('h2', null, t('pw.title')), retry && h('p', { class: 'note warn' }, t('pw.wrong')), h('label', { class: 'f', for: 'pw' }, t('pw.label'), inp), h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => fin(null, close) }, t('cancel')), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => fin(inp.value, close) }, t('ok')))]; }, { label: t('pw.title') });
+      return [art('locked-file', 'art-sm'), h('h2', null, t('pw.title')), retry && h('p', { class: 'note warn' }, t('pw.wrong')), h('label', { class: 'f', for: 'pw' }, t('pw.label'), inp), h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => fin(null, close) }, t('cancel')), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => fin(inp.value, close) }, t('ok')))]; }, { label: t('pw.title') });
     new MutationObserver((_, o) => { if (!s.box.isConnected) { o.disconnect(); if (!done) { done = true; res(null); } } }).observe(document.body, { childList: true, subtree: true });
   });
 }
@@ -45,7 +46,7 @@ export function homePage(main, update) {
   drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer?.files?.[0]; if (f) openAny(f); });
   const tile = (ic, title, hint, fn) => h('button', { class: 'tile', type: 'button', onclick: fn }, icon(ic), h('b', null, title), h('span', null, hint));
   setChildren(main, h('section', { class: 'page' }, update && updateBanner(update),
-    h('div', { class: 'hero' }, h('h1', null, t('home.title')), h('p', { class: 'lead' }, t('home.lead')), h('div', { class: 'hero-actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: choose }, icon('open'), t('home.open')), h('button', { class: 'btn btn-primary scan-cta', type: 'button', onclick: () => go('/scan') }, icon('scan'), t('home.scan'))),
+    h('div', { class: 'hero' }, brandArt('hero', 'home-hero', 'hero-art'), h('h1', null, t('home.title')), h('p', { class: 'lead' }, t('home.lead')), h('div', { class: 'hero-actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: choose }, icon('open'), t('home.open')), h('button', { class: 'btn btn-primary scan-cta', type: 'button', onclick: () => go('/scan') }, icon('scan'), t('home.scan'))),
       cur.pdf && h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('/view') }, icon('file'), t('home.continue', { name: cur.name.slice(0, 30) }))),
     h('div', { class: 'tiles' }, tile('edit', t('home.write'), t('home.writeHint'), () => go('/write')), tile('convert', t('home.convert'), t('home.convertHint'), () => go('/convert')), tile('copy', t('home.merge'), t('home.mergeHint'), mergeFiles), tile('scan', t('home.scan'), t('home.scanHint'), () => go('/scan')), tile('image', t('home.pics'), t('home.picsHint'), () => flow('pics')), tile('sparkle', t('home.polish'), t('home.polishHint'), () => flow('polish')), tile('sign', t('home.sign'), t('home.signHint'), signAndSend), tile('stamp', t('home.templates'), t('home.templatesHint'), () => go('/templates')), tile('book', t('home.guide'), t('home.guideHint'), () => go('/guide'))),
     matchMedia('(pointer:fine)').matches && drop, h('p', { class: 'muted' }, icon('lock'), ' ', t('home.privacy'))));

@@ -7,6 +7,7 @@ import { sendFile } from '../share.js';
 import { toast, announce, baseName, fmtSize } from '../util.js';
 import { isNative } from '../native.js';
 import { buzz } from '../haptic.js';
+import { anim } from './art.js';
 /** result = {bytes, name, mime}; opts.openable: offer "Open" (PDF only). */
 export function resultSheet(result, { title = t('res.title'), onOpen, onPrint } = {}) {
   const ext = /\.[a-z0-9]+$/i.exec(result.name)?.[0] || '', nameIn = h('input', { type: 'text', value: baseName(result.name), id: 'res-name', 'aria-label': t('res.name'), autocomplete: 'off', maxlength: 80 });
@@ -17,7 +18,7 @@ export function resultSheet(result, { title = t('res.title'), onOpen, onPrint } 
     toast(t(r === 'native' && target === 'save' ? 'res.saved' : m)); announce(t(m)); buzz(r === 'failed' ? 'warn' : 'ok'); if (r !== 'failed' && target !== 'save') close();
   };
   return openSheet((close) => [
-    h('h2', null, title), h('p', { class: 'note good' }, t('res.done', { name: result.name, size: fmtSize(result.bytes.length) })),
+    anim('sent-check'), h('h2', null, title), h('p', { class: 'note good' }, t('res.done', { name: result.name, size: fmtSize(result.bytes.length) })),
     h('label', { class: 'f', for: 'res-name' }, t('res.name'), nameIn),
     h('div', { class: 'grid2', role: 'group', 'aria-label': t('res.send') },
       ...[['whatsapp', 'wa', 'res.wa'], ['email', 'mail', 'res.mail'], ['sms', 'sms', 'res.sms'], ['any', '', 'res.any']].map(([tg, c, k]) => h('button', { class: `gbtn ${c}`, type: 'button', onclick: () => go(tg, close) }, icon(tg === 'any' ? 'share' : tg === 'email' ? 'mail' : tg), t(k)))),

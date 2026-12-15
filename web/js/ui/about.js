@@ -6,6 +6,7 @@ import { runningVersion, REPO, APK_NAME } from '../update.js';
 import { whatsNewSheet } from './whatsnew.js';
 import { isNative, openExternal } from '../native.js';
 import { go } from '../router.js';
+import { brandArt } from './art.js';
 export const SITE = 'https://ohadsam.github.io/os_pdf/', APK = `https://github.com/${REPO}/releases/latest/download/${APK_NAME}`, CONTACT = 'https://github.com/ohadsam/os_pdf/issues';
 /** Pure: the share links for the app in a language. */
 export function shareLinks(kind, lang) {
@@ -24,7 +25,7 @@ export function aboutPage(main) {
       h('div', { class: 'row' }, h('a', { class: 'btn btn-ghost', href: l.whatsapp, target: '_blank', rel: 'noopener' }, icon('whatsapp'), 'WhatsApp'), h('a', { class: 'btn btn-ghost', href: l.mail }, icon('mail'), t('share.mail')),
         navigator.share && h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => navigator.share({ title: 'pdfOS', text: l.text }).catch(() => {}) }, icon('share'), t('share.more')),
         h('button', { class: 'btn btn-ghost', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(l.url); toast(t('share.copied')); } catch { toast(l.url); } } }, t('share.copy')))); };
-  setChildren(main, h('section', { class: 'page' }, h('h1', null, 'pdfOS'), h('p', { class: 'lead' }, t('about.lead')), h('p', { class: 'muted' }, t('upd.version', { v: runningVersion() })),
+  setChildren(main, h('section', { class: 'page' }, h('h1', { class: 'sr-only' }, 'pdfOS'), brandArt('logo', 'logo-horizontal', 'logo-art'), h('p', { class: 'lead' }, t('about.lead')), h('p', { class: 'muted' }, t('upd.version', { v: runningVersion() })),
     h('div', { class: 'row' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => whatsNewSheet() }, icon('star'), t('wn.open')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => go('/guide') }, icon('book'), t('home.guide'))),
     !isNative() && block('apk'), block('web'),
     h('div', { class: 'card' }, h('h2', null, icon('shield'), ' ', t('about.security')), h('ul', { class: 'bul' }, ...[1, 2, 3, 4, 5].map((i) => h('li', null, t(`about.sec${i}`))))),
