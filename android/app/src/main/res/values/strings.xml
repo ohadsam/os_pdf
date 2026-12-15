@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">pdfOS</string>
+    <string name="scan_with">Scan with pdfOS</string>
     <string name="chooser_title">Send with</string>
     <string name="no_app">No app found for this action</string>
     <string name="shortcut_scan">Scan</string>

@@ -46,3 +46,5 @@
 38. **Scanner swipe and smaller-file levels.** Swipe sideways on a scanned page to change page; Smaller file now offers Light, For WhatsApp and e-mail, Smaller, Smallest.
 
 39. **Share several files.** In the gallery or Files, select several pictures, Share -> pdfOS: they become one PDF; several PDFs open for merging.
+
+40. **From other apps.** Tap a PDF, Word, Excel, PowerPoint or Markdown file in Files/WhatsApp/Gmail and choose pdfOS. For a picture choose "Scan with pdfOS" to straighten and clean it as a document (or "pdfOS" to just turn it into a PDF).

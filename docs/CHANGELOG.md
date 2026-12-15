@@ -2,6 +2,17 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.6.3
+
+_2026-12-15_
+
+- en: A long file name no longer pushes the "Continue with" button off the screen.
+- en: pdfOS now shows up when you tap a PDF, Word, Excel, PowerPoint or Markdown file in another app, even when that app does not say what type the file is.
+- en: New "Scan with pdfOS" entry in the Open with / Share menus for pictures: the photo is straightened and cleaned as a scanned document.
+- he: שם קובץ ארוך כבר לא דוחף את כפתור "המשך עם" מחוץ למסך.
+- he: pdfOS מופיעה עכשיו כשלוחצים על קובץ PDF, Word, Excel, PowerPoint או Markdown באפליקציה אחרת, גם כשהאפליקציה ההיא לא מציינת את סוג הקובץ.
+- he: אפשרות חדשה "סריקה עם pdfOS" בתפריטי "פתיחה באמצעות" ו"שיתוף" לתמונות: התמונה מיושרת ומנוקה כמסמך סרוק.
+
 ## 0.6.2
 
 _2026-12-15_

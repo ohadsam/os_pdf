@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">pdfOS</string>
+    <string name="scan_with">סריקה עם pdfOS</string>
     <string name="chooser_title">שליחה באמצעות</string>
     <string name="no_app">לא נמצאה אפליקציה לפעולה הזו</string>
     <string name="shortcut_scan">סריקה</string>

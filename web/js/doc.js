@@ -29,6 +29,7 @@ export async function readFile(file) {
 export async function readIncoming() {
   const out = []; let total = 0;
   for (const inc of takeIncoming()) {
+    if (inc && inc.scan === true) out.scan = true; // picked from the "Scan with pdfOS" entry
     if (!inc || !/^https:\/\/appassets\.androidplatform\.net\/_incoming\/\d+$/.test(inc.url)) continue;
     try {
       const r = await fetch(inc.url); if (!r.ok) continue; const bytes = new Uint8Array(await r.arrayBuffer()); total += bytes.length;

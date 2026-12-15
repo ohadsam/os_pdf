@@ -1,5 +1,5 @@
 // Home: one big primary action (open a PDF), a drop zone for big screens, and tiles for convert / templates / guide. Plus the "new version" banner.
-import { h, setChildren, toast, fmtSize } from '../util.js';
+import { h, setChildren, toast, fmtSize, shortName } from '../util.js';
 import { t } from '../i18n.js';
 import { icon } from '../icons.js';
 import { pickFiles, readFile, openDoc, cur } from '../doc.js';
@@ -65,7 +65,7 @@ export function homePage(main, update) {
   const tile = (ic, title, hint, fn) => h('button', { class: 'tile', type: 'button', onclick: fn }, icon(ic), h('b', null, title), h('span', null, hint));
   setChildren(main, h('section', { class: 'page' }, update && updateBanner(update),
     h('div', { class: 'hero' }, brandArt('hero', 'home-hero', 'hero-art'), h('h1', null, t('home.title')), h('p', { class: 'lead' }, t('home.lead')), h('div', { class: 'hero-actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: choose }, icon('open'), t('home.open')), h('button', { class: 'btn btn-primary scan-cta', type: 'button', onclick: () => go('/scan') }, icon('scan'), t('home.scan'))),
-      cur.pdf && h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('/view') }, icon('fView'), t('home.continue', { name: cur.name.slice(0, 30) }))),
+      cur.pdf && h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('/view') }, icon('fView'), t('home.continue', { name: shortName(cur.name) }))),
     h('div', { class: 'tiles' }, tile('fEdit', t('home.write'), t('home.writeHint'), () => go('/write')), tile('fConv', t('home.convert'), t('home.convertHint'), () => go('/convert')), tile('copy', t('home.merge'), t('home.mergeHint'), mergeFiles), tile('scan', t('home.scan'), t('home.scanHint'), () => go('/scan')), tile('fPic', t('home.pics'), t('home.picsHint'), () => flow('pics')), tile('sparkle', t('home.polish'), t('home.polishHint'), () => flow('polish')), tile('fSign', t('home.sign'), t('home.signHint'), signAndSend), tile('fTpl', t('home.templates'), t('home.templatesHint'), () => go('/templates')), tile('book', t('home.guide'), t('home.guideHint'), () => go('/guide'))),
     recentBlock(), matchMedia('(pointer:fine)').matches && drop, h('p', { class: 'muted' }, icon('lock'), ' ', t('home.privacy'))));
 }

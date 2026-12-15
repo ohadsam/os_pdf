@@ -297,12 +297,14 @@ await step('scanner: live camera finds the page, auto-capture, edges, 2 pages, m
 });
 await step('android share: several pictures shared at once open the picture-to-PDF screen; one PDF opens the viewer', async () => {
   const { renderScene, encodePng } = await import('../helpers/scene.js'), full = [{ x: 0, y: 0 }, { x: 300, y: 0 }, { x: 300, y: 500 }, { x: 0, y: 500 }], png = (bg) => Buffer.from(encodePng(renderScene({ w: 300, h: 500, quad: full, bg, shadow: 0 })));
-  const files = { 1: png(80), 2: png(170), 3: readFileSync(FX('sample.pdf')) }, share = (ids) => ids.map((id) => ({ name: id === 3 ? 'doc.pdf' : `shot${id}.png`, mime: id === 3 ? 'application/pdf' : 'image/png', size: files[id].length, url: `https://appassets.androidplatform.net/_incoming/${id}` }));
-  for (const [ids, expect] of [[[1, 2], /#\/scan/], [[3], /#\/view/]]) {
+  const files = { 1: png(80), 2: png(170), 3: readFileSync(FX('sample.pdf')) }, share = (ids, scan = false) => ids.map((id) => ({ scan, name: id === 3 ? 'CarLicense57804802026121313232-very-long-file-name.pdf' : `shot${id}.png`, mime: id === 3 ? 'application/pdf' : 'image/png', size: files[id].length, url: `https://appassets.androidplatform.net/_incoming/${id}` }));
+  for (const [ids, expect, scan] of [[[1, 2], /#\/scan/], [[3], /#\/view/], [[1], /#\/scan/, true]]) {
     const p = await newPage({ lang: 'en', width: 390, bridge: true }), bodies = Object.fromEntries(ids.map((id) => [id, [...files[id]]]));
     // the page's CSP only allows its own origin, so the shell's own-origin fetch is stood in for here
-    await p.evaluate(({ list, bodies }) => { const real = window.fetch.bind(window); window.fetch = (u, ...r) => (/_incoming\/(\d+)$/.test(String(u)) ? Promise.resolve(new Response(new Uint8Array(bodies[String(u).match(/(\d+)$/)[1]]))) : real(u, ...r)); window.NativeBridge.takeIncoming = () => JSON.stringify(list); dispatchEvent(new Event('pdfos-incoming')); }, { list: share(ids), bodies });
+    await p.evaluate(({ list, bodies }) => { const real = window.fetch.bind(window); window.fetch = (u, ...r) => (/_incoming\/(\d+)$/.test(String(u)) ? Promise.resolve(new Response(new Uint8Array(bodies[String(u).match(/(\d+)$/)[1]]))) : real(u, ...r)); window.NativeBridge.takeIncoming = () => JSON.stringify(list); dispatchEvent(new Event('pdfos-incoming')); }, { list: share(ids, scan), bodies });
     await p.waitForURL(expect, { timeout: 30000 }); if (ids.length > 1) await p.getByRole('button', { name: 'Page 2 of 2' }).waitFor({ timeout: 30000 });
+    if (scan) await p.locator('.quality').waitFor({ timeout: 30000 }); // "Scan with pdfOS": treated as a photographed page (advice shown)
+    if (ids[0] === 3) { await p.setViewportSize({ width: 320, height: 700 }); await p.evaluate(() => { location.hash = '#/'; }); await p.locator('.hero .btn-primary', { hasText: /Continue/ }).waitFor(); await overflow(p, 'long file name on Home'); }
     await p.context().close();
   }
 });

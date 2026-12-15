@@ -35,7 +35,7 @@ class MainActivity : Activity() {
     private var speechId = 0
     @Volatile private var incoming: List<Incoming> = emptyList()
     @Volatile private var taken = true
-    private data class Incoming(val id: Int, val uri: Uri, val name: String, val mime: String, val size: Long)
+    private data class Incoming(val id: Int, val uri: Uri, val name: String, val mime: String, val size: Long, val scan: Boolean)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -147,6 +147,7 @@ class MainActivity : Activity() {
             Intent.ACTION_SEND_MULTIPLE -> @Suppress("DEPRECATION") (i.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM) ?: arrayListOf<Uri>()).toList()
             else -> emptyList()
         }
+        val scan = i.component?.className?.endsWith("ScanAlias") == true // chosen from the "Scan with pdfOS" entry
         var total = 0L
         val list = ArrayList<Incoming>()
         for (uri in uris.take(BridgeLimits.MAX_INCOMING_FILES)) {
@@ -155,7 +156,7 @@ class MainActivity : Activity() {
             try { contentResolver.query(uri, null, null, null, null)?.use { c -> if (c.moveToFirst()) { c.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { it >= 0 }?.let { name = c.getString(it) ?: name }; c.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 }?.let { size = c.getLong(it) } } } } catch (_: Exception) { continue }
             if (size > BridgeLimits.MAX_INCOMING_BYTES || total + maxOf(size, 0L) > BridgeLimits.MAX_INCOMING_BYTES) continue
             total += maxOf(size, 0L)
-            list.add(Incoming(ids.incrementAndGet(), uri, name, contentResolver.getType(uri) ?: i.type ?: "application/octet-stream", size))
+            list.add(Incoming(ids.incrementAndGet(), uri, name, contentResolver.getType(uri) ?: i.type ?: "application/octet-stream", size, scan))
         }
         if (list.isEmpty()) return false
         incoming = list; taken = false
@@ -169,7 +170,7 @@ class MainActivity : Activity() {
         taken = true
         return list.joinToString(",", "[", "]") { x ->
             val esc = x.name.take(120).replace("\\", "\\\\").replace("\"", "\\\"").filter { it.code >= 32 }
-            "{\"name\":\"$esc\",\"mime\":\"${x.mime.filter { it.isLetterOrDigit() || it in "/.+-" }}\",\"size\":${x.size},\"url\":\"https://$HOST/_incoming/${x.id}\"}"
+            "{\"name\":\"$esc\",\"mime\":\"${x.mime.filter { it.isLetterOrDigit() || it in "/.+-" }}\",\"size\":${x.size},\"scan\":${x.scan},\"url\":\"https://$HOST/_incoming/${x.id}\"}"
         }
     }
 

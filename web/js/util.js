@@ -30,3 +30,6 @@ export function fmtSize(n) { return `\u2066${n < 1024 ? `${n} B` : n < 1048576 ?
 /** File name without its extension, safe for the file system. */
 export const baseName = (n) => String(n || 'document').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 80) || 'document';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** A file name short enough for a button: keeps the start and the ending (extension), isolated so mixed Hebrew/Latin names do not scramble the sentence. */
+export const shortName = (n, max = 24) => { n = String(n || ''); const k = n.length > max ? `${n.slice(0, max - 8)}\u2026${n.slice(-7)}` : n; return `\u2068${k}\u2069`; };

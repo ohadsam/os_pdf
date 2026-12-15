@@ -1,5 +1,19 @@
 [
   {
+    "v": "0.6.3",
+    "date": "2026-12-15",
+    "en": [
+      "A long file name no longer pushes the \"Continue with\" button off the screen.",
+      "pdfOS now shows up when you tap a PDF, Word, Excel, PowerPoint or Markdown file in another app, even when that app does not say what type the file is.",
+      "New \"Scan with pdfOS\" entry in the Open with / Share menus for pictures: the photo is straightened and cleaned as a scanned document."
+    ],
+    "he": [
+      "שם קובץ ארוך כבר לא דוחף את כפתור \"המשך עם\" מחוץ למסך.",
+      "pdfOS מופיעה עכשיו כשלוחצים על קובץ PDF, Word, Excel, PowerPoint או Markdown באפליקציה אחרת, גם כשהאפליקציה ההיא לא מציינת את סוג הקובץ.",
+      "אפשרות חדשה \"סריקה עם pdfOS\" בתפריטי \"פתיחה באמצעות\" ו\"שיתוף\" לתמונות: התמונה מיושרת ומנוקה כמסמך סרוק."
+    ]
+  },
+  {
     "v": "0.6.2",
     "date": "2026-12-15",
     "en": [

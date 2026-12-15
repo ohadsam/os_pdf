@@ -55,7 +55,12 @@ function shortcuts(e) {
   else if (!typing && !mod && k === '-' && act('zoomOut')) act('zoomOut').click();
 }
 document.addEventListener('keydown', shortcuts);
-async function checkIncoming() { const files = await readIncoming(); if (files.length) await dropFiles(files); }
+async function checkIncoming() {
+  const files = await readIncoming(); if (!files.length) return;
+  const pics = files.filter((f) => /^image\//.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name));
+  if (files.scan && pics.length) { const { importFiles } = await import('./ui/scan.js'); if (await importFiles('polish', pics)) { go('/scan'); return; } } // "Scan with pdfOS": straighten and clean as a document
+  await dropFiles(files);
+}
 async function boot() {
   applyLang(); applyTheme(); registerWorker(); render();
   addEventListener('hashchange', render); addEventListener('pdfos-incoming', checkIncoming); checkIncoming();
