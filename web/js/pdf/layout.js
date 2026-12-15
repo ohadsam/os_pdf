@@ -3,7 +3,7 @@
 /** Split runs into words keeping style; returns [{text,run}] tokens (spaces are their own tokens). */
 export function tokenize(runs) {
   const out = [];
-  for (const r of runs) for (const part of String(r.text).split(/(\s+)/)) if (part) out.push({ text: part, bold: !!r.bold, italic: !!r.italic, size: r.size, color: r.color });
+  for (const r of runs) for (const part of String(r.text).split(/(\s+)/)) if (part) out.push({ text: part, bold: !!r.bold, italic: !!r.italic, size: r.size, color: r.color, ...(r.underline ? { underline: true } : {}), ...(r.strike ? { strike: true } : {}), ...(r.hl ? { hl: r.hl } : {}), ...(r.code ? { code: true } : {}) });
   return out;
 }
 /** Greedy line breaking. measure(text, tok) -> width in points. Returns lines: [{toks, width}]. Very long words are split. */

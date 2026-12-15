@@ -52,6 +52,7 @@ export async function blocksToPdf(blocks, { margin = 56 } = {}) {
     else if (b.type === 'img') await addImage(b, usable, (x) => items.push(x));
     else if (b.type === 'hr') items.push({ kind: 'rule', h: 14, ascent: 6, x0: 0 });
     else if (b.type === 'gap') items.push({ kind: 'gap', h: 6, ascent: 0 });
+    else if (b.type === 'pb') items.push({ kind: 'gap', h: 0, ascent: 0, breakBefore: true });
     else if (b.type === 'table') {
       const cols = Math.max(1, ...b.rows.map((r) => r.length)), cw = usable / cols, rtl = b.rows.some((r) => r.some((c) => c.some((p) => p.rtl)));
       for (const row of b.rows) {
@@ -91,9 +92,14 @@ function drawLine(page, it, x0, y, fonts) {
   if (align === 'justify' && !last) { const sp = toks.filter((t) => /^\s+$/.test(t.text)).length; if (sp) gap = (width - total) / sp; start = x0; }
   let x = start;
   for (const t of toks) {
-    const f = t.bold ? fonts.bold : fonts.regular, size = t.size || 11, s = safeText(f, t.text);
-    if (/\S/.test(s)) { const [r, g, b] = hex(t.color); page.drawText(s, { x, y, size, font: f, color: { type: 'RGB', red: r, green: g, blue: b } }); }
-    x += t.w + (gap && /^\s+$/.test(t.text) ? gap : 0);
+    const f = (t.bold ? (t.italic && fonts.boldItalic) || fonts.bold : (t.italic && fonts.italic) || fonts.regular), size = t.size || 11, s = safeText(f, t.text), w = t.w + (gap && /^\s+$/.test(t.text) ? gap : 0);
+    const fill = t.hl ? hex(t.hl) : t.code ? [0.93, 0.93, 0.93] : null;
+    if (fill) page.drawRectangle({ x, y: y - size * 0.22, width: w, height: size * 1.2, color: { type: 'RGB', red: fill[0], green: fill[1], blue: fill[2] } });
+    const [r, g, b] = hex(t.color), col = { type: 'RGB', red: r, green: g, blue: b };
+    if (/\S/.test(s)) page.drawText(s, { x, y, size, font: f, color: col });
+    if (t.underline) page.drawLine({ start: { x, y: y - size * 0.12 }, end: { x: x + w, y: y - size * 0.12 }, thickness: Math.max(0.6, size / 18), color: col });
+    if (t.strike) page.drawLine({ start: { x, y: y + size * 0.3 }, end: { x: x + w, y: y + size * 0.3 }, thickness: Math.max(0.6, size / 18), color: col });
+    x += w;
   }
 }
 const safeText = (font, s) => { const has = font.getCharacterSet ? new Set(font.getCharacterSet()) : null; return [...s].map((c) => (!has || has.has(c.codePointAt(0)) || c === ' ' ? c : '?')).join(''); };

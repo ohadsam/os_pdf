@@ -138,7 +138,7 @@ await step('search: features (he + en), templates, guide, text inside the open f
 });
 await step('write: New document (formatting buttons, picture, preview) saves a styled PDF + .md; .md opens in the writer; PDF -> md and pdf -> pptx', async () => {
   const p = await newPage({ lang: 'en' }); await p.getByRole('button', { name: /New document/ }).first().click(); await p.waitForSelector('#md-in'); await axe(p, 'writer');
-  await p.locator('#md-name').fill('My doc'); await p.locator('#md-in').fill('Hello headline'); await p.locator('#md-in').press('Control+a'); await p.getByRole('button', { name: 'Heading' }).click();
+  await p.locator('#md-name').fill('My doc'); await p.locator('#md-in').fill('Hello headline'); await p.locator('#md-in').press('Control+a'); await p.getByRole('button', { name: 'Heading style' }).click(); await p.getByRole('button', { name: 'Heading 1' }).click();
   await p.locator('#md-in').press('End'); await p.locator('#md-in').pressSequentially('\nשלום עולם, זו פסקה בעברית\n'); await p.getByRole('button', { name: 'Bullets' }).click(); await p.locator('#md-in').pressSequentially('\nsecond line');
   await p.getByRole('button', { name: 'Table' }).click(); await p.getByRole('button', { name: 'Picture' }).click().catch(() => {}); 
   const v = await p.locator('#md-in').inputValue(); if (!/^# Hello headline/.test(v) || !/^- /m.test(v) || !/\| --- \|/.test(v)) throw new Error(`markdown ${JSON.stringify(v)}`);
@@ -421,6 +421,23 @@ await step('italic: the Italic button and *markdown italics* are really drawn in
   await p.getByRole('button', { name: 'Save' }).last().click(); await p.getByText('Your file is ready').waitFor({ timeout: 15000 }); const f = await download(p, p.getByRole('button', { name: 'Download' })); if (!/LiberationSans-Italic/.test(await fontNames(p, f.bytes))) throw new Error('editor italic font missing'); await p.context().close();
   p = await newPage({ lang: 'en', width: 900 }); await p.goto(`${BASE}#/write`); await p.locator('textarea').first().fill('A *leaning* word and **bold** one'); await p.getByRole('button', { name: /Save as PDF/ }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 15000 });
   const g = await download(p, p.getByRole('button', { name: 'Download' })); const s = await fontNames(p, g.bytes); if (!/LiberationSans-Italic/.test(s) || !/LiberationSans-Bold/.test(s)) throw new Error('markdown italic font missing'); await p.context().close();
+});
+await step('writer: rich toolbar (underline, colour, highlight, size, alignment, title style, checklist, link, page break, clear, undo/redo) shows in the preview and the PDF', async () => {
+  const p = await newPage({ lang: 'en' }); await p.getByRole('button', { name: /New document/ }).first().click(); await p.waitForSelector('#md-in'); const ta = p.locator('#md-in'), val = () => ta.inputValue(), sel = async (a, b) => ta.evaluate((e, [x, y]) => { e.focus(); e.setSelectionRange(x, y); }, [a, b]);
+  await ta.fill('Report\nmiddle words here\nlast line'); await sel(0, 6); await p.getByRole('button', { name: 'Heading style' }).click(); await p.getByRole('button', { name: 'Title (centred)' }).click(); if (!/^\{center\} # Report/.test(await val())) throw new Error(`title ${await val()}`);
+  const at = async (word) => { const v = await val(), i = v.indexOf(word); await sel(i, i + word.length); };
+  await at('middle'); await p.getByRole('button', { name: 'Underline' }).click(); await at('words'); await p.getByRole('button', { name: 'Text colour' }).click(); await p.getByRole('button', { name: /^red$/i }).click(); await at('here'); await p.getByRole('button', { name: 'Highlight', exact: true }).click(); await p.getByRole('button', { name: /^yellow$/i }).click();
+  await at('last'); await p.getByRole('button', { name: 'Text size' }).click(); await p.getByRole('button', { name: /Huge/ }).click();
+  let v = await val(); if (!/\+\+middle\+\+/.test(v) || !/\{color:#b00020\|words\}/.test(v) || !/\{hl:#ffe45c\|here\}/.test(v) || !/\{size:24\|last\}/.test(v)) throw new Error(`inline ${JSON.stringify(v)}`);
+  await p.getByRole('button', { name: 'Checklist' }).click(); await ta.press('Control+End'); await p.getByRole('button', { name: 'Page break' }).click(); if (!/\{pagebreak\}/.test(await val())) throw new Error('page break');
+  await p.getByRole('button', { name: 'Preview' }).click(); await p.locator('.md u').first().waitFor(); if (!(await p.locator('.md span').count()) || !(await p.locator('.md hr.md-pb').count())) throw new Error('preview styles'); await p.getByRole('button', { name: 'Write', exact: true }).click();
+  await at('words'); await p.getByRole('button', { name: 'Clear formatting' }).click(); v = await val(); if (/color:#b00020/.test(v)) throw new Error('clear formatting'); await p.getByRole('button', { name: 'Undo' }).click(); if (!/color:#b00020/.test(await val())) throw new Error('undo');
+  await p.getByRole('button', { name: 'Redo' }).click(); if (/color:#b00020/.test(await val())) throw new Error('redo');
+  await p.getByRole('button', { name: 'Link', exact: true }).click(); await p.locator('#lk-u').fill('not a url'); await p.getByRole('button', { name: 'Add link' }).click(); await p.getByText(/must start with https/).waitFor(); await p.locator('#lk-u').fill('https://example.org/x'); await p.getByRole('button', { name: 'Add link' }).click(); if (!/\]\(https:\/\/example\.org\/x\)/.test(await val())) throw new Error('link');
+  await overflow(p, 'rich writer'); await axe(p, 'rich writer');
+  await p.getByRole('button', { name: 'Save as PDF' }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 60000 });
+  const f = await download(p, p.getByRole('button', { name: 'Download' })), n = await p.evaluate(async (arr) => { const { PDFDocument } = await import('./vendor/pdf-lib.esm.min.js'); return (await PDFDocument.load(new Uint8Array(arr))).getPageCount(); }, [...f.bytes]); if (n !== 2) throw new Error(`page break should give 2 pages, got ${n}`);
+  await p.context().close();
 });
 await step('writer templates + night reading', async () => {
   let p = await newPage({ lang: 'he', width: 900 }); await p.goto(`${BASE}#/write`); await p.getByRole('button', { name: 'התחלה מתבנית' }).click(); await axe(p, 'md templates'); await p.locator('button.item', { hasText: 'חשבונית' }).click(); const v = await p.locator('textarea').first().inputValue(); if (!/\| תיאור \|/.test(v)) throw new Error('template not applied');

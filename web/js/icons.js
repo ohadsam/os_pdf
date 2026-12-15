@@ -18,6 +18,9 @@ const P = {
   italic: 'M10 4h8M6 20h8M14 4l-4 16',
   bold: 'M7 4h6a3.5 3.5 0 0 1 0 7H7zM7 11h7a3.5 3.5 0 0 1 0 7H7z', alignL: 'M4 6h16M4 10h10M4 14h16M4 18h10', alignC: 'M4 6h16M7 10h10M4 14h16M7 18h10', alignR: 'M4 6h16M10 10h10M4 14h16M10 18h10', alignA: 'M4 6h16M4 10h10M4 14h16M20 18H10M12 16l-2 2 2 2', bookmark: 'M6 3h12v18l-6-4-6 4z', style: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
   scan: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10', camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7', sound: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11', play: 'M7 4l12 8-12 8z', pause: 'M7 4h4v16H7zM13 4h4v16h-4z', stop: 'M6 6h12v12H6z',
+  underline: 'M7 4v7a5 5 0 0 0 10 0V4M5 20h14', strike: 'M4 12h16M8.5 7.5C9 5.5 15 5 15.5 8M8.5 16.5c.5 2 6.5 2.5 7-.5', highlight: 'M9 15l7-7 3 3-7 7H9zM4 21h8M15 5l3 3', color: 'M6 17l6-13 6 13M8.5 12h7M4 21h16', fsize: 'M3 18l4-11 4 11M4.5 14h5M14 18l3-7 3 7M15 16h4',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1', code: 'M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12', checklist: 'M4 6l2 2 3-3M12 7h8M4 14l2 2 3-3M12 15h8', indent: 'M4 6h16M11 10h9M11 14h9M4 18h16M4 9l3 3-3 3', outdent: 'M4 6h16M11 10h9M11 14h9M4 18h16M7 9l-3 3 3 3',
+  pagebreak: 'M4 12h3M10 12h4M17 12h3M6 3h12v6H6zM6 15h12v6H6z', alignJ: 'M4 6h16M4 10h16M4 14h16M4 18h16', redo: 'M15 14l5-5-5-5M20 9h-9a6 6 0 0 0 0 12h2', eraser: 'M4 17l9-11 7 6-6 7H8zM9 20h11', heading: 'M6 4v16M18 4v16M6 12h12',
   print: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5',
 };
 export function icon(name, cls = '') {

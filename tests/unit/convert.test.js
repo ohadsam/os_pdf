@@ -135,3 +135,14 @@ test('ocr text becomes paragraphs: lines joined, blank lines kept, pages separat
   const { ocrToMarkdown } = await import('../../web/js/convert/ocr.js');
   assert.equal(ocrToMarkdown(['Line one\nline two\n\nSecond para\n', '  \n', 'Page two']), 'Line one line two\n\nSecond para\n\n---\n\nPage two'); assert.equal(ocrToMarkdown([]), ''); assert.equal(ocrToMarkdown(['\n\n']), '');
 });
+
+test('writer formatting: colour, size, underline, highlight, alignment, page break (and plain text stays plain)', async () => {
+  const { parseMd, inline } = await import('../../web/js/convert/markdown.js');
+  const r = inline('a ++u++ ==h== {color:#ff0000|red **b**} {size:20|big} C++ x');
+  assert.ok(r.some((x) => x.underline && x.text === 'u') && r.some((x) => x.hl && x.text === 'h') && r.some((x) => x.color === 'ff0000' && x.bold && x.text === 'b') && r.some((x) => x.size === 20 && x.text === 'big'));
+  assert.equal(r.map((x) => x.text).join(''), 'a u h red b big C++ x');
+  assert.equal(inline('{size:900|x}').map((x) => x.text).join(''), '{size:900|x}'); // out of range: shown as typed
+  const b = parseMd('{center} # Title\n\n{right} שלום עולם\n\n{pagebreak}\n\n{justify} one\ntwo');
+  assert.deepEqual(b.map((x) => [x.type, x.align]), [['p', 'center'], ['p', 'start'], ['pb', undefined], ['p', 'justify']]); // Hebrew "right" is the start side
+  assert.equal(parseMd('{right} hello')[0].align, 'end');
+});
