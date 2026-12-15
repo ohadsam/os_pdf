@@ -2,6 +2,15 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.5.3
+
+_2026-12-15_
+
+- en: Fresh guide pictures that match the new look.
+- en: The language button is short (EN / עב) on phones so screen titles are no longer cut off.
+- he: תמונות מדריך חדשות שמתאימות למראה החדש.
+- he: כפתור השפה קצר (EN / עב) בטלפון, כך שכותרות המסכים לא נחתכות.
+
 ## 0.5.2
 
 _2026-12-15_

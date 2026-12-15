@@ -1,5 +1,17 @@
 [
   {
+    "v": "0.5.3",
+    "date": "2026-12-15",
+    "en": [
+      "Fresh guide pictures that match the new look.",
+      "The language button is short (EN / עב) on phones so screen titles are no longer cut off."
+    ],
+    "he": [
+      "תמונות מדריך חדשות שמתאימות למראה החדש.",
+      "כפתור השפה קצר (EN / עב) בטלפון, כך שכותרות המסכים לא נחתכות."
+    ]
+  },
+  {
     "v": "0.5.2",
     "date": "2026-12-15",
     "en": [
