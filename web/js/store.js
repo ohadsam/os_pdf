@@ -30,6 +30,8 @@ export const getTbPos = () => (TBPOS.includes(get('tbpos')) ? get('tbpos') : 'to
 export const setTbPos = (v) => set('tbpos', TBPOS.includes(v) ? v : 'top');
 export const getTbStyle = () => (TBSTYLE.includes(get('tbstyle')) ? get('tbstyle') : 'menus');
 export const setTbStyle = (v) => set('tbstyle', TBSTYLE.includes(v) ? v : 'menus');
+export const getProfile = () => (['me', 'partner', 'work'].includes(get('profile')) ? get('profile') : 'me');
+export const setProfile = (v) => set('profile', ['me', 'partner', 'work'].includes(v) ? v : 'me');
 export const ACCENTS = ['red', 'blue', 'green', 'purple'];
 export const getAccent = () => (ACCENTS.includes(get('accent')) ? get('accent') : 'red');
 export const setAccent = (v) => set('accent', ACCENTS.includes(v) ? v : 'red');

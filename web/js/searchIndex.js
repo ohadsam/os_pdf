@@ -7,6 +7,7 @@ export const FEATURES = [
   { id: 'organize', ic: 'copy', to: '/organize', doc: true, kw: 'סידור עמודים סיבוב מחיקת עמוד הזזה חילוץ פיצול מיזוג רוטציה organise organize pages rotate delete reorder move extract split merge' },
   { id: 'merge', ic: 'copy', to: '/', kw: 'מיזוג חיבור קבצים איחוד כמה קבצים merge combine join files pdfs' },
   { id: 'stamp', ic: 'stamp', to: '/view', doc: true, kw: 'מספור עמודים כותרת עליונה תחתונה סימן מים טיוטה page numbers header footer watermark draft stamp' },
+  { id: 'replace', ic: 'fEdit', to: '/view', doc: true, act: 'replace', kw: 'חיפוש והחלפה החלפת מילה שינוי שם בכל המסמך find replace change word everywhere rename text' },
   { id: 'shrink', ic: 'download', to: '/view', doc: true, kw: 'דחיסה קובץ קטן יותר הקטנה חיסכון compress smaller file size reduce shrink' },
   { id: 'mark', ic: 'edit', to: '/edit', doc: true, kw: 'סימון מרקר קו תחתון קו חוצה עט ציור הדגשה highlight underline strike pen draw mark annotate' },
   { id: 'redact', ic: 'shield', to: '/edit', doc: true, kw: 'השחרה הסתרה מידע רגיש צנזור redact black out hide sensitive censor' },

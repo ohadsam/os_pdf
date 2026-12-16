@@ -1,5 +1,5 @@
 // Offline-first service worker. VERSION equals version.json (scripts/bump-version.mjs + a unit test enforce it); SHELL is written by scripts/update-shell.mjs.
-const VERSION = '0.7.3';
+const VERSION = '0.8.0';
 const CACHE = `pdfos-${VERSION}`;
 // SHELL:begin
 const SHELL = [
@@ -75,6 +75,7 @@ const SHELL = [
   'js/pdf/compare.js',
   'js/pdf/engine.js',
   'js/pdf/fields.js',
+  'js/pdf/findreplace.js',
   'js/pdf/layout.js',
   'js/pdf/names.js',
   'js/pdf/organize.js',

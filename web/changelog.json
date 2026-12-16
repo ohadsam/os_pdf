@@ -1,5 +1,19 @@
 [
   {
+    "v": "0.8.0",
+    "date": "2026-12-16",
+    "en": [
+      "Find and replace a word on every page of a PDF (More menu).",
+      "Bates numbers and ready-made stamps: DRAFT, CONFIDENTIAL, COPY, PAID, APPROVED.",
+      "Profiles for auto-fill: Me, Partner, Business."
+    ],
+    "he": [
+      "חיפוש והחלפה של מילה בכל עמודי ה-PDF (בתפריט עוד).",
+      "מספור Bates וחותמות מוכנות: טיוטה, סודי, העתק, שולם, מאושר.",
+      "פרופילים למילוי אוטומטי: אני, בן/בת זוג, עסק."
+    ]
+  },
+  {
     "v": "0.7.3",
     "date": "2026-12-16",
     "en": [

@@ -11,7 +11,7 @@ const tplButton = (x, pick) => h('li', null, h('button', { class: 'item', type: 
 export function placeSheet({ kind = 'other', label = '' } = {}) {
   return new Promise((res) => {
     let done = false; const fin = (v, close) => { if (!done) { done = true; close(); res(v); } };
-    const all = getTemplates(), best = matchesFor(kind, all), rest = all.filter((x) => !best.includes(x)), title = label || (kind === 'other' ? t('p.here') : t(`f.${kind}`));
+    const all = getTemplates(), best = matchesFor(kind), rest = all.filter((x) => !best.includes(x)), title = label || (kind === 'other' ? t('p.here') : t(`f.${kind}`));
     const s = openSheet((close) => {
       const pick = (v) => fin(v, close), big = (ic, text, v) => h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => pick(v) }, icon(ic), text);
       return [h('h2', null, title), best.length > 0 && h('div', null, h('p', { class: 'muted' }, t('p.suggested')), h('ul', { class: 'list' }, ...best.map((x) => tplButton(x, pick)))),

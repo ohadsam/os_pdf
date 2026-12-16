@@ -92,6 +92,9 @@ const he = {
   'e.add': 'הוספה',
   'tb.collapse': 'הקטנת סרגל הכלים', 'tb.expand': 'הרחבת סרגל הכלים',
   'w.grpTools': 'כלים', 'w.symbols': 'סימנים מיוחדים', 'w.selectFirst': 'בחרו קודם קטע טקסט.', 'w.findRep': 'חיפוש והחלפה', 'w.find': 'לחפש', 'w.replaceWith': 'להחליף ב', 'w.found': 'נמצאו {n} מקומות.', 'w.replaceAll': 'להחליף הכל', 'w.replaced': 'הוחלפו {n}.', 'w.caseUp': 'אותיות גדולות', 'w.caseLow': 'אותיות קטנות', 'w.caseTitle': 'כל מילה בגדולה', 'w.today': 'הוספת תאריך של היום', 'w.countWords': 'ספירת מילים', 'w.count': '{w} מילים, {c} תווים.',
+  'fr.title': 'חיפוש והחלפה בקובץ', 'fr.lead': 'מחליפים מילה או ביטוי בכל העמודים בבת אחת.', 'fr.hint2': 'מחליפים מילה בכל המסמך.', 'fr.find': 'לחפש', 'fr.with': 'להחליף ב', 'fr.case': 'התאמה לאותיות גדולות/קטנות', 'fr.wait': 'קורא את הטקסט בקובץ...', 'fr.none': 'לא נמצא טקסט שאפשר להחליף בקובץ (אולי הוא סרוק).', 'fr.hint': 'כתבו מה לחפש.', 'fr.count': 'נמצאו {n} שורות להחלפה.', 'fr.go': 'להחליף', 'fr.making': 'מחליף...', 'st.prefix': 'קידומת למספור (למשל ABC-)', 'st.words': 'חותמות מוכנות', 'st.w.draft': 'טיוטה', 'st.w.confidential': 'סודי', 'st.w.copy': 'העתק', 'st.w.paid': 'שולם', 'st.w.approved': 'מאושר',
+  's.replace': 'חיפוש והחלפה בקובץ', 's.replace.h': 'מחליפים מילה בכל העמודים',
+  'pf.title': 'פרופיל למילוי', 'pf.me': 'אני', 'pf.partner': 'בן/בת זוג', 'pf.work': 'עסק',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -185,6 +188,9 @@ const en = {
   'e.add': 'Add',
   'tb.collapse': 'Collapse the toolbar', 'tb.expand': 'Expand the toolbar',
   'w.grpTools': 'Tools', 'w.symbols': 'Special characters', 'w.selectFirst': 'Select some text first.', 'w.findRep': 'Find and replace', 'w.find': 'Find', 'w.replaceWith': 'Replace with', 'w.found': '{n} found.', 'w.replaceAll': 'Replace all', 'w.replaced': '{n} replaced.', 'w.caseUp': 'UPPER CASE', 'w.caseLow': 'lower case', 'w.caseTitle': 'Title Case', 'w.today': 'Insert today\'s date', 'w.countWords': 'Word count', 'w.count': '{w} words, {c} characters.',
+  'fr.title': 'Find and replace in the file', 'fr.lead': 'Change a word or phrase on every page at once.', 'fr.hint2': 'Change a word everywhere in the document.', 'fr.find': 'Find', 'fr.with': 'Replace with', 'fr.case': 'Match upper/lower case', 'fr.wait': 'Reading the text in the file...', 'fr.none': 'No text to replace in this file (it may be scanned).', 'fr.hint': 'Type what to look for.', 'fr.count': '{n} lines will change.', 'fr.go': 'Replace', 'fr.making': 'Replacing...', 'st.prefix': 'Number prefix (for example ABC-)', 'st.words': 'Ready-made stamps', 'st.w.draft': 'DRAFT', 'st.w.confidential': 'CONFIDENTIAL', 'st.w.copy': 'COPY', 'st.w.paid': 'PAID', 'st.w.approved': 'APPROVED',
+  's.replace': 'Find and replace in the file', 's.replace.h': 'Change a word on every page',
+  'pf.title': 'Profile for filling', 'pf.me': 'Me', 'pf.partner': 'Partner', 'pf.work': 'Business',
 };
 export const STRINGS = { he, en };
 let lang = getLang();

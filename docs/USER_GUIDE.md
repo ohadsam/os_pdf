@@ -58,3 +58,8 @@
 - **Widgets (Android)**: long-press the home screen -> Widgets -> pdfOS: Scan, New document, Convert, or the Quick bar.
 - **Fold the toolbar**: the last button of the viewer/editor toolbar collapses it to one button; tap again to expand.
 - **Writer "Tools" menu**: find and replace, UPPER / lower / Title case, today's date, special characters, word count.
+
+## New in 0.8.0
+- **Find and replace in the file** (More): change a word on every page.
+- **Numbers and watermark**: Bates numbers with a prefix, and one-tap stamps (DRAFT, CONFIDENTIAL, COPY, PAID, APPROVED).
+- **Templates -> profile**: keep separate sets of details (Me, Partner, Business); auto-fill uses the chosen profile.

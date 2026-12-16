@@ -2,9 +2,10 @@
 import { loadPdfLib, loadFontkit, fontBytes } from './vendor.js';
 import { layoutText } from './textlayout.js';
 export const POSITIONS = ['bl', 'bc', 'br', 'tl', 'tc', 'tr'];
-export const NUMBER_FORMATS = ['n', 'n/N', 'page'];
+export const NUMBER_FORMATS = ['n', 'n/N', 'page', 'bates'];
+export const STAMP_WORDS = ['draft', 'confidential', 'copy', 'paid', 'approved'];
 /** The number text: n, "n / N", or "Page n of N" (he: "עמוד n מתוך N"). Pure. */
-export const numberText = (fmt, n, total, lang = 'en') => (fmt === 'n/N' ? `${n} / ${total}` : fmt === 'page' ? (lang === 'he' ? `עמוד ${n} מתוך ${total}` : `Page ${n} of ${total}`) : String(n));
+export const numberText = (fmt, n, total, lang = 'en', prefix = '') => (fmt === 'bates' ? `${String(prefix).replace(/[^\w.-]/g, '').slice(0, 12)}${String(n).padStart(6, '0')}` : fmt === 'n/N' ? `${n} / ${total}` : fmt === 'page' ? (lang === 'he' ? `עמוד ${n} מתוך ${total}` : `Page ${n} of ${total}`) : String(n));
 /** @param {Uint8Array} bytes @param {{numbers?:{pos:string,fmt:string,start?:number}, header?:string, footer?:string, watermark?:string, lang?:string}} o */
 export async function stampPdf(bytes, o) {
   const { PDFDocument, rgb, degrees } = await loadPdfLib(), doc = await PDFDocument.load(bytes, { ignoreEncryption: false, updateMetadata: false, throwOnInvalidObject: false });
@@ -19,7 +20,7 @@ export async function stampPdf(bytes, o) {
   };
   pages.forEach((pg, i) => {
     if (o.header) put(pg, o.header, 10, o.numbers && o.numbers.pos === 'tc' ? 'tl' : 'tc'); if (o.footer) put(pg, o.footer, 10, o.numbers && o.numbers.pos === 'bc' ? 'bl' : 'bc');
-    if (o.numbers) put(pg, numberText(o.numbers.fmt, i + (o.numbers.start || 1), total + (o.numbers.start || 1) - 1, o.lang), 11, POSITIONS.includes(o.numbers.pos) ? o.numbers.pos : 'bc');
+    if (o.numbers) put(pg, numberText(o.numbers.fmt, i + (o.numbers.start || 1), total + (o.numbers.start || 1) - 1, o.lang, o.numbers.prefix), 11, POSITIONS.includes(o.numbers.pos) ? o.numbers.pos : 'bc');
     if (o.watermark) { const { width: W, height: H } = pg.getSize(), size = Math.min(W, H) / 6, lay = layoutText({ text: o.watermark, size, align: 'left', w: 0 }, (s) => font.widthOfTextAtSize(safe(s), size), W), ln = lay.lines[0]; if (ln?.text.trim()) { const a = Math.atan2(H, W) * 0.9; pg.drawText(safe(ln.text), { x: W / 2 - (lay.width / 2) * Math.cos(a), y: H / 2 - (lay.width / 2) * Math.sin(a) - size / 3, size, font, color: rgb(0.6, 0.6, 0.6), opacity: 0.28, rotate: degrees((a * 180) / Math.PI) }); } }
   });
   doc.setProducer('pdfOS'); return doc.save();

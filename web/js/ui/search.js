@@ -18,6 +18,7 @@ async function runFeature(f) {
   if (f.doc && !cur.pdf) { toast(t('s.needDoc')); go('/'); return; }
   go(f.to);
   if (f.act === 'print') { const { printSheet } = await import('./print.js'); setTimeout(printSheet, 350); }
+  if (f.act === 'replace') { const { replaceSheet } = await import('./pagetools.js'); setTimeout(replaceSheet, 350); }
   if (f.act === 'whatsnew') { const { whatsNewSheet } = await import('./whatsnew.js'); setTimeout(() => whatsNewSheet(), 350); }
 }
 export function searchPage(main) {

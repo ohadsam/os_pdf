@@ -41,3 +41,16 @@ test('recent files: entries older than the chosen days are stale (0 = keep)', as
   const { stale } = await import('../../web/js/recent.js'), day = 864e5, now = 100 * day, l = [{ id: 'a', at: now - 2 * day }, { id: 'b', at: now - 10 * day }, { id: 'c', at: now - 40 * day }];
   assert.deepEqual(stale(l, 7, now), ['b', 'c']); assert.deepEqual(stale(l, 30, now), ['c']); assert.deepEqual(stale(l, 0, now), []);
 });
+
+test('find and replace plan: matches per line (case option), capped; Bates and ready-made stamps', async () => {
+  const { planReplace } = await import('../../web/js/pdf/findreplace.js'), { numberText, STAMP_WORDS } = await import('../../web/js/pdf/stamp.js');
+  const lines = [{ str: 'Dear Mr Cohen', page: 1 }, { str: 'nothing here', page: 1 }, { str: 'שלום כהן וכהן', page: 2 }];
+  assert.deepEqual(planReplace(lines, 'cohen', 'Levi').map((p) => p.text), ['Dear Mr Levi']); assert.equal(planReplace(lines, 'cohen', 'Levi', true).length, 0);
+  assert.equal(planReplace(lines, 'כהן', 'לוי')[0].text, 'שלום לוי ולוי'); assert.deepEqual(planReplace(lines, '', 'x'), []); assert.equal(planReplace(lines, '.', 'x').length, 0); // regex characters are literal
+  assert.equal(numberText('bates', 7, 9, 'en', 'AB-'), 'AB-000007'); assert.equal(numberText('bates', 7, 9, 'en', '<script>'), 'script000007'); assert.ok(STAMP_WORDS.includes('draft'));
+});
+test('profiles: templates carry a profile; matches follow the active one', async () => {
+  const { sanitizeTemplate, inProfile } = await import('../../web/js/templates.js');
+  const a = sanitizeTemplate({ id: 'abcd1234', kind: 'text', name: 'n', field: 'name', value: 'A', profile: 'work' }), b = sanitizeTemplate({ id: 'abcd5678', kind: 'text', name: 'n', field: 'name', value: 'B', profile: 'evil' });
+  assert.equal(a.profile, 'work'); assert.equal(b.profile, 'me'); assert.deepEqual(inProfile([a, b], 'work').map((x) => x.value), ['A']); assert.deepEqual(inProfile([a, b], 'me').map((x) => x.value), ['B']);
+});

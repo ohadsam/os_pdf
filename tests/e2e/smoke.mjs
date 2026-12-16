@@ -535,5 +535,12 @@ await step('writer tools: find and replace, case, special characters, today\'s d
 await step('viewer: page canvases are left-to-right even in the Hebrew (RTL) app, so Hebrew glyphs are placed right', async () => {
   const p = await newPage({ lang: 'he' }); await openPdf(p); const bad = await p.evaluate(() => [...document.querySelectorAll('#pages canvas')].filter((c) => getComputedStyle(c).direction !== 'ltr').length); if (bad) throw new Error(`${bad} canvases inherit RTL`); await p.context().close();
 });
+await step('find and replace in the file: a word changes everywhere, result opens; bates + ready-made stamp in the stamp sheet', async () => {
+  const p = await newPage({ lang: 'en', width: 900 }); await openPdf(p, 'sample.pdf'); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Find and replace in the file/ }).click();
+  await p.locator('#fr-find').fill('Quarterly'); await p.locator('#fr-repl').fill('Annual'); await p.getByText(/1 lines will change/).waitFor(); await axe(p, 'replace sheet'); await p.getByRole('button', { name: 'Replace', exact: true }).click();
+  await p.getByRole('button', { name: /^No/ }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 60000 }); const f = await download(p, p.getByRole('button', { name: 'Download' }));
+  const txt = await p.evaluate(async (arr) => { const { openPdf, textItems } = await import('./js/pdf/engine.js'); const d = await openPdf(new Uint8Array(arr)); return (await textItems(d)).map((i) => i.str).join(' '); }, [...f.bytes]); if (!/Annual/.test(txt)) throw new Error(`no replacement in ${txt.slice(0, 200)}`);
+  await p.keyboard.press('Escape'); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Page numbers/ }).click(); await p.locator('#st-fmt').selectOption('bates'); await p.locator('#st-prefix').fill('AB-'); await p.getByRole('button', { name: 'DRAFT' }).click(); if ((await p.locator('#st-wm').inputValue()) !== 'DRAFT') throw new Error('stamp preset'); await axe(p, 'stamp sheet'); await p.context().close();
+});
 await browser.close(); srv.close();
 console.log(`\n${ran - fails}/${ran} e2e steps passed`); if (fails) process.exit(1);

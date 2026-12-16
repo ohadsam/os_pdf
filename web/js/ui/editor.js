@@ -12,7 +12,7 @@ import { openSheet, confirmSheet } from './sheet.js';
 import { signatureSheet } from './signpad.js';
 import { resultSheet } from './shareSheet.js';
 import { run } from './viewer.js';
-import { getTemplates, profileFrom, dataToBytes, addTemplate, matchesFor, firstOf } from '../templates.js';
+import { getTemplates, inProfile, profileFrom, dataToBytes, addTemplate, matchesFor, firstOf } from '../templates.js';
 import { formatPanel } from './format.js';
 import { placeSheet } from './place.js';
 import { fileToDataUrl } from './imageTools.js';
@@ -141,7 +141,7 @@ async function addText() { const v = await textSheet(); if (v && v.trim()) addIt
 async function addSign() { const d = await signatureSheet(); if (d) addItem(imageItem(d, center(0.3, 0.1), 0.3)); }
 async function addImage() { const [f] = await pickFiles({ accept: 'image/png,image/jpeg' }); if (!f) return; try { addItem(imageItem(await fileToDataUrl(f, 900), center(0.35, 0.2), 0.35)); } catch { toast(t('err.image')); } }
 function addTemplateItem() {
-  const list = getTemplates();
+  const list = inProfile();
   openSheet((close) => [h('h2', null, t('e.tpl')), !list.length ? h('p', { class: 'note' }, t('tpl.none')) : h('ul', { class: 'list' }, ...list.map((x) => h('li', null, h('button', { class: 'item', type: 'button', onclick: () => { close(); useTemplate(x); } },
     x.data ? h('img', { class: 'thumb', src: x.data, alt: '' }) : icon(x.kind === 'date' ? 'calendar' : 'text'), h('span', { class: 'grow' }, h('b', null, x.name), x.value && h('div', { class: 'muted' }, x.value.slice(0, 60))))))),
   h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => { close(); go('/templates'); } }, icon('settings'), t('tpl.manage')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close')))], { label: t('e.tpl') });

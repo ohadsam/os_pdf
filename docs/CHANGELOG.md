@@ -2,6 +2,17 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.8.0
+
+_2026-12-16_
+
+- en: Find and replace a word on every page of a PDF (More menu).
+- en: Bates numbers and ready-made stamps: DRAFT, CONFIDENTIAL, COPY, PAID, APPROVED.
+- en: Profiles for auto-fill: Me, Partner, Business.
+- he: חיפוש והחלפה של מילה בכל עמודי ה-PDF (בתפריט עוד).
+- he: מספור Bates וחותמות מוכנות: טיוטה, סודי, העתק, שולם, מאושר.
+- he: פרופילים למילוי אוטומטי: אני, בן/בת זוג, עסק.
+
 ## 0.7.3
 
 _2026-12-16_

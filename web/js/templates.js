@@ -1,8 +1,9 @@
 // Saved templates (signature, picture/stamp, fixed text, personal fields, date): stored only on this device, sanitised on read, size-capped.
 // Pure apart from the store. A template: {id, kind:'signature'|'image'|'text'|'date', name, field?, value?, data?}. Must not touch the DOM.
-import { readJson, writeJson } from './store.js';
+import { readJson, writeJson, getProfile } from './store.js';
 import { FIELD_KINDS } from './pdf/fields.js';
 import { ALIGNS } from './pdf/textlayout.js';
+export const PROFILES = ['me', 'partner', 'work'];
 export const MAX_TEMPLATES = 40, MAX_IMG_CHARS = 260000, MAX_TEXT = 600;
 const KINDS = ['signature', 'image', 'text', 'date'];
 const num = (v, lo, hi, d) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, +v)) : d);
@@ -13,14 +14,15 @@ const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000
 export function sanitizeTemplate(t) {
   if (!t || typeof t !== 'object' || !KINDS.includes(t.kind)) return null;
   const id = typeof t.id === 'string' && /^[a-z0-9]{4,24}$/.test(t.id) ? t.id : null; if (!id) return null;
-  const out = { id, kind: t.kind, name: clean(t.name, 60).trim() || t.kind };
+  const out = { id, kind: t.kind, name: clean(t.name, 60).trim() || t.kind, profile: PROFILES.includes(t.profile) ? t.profile : 'me' };
   if (t.kind === 'signature' || t.kind === 'image') { if (typeof t.data !== 'string' || t.data.length > MAX_IMG_CHARS || !IMG.test(t.data)) return null; out.data = t.data; out.w = num(t.w, 0.04, 0.95, t.kind === 'signature' ? 0.3 : 0.25); }
   if (t.kind === 'text') { out.value = clean(t.value, MAX_TEXT); out.field = FIELD_KINDS.includes(t.field) ? t.field : 'other'; if (out.field === 'signature') out.field = 'other'; const st = sanitizeStyle(t.style); if (st) out.style = st; }
   if (t.kind === 'date') out.field = 'date';
   return out;
 }
 /** Templates that fit a detected blank of this kind, best first (same field, then the rest of that family). */
-export function matchesFor(kind, list = getTemplates()) {
+export const inProfile = (list = getTemplates(), p = getProfile()) => list.filter((x) => (x.profile || 'me') === p);
+export function matchesFor(kind, list = inProfile()) {
   const pick = (f) => list.filter(f);
   if (kind === 'signature') return pick((x) => x.kind === 'signature');
   if (kind === 'date') return pick((x) => x.kind === 'date');
@@ -33,15 +35,15 @@ export const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().
 /** @returns {'ok'|'full'|'invalid'|'storage'} */
 export function addTemplate(t) {
   const list = getTemplates(); if (list.length >= MAX_TEMPLATES) return 'full';
-  const s = sanitizeTemplate({ ...t, id: newId() }); if (!s) return 'invalid';
+  const s = sanitizeTemplate({ profile: getProfile(), ...t, id: newId() }); if (!s) return 'invalid';
   return save([...list, s]) ? 'ok' : 'storage';
 }
 export function updateTemplate(id, patch) { const list = getTemplates().map((x) => (x.id === id ? sanitizeTemplate({ ...x, ...patch, id }) || x : x)); return save(list); }
 export const removeTemplate = (id) => save(getTemplates().filter((x) => x.id !== id));
 export const clearTemplates = () => save([]);
 /** Personal fields for auto-fill: {name,email,phone,id,address,...} from the text templates (first one per field wins). */
-export function profileFrom(list = getTemplates()) { const p = {}; for (const t of list) if (t.kind === 'text' && t.field !== 'other' && !(t.field in p) && t.value) p[t.field] = t.value; return p; }
-export const firstOf = (kind, list = getTemplates()) => list.find((t) => t.kind === kind) || null;
+export function profileFrom(list = inProfile()) { const p = {}; for (const t of list) if (t.kind === 'text' && t.field !== 'other' && !(t.field in p) && t.value) p[t.field] = t.value; return p; }
+export const firstOf = (kind, list = inProfile()) => list.find((t) => t.kind === kind) || null;
 /** Decode a data URL to bytes + mime (templates only ever hold png/jpeg). */
 export function dataToBytes(d) { const m = /^data:(image\/(?:png|jpeg));base64,(.+)$/.exec(d); if (!m) return null; const bin = atob(m[2]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return { bytes: u, mime: m[1] }; }
 

@@ -1,8 +1,9 @@
 // Templates screen: signatures, pictures/stamps, personal details, date. Everything stays on this device; one button wipes it all.
+import { getProfile, setProfile } from '../store.js';
 import { h, setChildren, toast } from '../util.js';
 import { t } from '../i18n.js';
 import { icon } from '../icons.js';
-import { exportTemplates, importTemplates, getTemplates, addTemplate, removeTemplate, updateTemplate, clearTemplates, MAX_TEMPLATES } from '../templates.js';
+import { PROFILES, inProfile, exportTemplates, importTemplates, getTemplates, addTemplate, removeTemplate, updateTemplate, clearTemplates, MAX_TEMPLATES } from '../templates.js';
 import { FIELD_KINDS } from '../pdf/fields.js';
 import { signatureSheet } from './signpad.js';
 import { fileToDataUrl } from './imageTools.js';
@@ -13,7 +14,7 @@ import { art } from './art.js';
 const FIELDS = FIELD_KINDS.filter((k) => k !== 'signature');
 export function templatesPage(main) {
   const draw = () => {
-    const list = getTemplates(), by = (k) => list.filter((x) => x.kind === k);
+    const list = inProfile(), by = (k) => list.filter((x) => x.kind === k);
     const section = (title, hint, kind, addBtn) => h('details', { class: 'sec', open: by(kind).length > 0 || null }, h('summary', null, title, h('span', { class: 'muted' }, ` (${by(kind).length})`)),
       h('div', null, h('p', { class: 'muted' }, hint), by(kind).length ? h('ul', { class: 'list' }, ...by(kind).map(row)) : h('div', null, art('templates', 'art-sm'), h('p', { class: 'note' }, t('tpl.empty'))), addBtn));
     const row = (x) => h('li', { class: 'item' }, x.data ? h('img', { class: 'thumb', src: x.data, alt: '' }) : icon(x.kind === 'date' ? 'calendar' : 'text'),
@@ -22,7 +23,7 @@ export function templatesPage(main) {
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': `${t('delete')} ${x.name}`, onclick: async () => { if (await confirmSheet({ title: t('tpl.deleteQ', { name: x.name }), ok: t('delete'), cancel: t('cancel'), danger: true })) { removeTemplate(x.id); draw(); } } }, icon('trash')));
     const add = (label, ic, fn) => h('button', { class: 'btn btn-ghost', type: 'button', onclick: fn }, icon(ic), label);
     const saved = (r) => { if (r === 'ok') toast(t('tpl.saved')); else toast(t(r === 'full' ? 'tpl.full' : 'tpl.notSaved', { n: MAX_TEMPLATES })); draw(); };
-    setChildren(main, h('section', { class: 'page' }, h('h1', null, t('tpl.title')), h('p', { class: 'lead' }, t('tpl.lead')), h('p', { class: 'note' }, icon('lock'), ' ', t('tpl.privacy')),
+    setChildren(main, h('section', { class: 'page' }, h('h1', null, t('tpl.title')), h('p', { class: 'lead' }, t('tpl.lead')), h('p', { class: 'note' }, icon('lock'), ' ', t('tpl.privacy')), h('div', { class: 'seg', role: 'radiogroup', 'aria-label': t('pf.title') }, ...PROFILES.map((p) => h('button', { class: `chip${getProfile() === p ? ' on' : ''}`, type: 'button', role: 'radio', 'aria-checked': String(getProfile() === p), onclick: () => { setProfile(p); draw(); } }, t(`pf.${p}`)))),
       section(t('tpl.sigs'), t('tpl.sigsHint'), 'signature', add(t('tpl.addSig'), 'sign', async () => { const d = await signatureSheet(); if (d && !getTemplates().some((x) => x.data === d)) addTemplate({ kind: 'signature', name: t('sig.name'), data: d }); draw(); })),
       section(t('tpl.details'), t('tpl.detailsHint'), 'text', add(t('tpl.addDetail'), 'plus', () => editSheet(null))),
       section(t('tpl.images'), t('tpl.imagesHint'), 'image', add(t('tpl.addImage'), 'image', async () => { const [f] = await pickFiles({ accept: 'image/png,image/jpeg' }); if (!f) return; try { saved(addTemplate({ kind: 'image', name: f.name.replace(/\.[^.]+$/, '').slice(0, 40) || t('e.image'), data: await fileToDataUrl(f, 700) })); } catch { toast(t('err.image')); } })),
