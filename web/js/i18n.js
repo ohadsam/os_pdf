@@ -105,6 +105,8 @@ const he = {
   'e.thicker': 'קו עבה יותר', 'e.thinner': 'קו דק יותר',
   'sc.idMode': 'תעודה', 'sc.idFront': 'צלמו את הצד הקדמי של התעודה.', 'sc.idBack': 'עכשיו הצד האחורי.', 'sc.preset.board': 'לוח לבן',
   'rt.manage': 'הצמדה ותגית', 'rt.pin': 'הצמדה לראש הרשימה', 'rt.unpin': 'ביטול הצמדה', 'rt.tag': 'תגית', 'rt.filter': 'סינון לפי תגית', 'rt.all': 'הכול', 'rt.bills': 'חשבונות', 'rt.home': 'בית', 'rt.work': 'עבודה', 'rt.personal': 'אישי', 'rt.inside': 'חיפוש בתוך הקבצים', 'rt.insidePh': 'מילה או מספר', 'rt.insideHint': 'מחפש בקבצים שנפתחו לאחרונה, במכשיר בלבד.', 'rt.go': 'חיפוש', 'rt.short': 'כתבו לפחות 2 תווים.', 'rt.looking': 'מחפש ב: {name}', 'rt.found': 'נמצאו {n} תוצאות', 'rt.none': 'לא נמצא.', 's.pinfiles': 'הצמדת קבצים ותגיות', 's.pinfiles.h': 'חשבונות, בית, עבודה, אישי ברשימת הקבצים', 's.inside': 'חיפוש בתוך הקבצים', 's.inside.h': 'מוצא מילה בקבצים שנפתחו לאחרונה',
+  'w.stats': '{n} מילים · כ-{m} דק\' קריאה', 'w.contents': 'תוכן עניינים', 'w.numHeads': 'מספור כותרות', 'w.noHeads': 'אין כותרות במסמך (שורות שמתחילות ב-#).', 'w.points': 'נקודות שחזור', 'w.pointsHint': 'כל פתיחה של הרשימה שומרת את המצב הנוכחי. נשמרות 5 האחרונות.', 'w.noPoints': 'עוד אין נקודות שחזור.', 'w.restored': 'הטקסט שוחזר.',
+  's.wtpl': 'תבניות מסמך', 's.wtpl.h': 'הצעת מחיר, התפטרות, סיכום פגישה, כתב ויתור ועוד, עם הפרטים שלכם', 's.wtoc': 'תוכן עניינים ונקודות שחזור', 's.wtoc.h': 'תוכן עניינים, מספור כותרות וספירת מילים בכתיבה',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -211,6 +213,8 @@ const en = {
   'e.thicker': 'Thicker', 'e.thinner': 'Thinner',
   'sc.idMode': 'ID card', 'sc.idFront': 'Photograph the front of the card.', 'sc.idBack': 'Now the back.', 'sc.preset.board': 'Whiteboard',
   'rt.manage': 'Pin and tag', 'rt.pin': 'Pin to the top', 'rt.unpin': 'Unpin', 'rt.tag': 'Tag', 'rt.filter': 'Filter by tag', 'rt.all': 'All', 'rt.bills': 'Bills', 'rt.home': 'Home', 'rt.work': 'Work', 'rt.personal': 'Personal', 'rt.inside': 'Search inside my files', 'rt.insidePh': 'A word or number', 'rt.insideHint': 'Looks in your recent files, on this device only.', 'rt.go': 'Search', 'rt.short': 'Type at least 2 characters.', 'rt.looking': 'Looking in: {name}', 'rt.found': '{n} results', 'rt.none': 'Nothing found.', 's.pinfiles': 'Pin and tag files', 's.pinfiles.h': 'Bills, home, work, personal in the files list', 's.inside': 'Search inside my files', 's.inside.h': 'Finds a word in your recent files',
+  'w.stats': '{n} words · about {m} min to read', 'w.contents': 'Contents', 'w.numHeads': 'Number headings', 'w.noHeads': 'No headings yet (lines that start with #).', 'w.points': 'Restore points', 'w.pointsHint': 'Opening this list keeps the current text. The last 5 are kept.', 'w.noPoints': 'No restore points yet.', 'w.restored': 'Text restored.',
+  's.wtpl': 'Document templates', 's.wtpl.h': 'Quote, resignation, meeting notes, waiver and more, with your details', 's.wtoc': 'Contents and restore points', 's.wtoc.h': 'Contents, numbered headings and word count in the writer',
 };
 export const STRINGS = { he, en };
 let lang = getLang();

@@ -294,6 +294,15 @@ await step('files list: pin and tag a recent file, filter by tag, search inside 
   await p.locator('.rec-row .muted', { hasText: 'Bills' }).waitFor(); await axe(p, 'files list with tags'); await p.getByRole('button', { name: 'Bills', exact: true }).first().click(); if ((await p.locator('.rec-row').count()) !== 1) throw new Error('tag filter');
   await p.getByRole('button', { name: 'Search inside my files' }).click(); await p.locator('#rt-q').fill('Quarterly'); await p.locator('[role=dialog]').getByRole('button', { name: 'Search', exact: true }).click(); await p.locator('[role=dialog] .list .item').first().waitFor({ timeout: 30000 }); await axe(p, 'search inside'); await p.context().close();
 });
+await step('writer: new templates fill your details, word count, contents, numbered headings, restore points', async () => {
+  const p = await newPage({ lang: 'en', width: 1000 }); await p.goto(`${BASE}#/write`); await p.waitForSelector('textarea');
+  await p.evaluate(async () => { const { addTemplate } = await import('./js/templates.js'); addTemplate({ kind: 'text', name: 'Name', field: 'name', value: 'Dana Test' }); });
+  await p.getByRole('button', { name: 'Start from a template' }).click(); await p.locator('[role=dialog] button.item', { hasText: 'Resignation letter' }).click();
+  const v = await p.locator('#md-in').inputValue(); if (!/Dana Test/.test(v) || /\{\{/.test(v)) throw new Error(`tokens: ${v.slice(0, 120)}`);
+  await p.locator('.md-stats').getByText(/words/).waitFor(); await p.locator('#md-in').fill('# Title\n\n## One\n\ntext\n\n## Two\n'); await p.getByRole('button', { name: 'Number headings' }).click(); if (!/## 2\. Two/.test(await p.locator('#md-in').inputValue())) throw new Error('numbering');
+  await p.getByRole('button', { name: 'Contents', exact: true }).click(); if (!/## Contents/.test(await p.locator('#md-in').inputValue())) throw new Error('toc');
+  await p.getByRole('button', { name: 'Restore points' }).click(); await p.locator('[role=dialog] button.item').first().waitFor(); await axe(p, 'restore points'); await p.context().close();
+});
 await step('marks: highlight, underline, strike, pen draw and save; black-out really removes the text', async () => {
   const drag = async (p, a, b) => { const r = await p.locator('.ovl').first().boundingBox(); await p.mouse.move(r.x + r.width * a[0], r.y + r.height * a[1]); await p.mouse.down(); await p.mouse.move(r.x + r.width * ((a[0] + b[0]) / 2), r.y + r.height * ((a[1] + b[1]) / 2), { steps: 4 }); await p.mouse.move(r.x + r.width * b[0], r.y + r.height * b[1], { steps: 4 }); await p.mouse.up(); };
   const tool = async (p, name) => { await p.getByRole('button', { name: 'Mark up' }).click(); await p.locator('[role=dialog]').locator('button.item', { hasText: name }).click(); };

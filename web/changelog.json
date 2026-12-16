@@ -1,5 +1,19 @@
 [
   {
+    "v": "0.9.3",
+    "date": "2026-12-16",
+    "en": [
+      "Writer: 4 new templates (quote, resignation letter, meeting notes, waiver) that fill in your name, phone and ID from your profile.",
+      "Writer: word count and reading time, a contents list from your headings, numbered headings, and 5 restore points.",
+      "Spelling underlines in the writer use the device's own checker."
+    ],
+    "he": [
+      "כתיבה: 4 תבניות חדשות (הצעת מחיר, מכתב התפטרות, סיכום פגישה, כתב ויתור) שממלאות שם, טלפון ות.ז. מהפרופיל.",
+      "כתיבה: ספירת מילים וזמן קריאה, תוכן עניינים מהכותרות, מספור כותרות וחמש נקודות שחזור.",
+      "קווי איות בכתיבה משתמשים בבודק של המכשיר עצמו."
+    ]
+  },
+  {
     "v": "0.9.2",
     "date": "2026-12-16",
     "en": [

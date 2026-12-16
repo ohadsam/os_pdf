@@ -2,6 +2,17 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.9.3
+
+_2026-12-16_
+
+- en: Writer: 4 new templates (quote, resignation letter, meeting notes, waiver) that fill in your name, phone and ID from your profile.
+- en: Writer: word count and reading time, a contents list from your headings, numbered headings, and 5 restore points.
+- en: Spelling underlines in the writer use the device's own checker.
+- he: כתיבה: 4 תבניות חדשות (הצעת מחיר, מכתב התפטרות, סיכום פגישה, כתב ויתור) שממלאות שם, טלפון ות.ז. מהפרופיל.
+- he: כתיבה: ספירת מילים וזמן קריאה, תוכן עניינים מהכותרות, מספור כותרות וחמש נקודות שחזור.
+- he: קווי איות בכתיבה משתמשים בבודק של המכשיר עצמו.
+
 ## 0.9.2
 
 _2026-12-16_

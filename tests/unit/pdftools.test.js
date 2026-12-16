@@ -103,3 +103,13 @@ test('recent files: pinned first, tag filter, snippets, pinned survive trimming'
   assert.deepEqual(matchPages(['x', 'the total here', 'total again'], 'total').map((m) => m.page), [2, 3]);
   assert.deepEqual(evict(l, 2, 1e9, new Set(['c'])), ['b']);
 });
+
+import { stats, toc, numberHeadings, addPoint, headings } from '../../web/js/convert/mdtools.js';
+import { fillTokens } from '../../web/js/ui/mdTemplates.js';
+test('writer helpers: counts, contents, numbering, restore points, template tokens', () => {
+  assert.deepEqual(stats('שלום עולם hello world'), { words: 4, minutes: 1 }); assert.deepEqual(stats('   '), { words: 0, minutes: 0 });
+  const md = '# Title\n\n## One\n\ntext\n\n### Sub\n\n## Two\n\n```\n# not a heading\n```\n'; assert.equal(headings(md).length, 4);
+  assert.equal(toc(md, 'Contents'), '## Contents\n\n- One\n  - Sub\n- Two\n'); const nm = numberHeadings(md); assert.ok(nm.includes('## 2. Two') && nm.includes('### 1.1. Sub') && nm.includes('# Title')); assert.equal(numberHeadings(nm), nm);
+  let p = addPoint([], 'a', 1); p = addPoint(p, 'a', 2); assert.equal(p.length, 1); for (let i = 0; i < 9; i++) p = addPoint(p, `v${i}`, i + 3); assert.equal(p.length, 5); assert.equal(p[0].text, 'v8');
+  assert.equal(fillTokens('Hi {{name}} {{id}}', { name: 'Dan' }), 'Hi Dan ____');
+});
