@@ -3,14 +3,14 @@ import { openPdf, MAX_BYTES } from './pdf/engine.js';
 import { takeIncoming } from './native.js';
 import { remember } from './recent.js';
 import { getRecent } from './store.js';
-export const cur = { recentId: '', name: '', bytes: null, pdf: null, items: [], form: {}, signFlow: false, sizes: [], jump: 0, merge: null, find: null };
+export const cur = { locked: false, recentId: '', name: '', bytes: null, pdf: null, items: [], form: {}, signFlow: false, sizes: [], jump: 0, merge: null, find: null };
 export const hasDoc = () => !!cur.pdf;
 export function closeDoc() { try { cur.pdf?.destroy(); } catch { /* already gone */ } cur.name = ''; cur.bytes = null; cur.pdf = null; cur.items = []; cur.form = {}; cur.sizes = []; cur.find = null; }
 /** Opens PDF bytes as the current document. askPassword(retry) -> Promise<string|null>. */
 /** `priv.next`: the next opened file is not added to the recent list ("Open privately"). */
 export const priv = { next: false };
 export async function openDoc(name, bytes, askPassword) {
-  const pdf = await openPdf(bytes, askPassword); closeDoc();
+  let asked = false; const pdf = await openPdf(bytes, askPassword ? (r) => { asked = true; return askPassword(r); } : askPassword); closeDoc(); cur.locked = asked;
   cur.name = name; cur.bytes = bytes; cur.pdf = pdf; cur.items = []; cur.recentId = '';
   if (getRecent() && !priv.next) remember(name, bytes).then((r) => { if (r && cur.bytes === bytes) { cur.recentId = r.id; if (r.page > 1 && !cur.jump) cur.jump = r.page; } });
   return cur;

@@ -22,7 +22,7 @@ export async function openAny(file) {
     if (kind === 'md') { const { setDraft } = await import('./compose.js'); setDraft({ name: f.name.replace(/\.[^.]+$/, ''), text: new TextDecoder().decode(f.bytes).replace(/^\ufeff/, ''), images: {} }); go('/write'); return; }
     if (!kind) { toast(t('err.unsupported')); return; }
     await run(t('c.converting'), async () => { const r = await convertToPdf([f]); return { ...r, mime: 'application/pdf' }; }, true);
-  } catch (e) { toast(t(ERR[e.message] || 'err.broken')); }
+  } catch (e) { if (e.message === 'broken' && file) { const f = file instanceof File ? await readFile(file).catch(() => null) : file; if (f && detectKind(f.name, f.bytes) === 'pdf') { const { confirmSheet } = await import('./sheet.js'); if (await confirmSheet({ title: t('rp.q'), text: t('rp.qText'), ok: t('rp.try'), cancel: t('cancel') })) { const { repairFlow } = await import('./goals.js'); await repairFlow(f); } return; } } toast(t(ERR[e.message] || 'err.broken')); }
 }
 export function askPassword(retry) {
   return new Promise((res) => { let done = false; const fin = (v, close) => { if (!done) { done = true; close(); res(v); } };
@@ -31,12 +31,12 @@ export function askPassword(retry) {
     new MutationObserver((_, o) => { if (!s.box.isConnected) { o.disconnect(); if (!done) { done = true; res(null); } } }).observe(document.body, { childList: true, subtree: true });
   });
 }
-async function mergeFiles() {
+export async function mergeFiles() {
   const fs = await pickFiles({ accept: '.pdf,application/pdf', multiple: true }); if (!fs.length) return;
   try { const f = await readFile(fs[0]); await openDoc(f.name, f.bytes, askPassword); cur.merge = fs.slice(1); go('/organize'); } catch (e) { toast(t(ERR[e.message] || 'err.broken')); }
 }
 /** "Sign and send": choose a PDF, tap where to sign, then save and send - the editor does the rest. */
-async function signAndSend() {
+export async function signAndSend() {
   const [f] = await pickFiles({ accept: '.pdf,application/pdf' }); if (!f) return;
   try { const r = await readFile(f); await openDoc(r.name, r.bytes, askPassword); cur.signFlow = true; go('/edit'); } catch (e) { toast(t(ERR[e.message] || 'err.broken')); }
 }
@@ -77,6 +77,6 @@ export function homePage(main, update) {
     h('div', { class: 'hero' }, brandArt('hero', 'home-hero', 'hero-art'), h('h1', null, t('home.title')), h('p', { class: 'lead' }, t('home.lead')), h('div', { class: 'hero-actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: choose }, icon('open'), t('home.open')), h('button', { class: 'btn btn-primary', type: 'button', onclick: openPrivately }, icon('lock'), t('home.private')), h('button', { class: 'btn btn-primary scan-cta', type: 'button', onclick: () => go('/scan') }, icon('scan'), t('home.scan'))),
       cur.pdf && h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('/view') }, icon('fView'), t('home.continue', { name: shortName(cur.name) }))),
     pendingBlock(),
-    h('div', { class: 'tiles' }, tile('fEdit', t('home.write'), t('home.writeHint'), () => go('/write')), tile('fConv', t('home.convert'), t('home.convertHint'), () => go('/convert')), tile('copy', t('home.merge'), t('home.mergeHint'), mergeFiles), tile('scan', t('home.scan'), t('home.scanHint'), () => go('/scan')), tile('fPic', t('home.pics'), t('home.picsHint'), () => flow('pics')), tile('sparkle', t('home.polish'), t('home.polishHint'), () => flow('polish')), tile('fSign', t('home.sign'), t('home.signHint'), signAndSend), tile('fTpl', t('home.templates'), t('home.templatesHint'), () => go('/templates')), tile('book', t('home.guide'), t('home.guideHint'), () => go('/guide'))),
+    h('div', { class: 'tiles' }, tile('sparkle', t('gl.title'), t('gl.tile'), async () => (await import('./goals.js')).goalsSheet()), tile('fEdit', t('home.write'), t('home.writeHint'), () => go('/write')), tile('fConv', t('home.convert'), t('home.convertHint'), () => go('/convert')), tile('copy', t('home.merge'), t('home.mergeHint'), mergeFiles), tile('scan', t('home.scan'), t('home.scanHint'), () => go('/scan')), tile('fPic', t('home.pics'), t('home.picsHint'), () => flow('pics')), tile('sparkle', t('home.polish'), t('home.polishHint'), () => flow('polish')), tile('fSign', t('home.sign'), t('home.signHint'), signAndSend), tile('fTpl', t('home.templates'), t('home.templatesHint'), () => go('/templates')), tile('book', t('home.guide'), t('home.guideHint'), () => go('/guide'))),
     recentBlock(), matchMedia('(pointer:fine)').matches && drop, h('p', { class: 'muted' }, icon('lock'), ' ', t('home.privacy'))));
 }

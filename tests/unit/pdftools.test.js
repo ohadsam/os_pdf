@@ -54,3 +54,16 @@ test('profiles: templates carry a profile; matches follow the active one', async
   const a = sanitizeTemplate({ id: 'abcd1234', kind: 'text', name: 'n', field: 'name', value: 'A', profile: 'work' }), b = sanitizeTemplate({ id: 'abcd5678', kind: 'text', name: 'n', field: 'name', value: 'B', profile: 'evil' });
   assert.equal(a.profile, 'work'); assert.equal(b.profile, 'me'); assert.deepEqual(inProfile([a, b], 'work').map((x) => x.value), ['A']); assert.deepEqual(inProfile([a, b], 'me').map((x) => x.value), ['B']);
 });
+
+test('cleanup: blank pages and repeated pages are found from tiny page pictures; real content is never both', async () => {
+  const { signature, analyze } = await import('../../web/js/pdf/cleanup.js');
+  const px = (fn, w = 96, h = 128) => { const a = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = fn(x, y) ? 0 : 255, i = (y * w + x) * 4; a[i] = a[i + 1] = a[i + 2] = v; a[i + 3] = 255; } return signature(a, w, h); };
+  const A = px((x, y) => y > 20 && y < 40 && x > 10 && x < 80), B = px((x, y) => y > 70 && y < 100 && x > 30 && x < 60), blank = px(() => false);
+  const r = analyze([A, blank, A, B]); assert.deepEqual(r.blank, [1]); assert.deepEqual(r.dupes, [2]); assert.deepEqual(analyze([A, B]), { blank: [], dupes: [] });
+});
+
+test('repair: a lost file ending is rebuilt from the catalog found by scanning', async () => {
+  const { withTrailer } = await import('../../web/js/pdf/repair.js'), enc = (s) => new TextEncoder().encode(s);
+  const cut = enc('%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R >>\nendobj\n'), fixed = new TextDecoder().decode(withTrailer(cut));
+  assert.match(fixed, /trailer\n<< \/Size 4 \/Root 1 0 R >>/); assert.equal(withTrailer(enc('%PDF-1.4\n1 0 obj\n<< /Type /Pages >>\nendobj\n')), null);
+});

@@ -63,3 +63,7 @@
 - **Find and replace in the file** (More): change a word on every page.
 - **Numbers and watermark**: Bates numbers with a prefix, and one-tap stamps (DRAFT, CONFIDENTIAL, COPY, PAID, APPROVED).
 - **Templates -> profile**: keep separate sets of details (Me, Partner, Business); auto-fill uses the chosen profile.
+
+## New in 0.8.1
+- **What do you want to do?** (Home): pick a goal in plain words; the right tool opens.
+- **Clean blank and repeated pages** (More), **Repair a file** (also offered when a file will not open), **A copy without the password** (for a file you opened with a password), **Many files at once** (ZIP).

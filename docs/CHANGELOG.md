@@ -2,6 +2,17 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.8.1
+
+_2026-12-16_
+
+- en: New "What do you want to do?" on Home: pick a goal in plain words and the right tool opens.
+- en: Clean blank and repeated pages (handy after scanning); repair a damaged file; a copy without the password.
+- en: Work on up to 30 files at once and get one ZIP.
+- he: חדש בבית: "מה תרצו לעשות?" - בוחרים מטרה במילים פשוטות והכלי הנכון נפתח.
+- he: ניקוי עמודים ריקים וכפולים (שימושי אחרי סריקה), תיקון קובץ פגום ועותק בלי סיסמה.
+- he: טיפול בעד 30 קבצים בבת אחת וקבלת קובץ ZIP אחד.
+
 ## 0.8.0
 
 _2026-12-16_

@@ -63,6 +63,8 @@ export async function viewerPage(main) {
         row('copy', t('o.title'), t('o.hint'), () => { close(); go('/organize'); }),
         row('pages', t('sp.title'), t('sp.hint'), () => { close(); splitSheet(); }),
         row('image', t('im.title'), t('im.hint'), () => { close(); imagesSheet(); }),
+        cur.locked && row('lock', t('up.title'), t('up.hint'), async () => { close(); (await import('./goals.js')).unprotectedCopy(); }),
+        row('eraser', t('cl.title'), t('cl.hint'), async () => { close(); (await import('./goals.js')).cleanSheet(); }),
         row('fEdit', t('fr.title'), t('fr.hint2'), () => { close(); replaceSheet(); }),
         row('stamp', t('st.title'), t('st.hint'), () => { close(); stampSheet(); }),
         row('fEdit', t('e.origText'), t('e.origHint'), () => { close(); cur.origEdit = true; go('/edit'); }),

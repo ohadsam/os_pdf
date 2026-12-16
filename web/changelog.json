@@ -1,5 +1,19 @@
 [
   {
+    "v": "0.8.1",
+    "date": "2026-12-16",
+    "en": [
+      "New \"What do you want to do?\" on Home: pick a goal in plain words and the right tool opens.",
+      "Clean blank and repeated pages (handy after scanning); repair a damaged file; a copy without the password.",
+      "Work on up to 30 files at once and get one ZIP."
+    ],
+    "he": [
+      "חדש בבית: \"מה תרצו לעשות?\" - בוחרים מטרה במילים פשוטות והכלי הנכון נפתח.",
+      "ניקוי עמודים ריקים וכפולים (שימושי אחרי סריקה), תיקון קובץ פגום ועותק בלי סיסמה.",
+      "טיפול בעד 30 קבצים בבת אחת וקבלת קובץ ZIP אחד."
+    ]
+  },
+  {
     "v": "0.8.0",
     "date": "2026-12-16",
     "en": [

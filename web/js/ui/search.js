@@ -19,6 +19,10 @@ async function runFeature(f) {
   go(f.to);
   if (f.act === 'print') { const { printSheet } = await import('./print.js'); setTimeout(printSheet, 350); }
   if (f.act === 'replace') { const { replaceSheet } = await import('./pagetools.js'); setTimeout(replaceSheet, 350); }
+  if (f.act === 'goals') { const { goalsSheet } = await import('./goals.js'); setTimeout(goalsSheet, 350); }
+  if (f.act === 'clean') { const { cleanSheet } = await import('./goals.js'); setTimeout(cleanSheet, 350); }
+  if (f.act === 'repair') { const { repairPick } = await import('./goals.js'); setTimeout(repairPick, 350); }
+  if (f.act === 'batch') { const { batchSheet } = await import('./goals.js'); setTimeout(batchSheet, 350); }
   if (f.act === 'whatsnew') { const { whatsNewSheet } = await import('./whatsnew.js'); setTimeout(() => whatsNewSheet(), 350); }
 }
 export function searchPage(main) {
