@@ -90,6 +90,8 @@ const he = {
   'upd.step.get': 'הורדה', 'upd.step.check': 'בדיקה', 'upd.step.install': 'התקנה', 'upd.retry': 'לנסות שוב', 'upd.stalled': 'העדכון לוקח יותר מהרגיל. אפשר לנסות שוב, או לסגור ולנסות מאוחר יותר.', 'upd.backFromInstaller': 'חזרתם מחלון ההתקנה. אם לא אישרתם, לחצו על ״לנסות שוב״.', 'wn.sub': 'הנה מה שהשתנה מאז הפעם הקודמת.',
   'set.tb': 'סרגל כלים', 'set.tbHint': 'איך סרגלי הכלים ייראו בכתיבה ובעריכה.', 'set.tbStyle': 'סגנון', 'set.tbPos': 'מיקום', 'tbs.menus': 'תפריטים נפתחים', 'tbs.all': 'כל הכלים מולי', 'tbp.top': 'למעלה', 'tbp.bottom': 'למטה', 'tbp.float': 'צף', 'tbp.side': 'בצד', 'w.grpQuick': 'מהיר', 'w.grpPage': 'עמוד', 'w.addPage': 'הוספת עמוד', 'w.printView': 'תצוגת הדפסה', 'w.margins': 'שוליים', 'w.mg.narrow': 'צרים', 'w.mg.normal': 'רגילים', 'w.mg.wide': 'רחבים', 'w.mgSet': 'השוליים עודכנו.',
   'e.add': 'הוספה',
+  'tb.collapse': 'הקטנת סרגל הכלים', 'tb.expand': 'הרחבת סרגל הכלים',
+  'w.grpTools': 'כלים', 'w.symbols': 'סימנים מיוחדים', 'w.selectFirst': 'בחרו קודם קטע טקסט.', 'w.findRep': 'חיפוש והחלפה', 'w.find': 'לחפש', 'w.replaceWith': 'להחליף ב', 'w.found': 'נמצאו {n} מקומות.', 'w.replaceAll': 'להחליף הכל', 'w.replaced': 'הוחלפו {n}.', 'w.caseUp': 'אותיות גדולות', 'w.caseLow': 'אותיות קטנות', 'w.caseTitle': 'כל מילה בגדולה', 'w.today': 'הוספת תאריך של היום', 'w.countWords': 'ספירת מילים', 'w.count': '{w} מילים, {c} תווים.',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -181,6 +183,8 @@ const en = {
   'upd.step.get': 'Download', 'upd.step.check': 'Check', 'upd.step.install': 'Install', 'upd.retry': 'Try again', 'upd.stalled': 'The update is taking longer than usual. Try again, or close this and try later.', 'upd.backFromInstaller': 'You are back from the installer. If you did not confirm, tap Try again.', 'wn.sub': 'Here is what changed since last time.',
   'set.tb': 'Toolbar', 'set.tbHint': 'How the toolbars look in the writer and the editor.', 'set.tbStyle': 'Style', 'set.tbPos': 'Position', 'tbs.menus': 'Drop-down menus', 'tbs.all': 'All tools showing', 'tbp.top': 'Top', 'tbp.bottom': 'Bottom', 'tbp.float': 'Floating', 'tbp.side': 'Side', 'w.grpQuick': 'Quick', 'w.grpPage': 'Page', 'w.addPage': 'Add a page', 'w.printView': 'Print view', 'w.margins': 'Margins', 'w.mg.narrow': 'Narrow', 'w.mg.normal': 'Normal', 'w.mg.wide': 'Wide', 'w.mgSet': 'Margins updated.',
   'e.add': 'Add',
+  'tb.collapse': 'Collapse the toolbar', 'tb.expand': 'Expand the toolbar',
+  'w.grpTools': 'Tools', 'w.symbols': 'Special characters', 'w.selectFirst': 'Select some text first.', 'w.findRep': 'Find and replace', 'w.find': 'Find', 'w.replaceWith': 'Replace with', 'w.found': '{n} found.', 'w.replaceAll': 'Replace all', 'w.replaced': '{n} replaced.', 'w.caseUp': 'UPPER CASE', 'w.caseLow': 'lower case', 'w.caseTitle': 'Title Case', 'w.today': 'Insert today\'s date', 'w.countWords': 'Word count', 'w.count': '{w} words, {c} characters.',
 };
 export const STRINGS = { he, en };
 let lang = getLang();

@@ -1,5 +1,6 @@
 // Editor screen: add text, a signature, a picture or a saved template onto pages; drag, resize, delete; auto-fill detected form places; save a NEW file.
 // Additions live in cur.items (fractions of the page) so zoom never moves them; the original bytes are never changed.
+import { foldable } from './dropdown.js';
 import { dropdown } from './dropdown.js';
 import { getTbStyle } from '../store.js';
 import { h, setChildren, toast, announce, $ } from '../util.js';
@@ -38,10 +39,10 @@ const snap = () => { hist.push(cur.items.map((i) => ({ ...i }))); if (hist.lengt
 export async function editorPage(main) {
   if (!cur.pdf) { go('/'); return; }
   main.classList.add('wide'); hist = []; sel = null; sugs = [];
-  const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), tools = h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('e.tools') },
+  const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), tools = foldable(h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('e.tools') },
     tb('back', t('back'), () => go('/view'), 'flip-rtl'), h('span', { class: 'tb-sep' }),
     ...(getTbStyle() === 'all' ? [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)] : [dropdown(t('e.add'), 'plus', [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)])]), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
-    h('span', { class: 'tb-sep' }), tb('undo', t('e.undo'), undo), tb('save', t('e.save'), save, '', true));
+    h('span', { class: 'tb-sep' }), tb('undo', t('e.undo'), undo), tb('save', t('e.save'), save, '', true)), [t('tb.collapse'), t('tb.expand')], true);
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), tools, host, h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind));
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
   mounted?.destroy(); overlays = new Map(); els = new Map();

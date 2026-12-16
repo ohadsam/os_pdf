@@ -10,6 +10,7 @@ import { buildFrom, moveSelected, turn, MAX_PAGES_OUT } from '../pdf/organize.js
 import { run } from './viewer.js';
 import { confirmSheet } from './sheet.js';
 import { go } from '../router.js';
+import { foldable } from './dropdown.js';
 import { anim } from './art.js';
 let io = null, alive = false, held = [];
 export function unmountOrganize() { alive = false; io?.disconnect(); io = null; for (const s of held) if (!s.own) { try { s.pdf.destroy(); } catch { /* already gone */ } } held = []; }
@@ -21,9 +22,9 @@ export async function organizePage(main) {
   const grid = h('div', { class: 'org-grid', role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': t('o.pages') }), info = h('p', { class: 'muted', role: 'status' });
   const snap = () => { hist.push(entries.map((e) => ({ ...e }))); if (hist.length > 40) hist.shift(); };
   const bt = (ic, label, fn, id) => h('button', { class: 'tb', type: 'button', onclick: fn, 'aria-label': label, 'data-act': id }, icon(ic), h('span', null, label));
-  const bar = h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('o.tools') },
+  const bar = foldable(h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('o.tools') },
     bt('back', t('back'), () => go('/view'), 'back'), h('span', { class: 'tb-sep' }), bt('update', t('o.rotate'), () => change((e) => { e.rot = turn(e.rot, 90); }), 'rot'), bt('trash', t('delete'), del, 'del'), bt('minus', t('o.earlier'), () => move(-1), 'earlier'), bt('plus', t('o.later'), () => move(1), 'later'),
-    h('span', { class: 'tb-sep' }), bt('plus', t('o.add'), addFiles, 'add'), bt('file', t('o.extract'), () => save(true), 'extract'), bt('undo', t('e.undo'), undo, 'undo'), bt('save', t('e.save'), () => save(false), 'save'));
+    h('span', { class: 'tb-sep' }), bt('plus', t('o.add'), addFiles, 'add'), bt('file', t('o.extract'), () => save(true), 'extract'), bt('undo', t('e.undo'), undo, 'undo'), bt('save', t('e.save'), () => save(false), 'save')), [t('tb.collapse'), t('tb.expand')], true);
   const sizeOf = (e) => sources[e.src].sizes[e.n - 1];
   function cell(e, idx) {
     const c = h('canvas', { 'aria-hidden': 'true', width: 1, height: 1 }), b = h('button', { type: 'button', class: 'org-cell', role: 'option', 'aria-selected': String(sel.has(e.id)), 'aria-label': t('o.cell', { n: idx + 1, src: sources.length > 1 ? sources[e.src].name : '', rot: e.rot ? ` ${e.rot}°` : '' }), 'data-id': e.id, onclick: () => { sel.has(e.id) ? sel.delete(e.id) : sel.add(e.id); b.setAttribute('aria-selected', String(sel.has(e.id))); refresh(); } }, h('span', { class: 'org-thumb' }, c), h('span', { class: 'org-n' }, String(idx + 1)));

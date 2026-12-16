@@ -8,6 +8,7 @@ import { openSheet } from './sheet.js';
 import { resultSheet } from './shareSheet.js';
 import { pdfToImages, pdfToDocx, pdfToText, pdfToHtml, pdfToMarkdown, pdfToPptx, safeCopy } from '../convert/fromPdf.js';
 import { pageSizes } from '../pdf/engine.js';
+import { foldable } from './dropdown.js';
 import { go } from '../router.js';
 import { printSheet } from './print.js';
 import { mountSidebar } from './sidebar.js';
@@ -28,10 +29,10 @@ export function unmountViewer() { mounted?.destroy(); mounted = null; side?.dest
 export async function viewerPage(main) {
   if (!cur.pdf) { go('/'); return; }
   main.classList.add('wide'); const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), indWrap = h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind);
-  const bar = h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('v.tools') },
+  const bar = foldable(h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('v.tools') },
     tb('toc', t('nav.title'), () => side?.toggle(), false, 'nav'), tb('edit', t('v.edit'), () => go('/edit'), true), tb('share', t('v.share'), () => resultSheet({ bytes: cur.bytes, name: cur.name, mime: 'application/pdf' }, { title: t('v.share') })), tb('print', t('v.print'), printSheet), canSpeak() && tb('sound', t('ra.title'), () => { if (reader) { reader.destroy(); reader = null; } else reader = readAloud(document.querySelector('main'), { pdf: cur.pdf, count: cur.sizes.length, page: () => shown, goto: (n) => mounted?.scrollTo(n) }); }),
     h('span', { class: 'tb-sep' }), tb('zoomOut', t('v.zoomOut'), () => zoom(-0.25)), tb('zoomIn', t('v.zoomIn'), () => zoom(0.25)),
-    h('span', { class: 'tb-sep' }), tb('convert', t('v.convert'), convertSheet), tb('more', t('v.more'), moreSheet));
+    h('span', { class: 'tb-sep' }), tb('convert', t('v.convert'), convertSheet), tb('more', t('v.more'), moreSheet)), [t('tb.collapse'), t('tb.expand')]);
   host.classList.toggle('night', getNight());
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
   unmountViewer(); side = mountSidebar({ host, pdf: cur.pdf, count: cur.sizes.length, goto: (n) => mounted?.scrollTo(n), onToggle: (on) => bar.querySelector('[data-role=nav]')?.setAttribute('aria-pressed', String(on)) });

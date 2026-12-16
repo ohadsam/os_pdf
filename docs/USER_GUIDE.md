@@ -56,3 +56,5 @@
 - **Toolbars**: Settings -> Toolbar. Choose drop-down menus or all tools, and where the bar sits (top, bottom, floating, side).
 - **Writer "Page" menu**: add a page, see the print view (how the pages will look), choose margins.
 - **Widgets (Android)**: long-press the home screen -> Widgets -> pdfOS: Scan, New document, Convert, or the Quick bar.
+- **Fold the toolbar**: the last button of the viewer/editor toolbar collapses it to one button; tap again to expand.
+- **Writer "Tools" menu**: find and replace, UPPER / lower / Title case, today's date, special characters, word count.

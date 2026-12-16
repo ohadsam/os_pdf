@@ -203,3 +203,4 @@ html[data-tbpos=side] .page,html[data-tbpos=side] .viewer{padding-inline-end:64p
 html[data-tbpos=float] .toolbar{border-radius:22px;padding:6px 10px}html[data-tbpos=float] .dd-btn .dd-l{display:none}
 html[data-tbpos=side] .dd-btn{flex-direction:column}html[data-tbpos=side] .dd-btn svg:last-child{display:none}
 html[data-tbpos=side] .toolbar .tgroup{max-inline-size:96px;justify-content:center}
+.toolbar.folded>:not(.keep){display:none}.tb-fold{margin-inline-start:auto}.toolbar.folded .tb-fold{margin-inline-start:0}

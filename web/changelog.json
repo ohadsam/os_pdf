@@ -1,5 +1,17 @@
 [
   {
+    "v": "0.7.1",
+    "date": "2026-12-16",
+    "en": [
+      "The toolbars of the viewer, editor and page organiser can be collapsed to one button and expanded again (remembered).",
+      "Writer: new Tools menu - find and replace, UPPER/lower/Title case, today's date, special characters and a word count."
+    ],
+    "he": [
+      "אפשר לכווץ את סרגלי הכלים של הצפייה, העריכה וסידור העמודים לכפתור אחד ולהרחיב שוב (זוכר את הבחירה).",
+      "כתיבה: תפריט כלים חדש - חיפוש והחלפה, אותיות גדולות/קטנות, תאריך של היום, סימנים מיוחדים וספירת מילים."
+    ]
+  },
+  {
     "v": "0.7.0",
     "date": "2026-12-15",
     "en": [

@@ -16,3 +16,13 @@ export function dropdown(label, ic, tools) {
   panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); openOne = null; btn.focus(); } });
   return wrap;
 }
+
+const FOLD = 'pdfos.tbfold';
+/** Adds an expand / collapse button to a toolbar with many tools: collapsed, only the tools marked .keep (the first one, and any .on primary) and the button stay. The choice is remembered. */
+export function foldable(bar, label, keepLast = false) {
+  const kids = [...bar.children]; kids[0]?.classList.add('keep'); kids.forEach((k) => { if (k.classList.contains('on')) k.classList.add('keep'); }); if (keepLast) kids[kids.length - 1]?.classList.add('keep');
+  let folded = false; try { folded = localStorage.getItem(FOLD) === '1'; } catch { /* private mode */ }
+  const b = h('button', { class: 'tb sm tb-fold keep', type: 'button', onclick: () => set(!folded) });
+  const set = (v) => { folded = v; bar.classList.toggle('folded', v); b.setAttribute('aria-expanded', String(!v)); b.setAttribute('aria-label', label[v ? 1 : 0]); b.title = label[v ? 1 : 0]; while (b.firstChild) b.firstChild.remove(); b.append(icon(v ? 'expand' : 'minus')); try { localStorage.setItem(FOLD, v ? '1' : '0'); } catch { /* ignore */ } };
+  bar.append(b); set(folded); return bar;
+}

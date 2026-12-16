@@ -519,5 +519,18 @@ await step('update window: steps + progress bar, error then Try again, the X alw
     await p.context().close();
   }
 });
+await step('toolbar fold: the viewer toolbar collapses to one button and expands again, remembered', async () => {
+  const p = await newPage({ lang: 'en' }); await openPdf(p); await p.getByRole('button', { name: 'Collapse the toolbar' }).click();
+  if ((await p.locator('.toolbar .tb:visible').count()) > 3) throw new Error('toolbar did not collapse'); await axe(p, 'folded toolbar'); if ((await p.evaluate(() => localStorage.getItem('pdfos.tbfold'))) !== '1') throw new Error('fold not remembered');
+  await p.getByRole('button', { name: 'Expand the toolbar' }).click(); if ((await p.locator('.toolbar .tb:visible').count()) < 6) throw new Error('toolbar did not expand'); await p.context().close();
+});
+await step('writer tools: find and replace, case, special characters, today\'s date', async () => {
+  const p = await newPage({ lang: 'en', seed: { tbstyle: 'menus' } }); await p.getByRole('button', { name: /New document/ }).first().click(); await p.waitForSelector('#md-in'); const ta = p.locator('#md-in');
+  await ta.fill('cat dog cat'); const tool = async (n) => { await p.getByRole('button', { name: /^Tools/ }).click(); await p.getByRole('button', { name: n, exact: true }).click(); };
+  await tool('Find and replace'); await p.locator('#fr-a').fill('cat'); await p.locator('#fr-b').fill('bird'); await axe(p, 'find replace'); await p.getByRole('button', { name: 'Replace all' }).click(); if ((await ta.inputValue()) !== 'bird dog bird') throw new Error(await ta.inputValue());
+  await ta.press('Control+a'); await tool('UPPER CASE'); if ((await ta.inputValue()) !== 'BIRD DOG BIRD') throw new Error('upper'); await tool('Title Case'); if ((await ta.inputValue()) !== 'Bird Dog Bird') throw new Error('title');
+  await ta.press('End'); await tool('Special characters'); await p.getByRole('button', { name: '€', exact: true }).click(); if (!(await ta.inputValue()).endsWith('€')) throw new Error('symbol');
+  await tool('Insert today\'s date'); if (!/\d{2}\/\d{2}\/\d{4}$/.test(await ta.inputValue())) throw new Error(`date ${await ta.inputValue()}`); await p.context().close();
+});
 await browser.close(); srv.close();
 console.log(`\n${ran - fails}/${ran} e2e steps passed`); if (fails) process.exit(1);

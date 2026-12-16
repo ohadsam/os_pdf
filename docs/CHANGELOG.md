@@ -2,6 +2,15 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.7.1
+
+_2026-12-16_
+
+- en: The toolbars of the viewer, editor and page organiser can be collapsed to one button and expanded again (remembered).
+- en: Writer: new Tools menu - find and replace, UPPER/lower/Title case, today's date, special characters and a word count.
+- he: אפשר לכווץ את סרגלי הכלים של הצפייה, העריכה וסידור העמודים לכפתור אחד ולהרחיב שוב (זוכר את הבחירה).
+- he: כתיבה: תפריט כלים חדש - חיפוש והחלפה, אותיות גדולות/קטנות, תאריך של היום, סימנים מיוחדים וספירת מילים.
+
 ## 0.7.0
 
 _2026-12-15_
