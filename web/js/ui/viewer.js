@@ -64,6 +64,7 @@ export async function viewerPage(main) {
         row('pages', t('sp.title'), t('sp.hint'), () => { close(); splitSheet(); }),
         row('image', t('im.title'), t('im.hint'), () => { close(); imagesSheet(); }),
         cur.locked && row('lock', t('up.title'), t('up.hint'), async () => { close(); (await import('./goals.js')).unprotectedCopy(); }),
+        row('fEdit', t('v.pageToWriter'), t('v.pageToWriterHint'), async () => { close(); const { pageText } = await import('../pdf/engine.js'), tx = (await pageText(cur.pdf, shown).catch(() => '')).trim(); if (!tx) { toast(t('ocr.none')); return; } const { setDraft, getDraft } = await import('./compose.js'), d = getDraft(); setDraft({ name: d.name || baseName(cur.name), text: d.text ? `${d.text}\n\n${tx}` : tx, images: d.images }); go('/write'); toast(t('v.pageToWriterDone', { n: shown })); }),
         row('file', t('ex.nameTitle'), t('ex.nameHint'), async () => { close(); (await import('./extract.js')).suggestName(); }),
         row('convert', t('ex.tableTitle'), t('ex.tableHint'), async () => { close(); (await import('./extract.js')).tableToCsv(); }),
         row('eraser', t('cl.title'), t('cl.hint'), async () => { close(); (await import('./goals.js')).cleanSheet(); }),

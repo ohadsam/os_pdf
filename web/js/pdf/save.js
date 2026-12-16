@@ -3,6 +3,8 @@
 import { loadPdfLib, loadFontkit, fontBytes } from './vendor.js';
 import { layoutText } from './textlayout.js';
 const rgbOf = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) : [0, 0, 0]);
+/** The two barbs of an arrow head, as box fractions (computed in page units so the head is not squashed by the box shape). */
+function arrowHead(a, c, pw, ph) { const dx = (c[0] - a[0]) * pw, dy = (c[1] - a[1]) * ph, l = Math.hypot(dx, dy) || 1, k = Math.min(14, l * 0.5), out = []; for (const sg of [1, -1]) { const g = (Math.PI / 6) * sg, rx = (dx / l) * Math.cos(g) - (dy / l) * Math.sin(g), ry = (dx / l) * Math.sin(g) + (dy / l) * Math.cos(g); out.push([c[0] - (rx * k) / (pw || 1), c[1] - (ry * k) / (ph || 1)]); } return out; }
 /** @param {Uint8Array} bytes @param {Array} items @returns {Promise<Uint8Array>} */
 export async function applyItems(bytes, items) {
   const { PDFDocument, rgb, degrees } = await loadPdfLib();
@@ -36,7 +38,13 @@ export async function applyItems(bytes, items) {
       else if (it.mark === 'redact') rect(0, 0, pw, ph, { color: rgb(0, 0, 0), opacity: 1, borderWidth: 0 });
       else if (it.mark === 'ul') rect(0, ph - 1.4, pw, 1.4, { color, borderWidth: 0 });
       else if (it.mark === 'st') rect(0, ph / 2 - 0.7, pw, 1.4, { color, borderWidth: 0 });
-      else if (it.mark === 'pen' && Array.isArray(it.pts)) for (let k = 1; k < it.pts.length; k++) { const [a, b2] = [it.pts[k - 1], it.pts[k]], [x1, y1] = map(vx + a[0] * pw, vy + a[1] * ph), [x2, y2] = map(vx + b2[0] * pw, vy + b2[1] * ph); pg.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: 1.8, color, lineCap: 1 }); }
+      else if (['pen', 'rect', 'ell', 'arrow'].includes(it.mark)) { // strokes made of short straight pieces; points are fractions of the mark's own box
+        const th = Math.min(12, Math.max(0.5, +it.sw || 1.8)), seg = (p, q) => { const [x1, y1] = map(vx + p[0] * pw, vy + p[1] * ph), [x2, y2] = map(vx + q[0] * pw, vy + q[1] * ph); pg.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: th, color, lineCap: 1 }); }, path = (pts) => { for (let k = 1; k < pts.length; k++) seg(pts[k - 1], pts[k]); };
+        if (it.mark === 'pen' && Array.isArray(it.pts)) path(it.pts);
+        else if (it.mark === 'rect') path([[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]);
+        else if (it.mark === 'ell') path(Array.from({ length: 49 }, (_, k) => [0.5 + 0.5 * Math.cos((k / 48) * 2 * Math.PI), 0.5 + 0.5 * Math.sin((k / 48) * 2 * Math.PI)]));
+        else if (it.mark === 'arrow' && Array.isArray(it.pts) && it.pts.length > 1) { const [a0, c0] = [it.pts[0], it.pts[it.pts.length - 1]], hd = arrowHead(a0, c0, pw, ph); path([a0, c0]); path([hd[0], c0, hd[1]]); }
+      }
     } else if (it.kind === 'image' && it.data) {
       let img = cache.get(it.data); if (!img) { img = it.mime === 'image/jpeg' ? await doc.embedJpg(it.data) : await doc.embedPng(it.data); cache.set(it.data, img); }
       const w = it.w * sw, h = (w * img.height) / img.width, [x, y] = map(vx, vy + h);

@@ -28,6 +28,7 @@ import { applyItems } from '../pdf/save.js';
 import { safeCopy } from '../convert/fromPdf.js';
 import { go } from '../router.js';
 import { baseName } from '../util.js';
+import { noteColorSheet, notesSheet } from './notes.js';
 import { markSheet, attachMarks, renderMark } from './marks.js';
 import { flattenPages } from '../pdf/redact.js';
 import { groupLines, sampleColors, replacementItem } from '../pdf/textedit.js';
@@ -41,7 +42,7 @@ export async function editorPage(main) {
   main.classList.add('wide'); hist = []; sel = null; sugs = [];
   const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), tools = foldable(h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('e.tools') },
     tb('back', t('back'), () => go('/view'), 'flip-rtl'), h('span', { class: 'tb-sep' }),
-    ...(getTbStyle() === 'all' ? [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)] : [dropdown(t('e.add'), 'plus', [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)])]), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
+    ...(getTbStyle() === 'all' ? [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)] : [dropdown(t('e.add'), 'plus', [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)])]), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
     h('span', { class: 'tb-sep' }), tb('undo', t('e.undo'), undo), tb('save', t('e.save'), save, '', true)), [t('tb.collapse'), t('tb.expand')], true);
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), tools, host, h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind));
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
@@ -55,6 +56,7 @@ export async function editorPage(main) {
   const key = (e) => { if (!sel || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const it = item(sel), d = e.shiftKey ? 0.02 : 0.005;
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); } else if (e.key.startsWith('Arrow')) { e.preventDefault(); snap(); it.x = clamp(it.x + (e.key === 'ArrowRight' ? d : e.key === 'ArrowLeft' ? -d : 0)); it.y = clamp(it.y + (e.key === 'ArrowDown' ? d : e.key === 'ArrowUp' ? -d : 0)); place(it); } };
   document.addEventListener('keydown', key); cleanup.push(() => document.removeEventListener('keydown', key));
+  const paste = (e) => { if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const f = [...(e.clipboardData?.files || [])].find((x) => IMG_OK.test(x.type)); if (f) { e.preventDefault(); addPasted(f); } }; document.addEventListener('paste', paste); cleanup.push(() => document.removeEventListener('paste', paste));
 }
 const tb = (ic, label, fn, cls = '', primary = false, role = null) => h('button', { class: `tb${primary ? ' on' : ''}`, type: 'button', onclick: fn, 'aria-label': label, 'data-role': role }, icon(ic, cls), h('span', null, label));
 const clamp = (v) => Math.min(0.98, Math.max(0, v)), item = (id) => cur.items.find((i) => i.id === id), sizeOf = (n) => cur.sizes[n - 1];
@@ -63,7 +65,7 @@ function draw(it) {
   if (!el) {
     el = h('div', { class: `it ${it.kind}`, tabindex: '0', role: 'button', 'data-id': it.id }); els.set(it.id, el); ov.append(el);
     let start = null;
-    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); select(it.id); start = { cx: e.clientX, cy: e.clientY, x: it.x, y: it.y, moved: false, r: ov.getBoundingClientRect() }; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (markTool?.tool === 'erase') { e.preventDefault(); snap(); cur.items = cur.items.filter((i) => i !== it); el.remove(); els.delete(it.id); select(null); announce(t('e.deleted')); return; } select(it.id); start = { cx: e.clientX, cy: e.clientY, x: it.x, y: it.y, moved: false, r: ov.getBoundingClientRect() }; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', (e) => { if (!start) return; const dx = e.clientX - start.cx, dy = e.clientY - start.cy; if (!start.moved && Math.hypot(dx, dy) < 4) return; if (!start.moved) { snap(); start.moved = true; } it.x = clamp(start.x + dx / start.r.width); it.y = clamp(start.y + dy / start.r.height); place(it); });
     const end = () => { start = null; }; el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.addEventListener('focus', () => select(it.id));
@@ -137,6 +139,13 @@ export function textSheet(initial = '') {
     new MutationObserver((_, o) => { if (!s.box.isConnected) { o.disconnect(); if (!done) { done = true; res(null); } } }).observe(document.body, { childList: true, subtree: true });
   });
 }
+async function addNote() { const bg = await noteColorSheet(); if (!bg) return; const v = await textSheet(); if (v && v.trim()) addItem({ ...textItem(v, center(0.3, 0.1), { size: 12, w: 0.3 }), bg, note: true }); }
+function allNotes() { notesSheet(cur.items, (n) => { mounted?.scrollTo(n.page); setTimeout(() => select(n.id), 300); }); }
+const IMG_OK = /^image\/(png|jpeg)$/;
+async function pastePicture() {
+  try { for (const c of await navigator.clipboard.read()) { const ty = c.types.find((x) => IMG_OK.test(x)); if (ty) { await addPasted(await c.getType(ty)); return; } } toast(t('pc.none')); } catch { toast(t('pc.denied')); }
+}
+async function addPasted(blob) { try { addItem(imageItem(await fileToDataUrl(blob, 900), center(0.35, 0.2), 0.35)); } catch { toast(t('err.image')); } }
 async function addText() { const v = await textSheet(); if (v && v.trim()) addItem(textItem(v, center())); }
 async function addSign() { const d = await signatureSheet(); if (d) addItem(imageItem(d, center(0.3, 0.1), 0.3)); }
 async function addImage() { const [f] = await pickFiles({ accept: 'image/png,image/jpeg' }); if (!f) return; try { addItem(imageItem(await fileToDataUrl(f, 900), center(0.35, 0.2), 0.35)); } catch { toast(t('err.image')); } }

@@ -80,3 +80,4 @@ test('tables: words to rows and a safe CSV', () => {
 test('docname: kind and names', () => {
   const i = docInfo('Invoice\nTotal due 100\n12/03/2024', 'en'); assert.equal(i.kind, 'invoice'); assert.ok(i.names.length >= 1 && i.names.length <= 3);
 });
+

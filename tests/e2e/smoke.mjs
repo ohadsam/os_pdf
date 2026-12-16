@@ -240,6 +240,28 @@ await step('comfort: reading settings, template backup/restore, active-content w
   p = await newPage({ lang: 'en', seed: { safeOpen: '1' } }); await openPdf(p, 'active.pdf'); if (!/safe/.test(await p.locator('.top-title').textContent())) throw new Error('not opened as a safe copy'); if (await p.getByText('This file contains active content').count()) throw new Error('safe copy still has active content'); await p.context().close();
   p = await newPage({ lang: 'en' }); await p.goto(`${BASE}#/about`); await p.getByText('Diagnostics (stays on the device)').click(); await p.getByText('stored items').waitFor(); await p.context().close();
 });
+await step('shapes and notes: arrow/rectangle/ellipse with widths, eraser, coloured note + all-notes list, saves a valid PDF', async () => {
+  const drag = async (p, a, b) => { const r = await p.locator('.ovl').first().boundingBox(); await p.mouse.move(r.x + r.width * a[0], r.y + r.height * a[1]); await p.mouse.down(); await p.mouse.move(r.x + r.width * b[0], r.y + r.height * b[1], { steps: 6 }); await p.mouse.up(); };
+  const tool = async (p, name) => { await p.getByRole('button', { name: 'Mark up' }).click(); await p.locator('[role=dialog]').locator('button.item', { hasText: name }).click(); };
+  const p = await newPage({ lang: 'en', width: 800 }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
+  await p.getByRole('button', { name: 'Mark up' }).click(); await p.locator('[role=dialog]').getByRole('button', { name: 'Thick' }).click(); await axe(p, 'mark sheet'); await p.locator('[role=dialog]').locator('button.item', { hasText: 'Arrow' }).click();
+  await drag(p, [0.1, 0.5], [0.5, 0.6]); await tool(p, 'Rectangle'); await drag(p, [0.1, 0.63], [0.4, 0.69]); await tool(p, 'Ellipse'); await drag(p, [0.55, 0.45], [0.9, 0.6]);
+  if ((await p.locator('.it.mark').count()) !== 3) throw new Error(`shapes: ${await p.locator('.it.mark').count()} ${await p.locator('.ovl').first().evaluate((e) => e.innerHTML.slice(0, 600))}`);
+  if ((await p.locator('.it.mark svg polyline').count()) !== 1 || (await p.locator('.it.mark svg rect').count()) !== 1 || (await p.locator('.it.mark svg ellipse').count()) !== 1) throw new Error('shape elements');
+  await tool(p, 'Eraser'); await p.locator('.it.mark').first().dispatchEvent('pointerdown', { bubbles: true, pointerId: 1 }); if ((await p.locator('.it.mark').count()) !== 2) throw new Error('eraser');
+  await p.getByRole('button', { name: 'Mark up' }).click(); await p.locator('[role=dialog]').getByRole('button', { name: 'Stop marking' }).click();
+  await p.getByRole('button', { name: 'Note', exact: true }).click(); await p.locator('[role=dialog]').locator('button.swatch').nth(1).click(); await p.locator('#txt-in').fill('Call Dana about the invoice'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text');
+  await p.getByRole('button', { name: 'All notes' }).click(); await p.getByText('All notes (1)').waitFor(); await p.locator('[role=dialog]').getByText('Call Dana').waitFor(); await axe(p, 'notes list'); await p.locator('[role=dialog]').locator('button.item').click();
+  await p.getByRole('button', { name: 'Save', exact: true }).last().click(); await p.getByText('Your file is ready').waitFor({ timeout: 20000 }).catch(async () => { throw new Error(`save: ${await p.locator('body').innerText().then((x) => x.slice(-300))}`); }); const f = await download(p, p.getByRole('button', { name: 'Download' }));
+  const t2 = await pdfText(p, f.bytes); if (!/Call Dana/.test(t2.t)) throw new Error('note text missing'); await p.context().close();
+});
+await step('page text to the writer; paste a picture into the editor', async () => {
+  let p = await newPage({ lang: 'en', width: 800 }); await openPdf(p); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /page's text to the writer/ }).click(); await p.waitForURL(/#\/write/);
+  const v = await p.locator('textarea').first().inputValue(); if (!/Quarterly/.test(v)) throw new Error(`writer text: ${v.slice(0, 80)}`); await p.context().close();
+  p = await newPage({ lang: 'en', width: 800 }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
+  await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = c.height = 40; const g = c.getContext('2d'); g.fillStyle = '#c00'; g.fillRect(0, 0, 40, 40); const b = await new Promise((r) => c.toBlob(r, 'image/png')); const dt = new DataTransfer(); dt.items.add(new File([b], 'x.png', { type: 'image/png' })); document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); });
+  await p.waitForSelector('.it.image', { timeout: 10000 }); await p.context().close();
+});
 await step('marks: highlight, underline, strike, pen draw and save; black-out really removes the text', async () => {
   const drag = async (p, a, b) => { const r = await p.locator('.ovl').first().boundingBox(); await p.mouse.move(r.x + r.width * a[0], r.y + r.height * a[1]); await p.mouse.down(); await p.mouse.move(r.x + r.width * ((a[0] + b[0]) / 2), r.y + r.height * ((a[1] + b[1]) / 2), { steps: 4 }); await p.mouse.move(r.x + r.width * b[0], r.y + r.height * b[1], { steps: 4 }); await p.mouse.up(); };
   const tool = async (p, name) => { await p.getByRole('button', { name: 'Mark up' }).click(); await p.locator('[role=dialog]').locator('button.item', { hasText: name }).click(); };

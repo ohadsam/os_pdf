@@ -2,6 +2,17 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.8.3
+
+_2026-12-16_
+
+- en: Mark up: arrows, rectangles, ellipses, three line widths and an eraser (tap a mark to remove it).
+- en: Coloured sticky notes on the page, an "All notes" list (tap to jump) and a button that reads the notes aloud.
+- en: Paste a picture from the clipboard into the editor; send this page's text to the writer.
+- he: סימון: חצים, מלבן, אליפסה, שלושה עוביי קו וגומי מחיקה (נוגעים בסימון כדי להסיר).
+- he: פתקים צבעוניים על העמוד, רשימת "כל הפתקים" (נוגעים כדי לקפוץ) וכפתור שמקריא את הפתקים.
+- he: הדבקת תמונה מלוח ההעתקה לעורך; שליחת טקסט העמוד למסמך הכתיבה.
+
 ## 0.8.2
 
 _2026-12-16_

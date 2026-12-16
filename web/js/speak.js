@@ -40,3 +40,11 @@ export function createReader(pdf, count, cb) {
     get playing() { return run > 0 && !paused; },
   };
 }
+
+/** Reads a piece of text (a note, a selection) with the device's speech engine. Returns {stop()}; onEnd runs when it finishes or is stopped. */
+export function speakText(text, { rate = 1, onEnd } = {}) {
+  let live = true; speechSynthesis.cancel();
+  const say = (part) => new Promise((res) => { const lang = langOf(part), u = new SpeechSynthesisUtterance(part); u.lang = lang; u.rate = rate; const v = voiceFor(lang); if (v) u.voice = v; u.onend = res; u.onerror = res; speechSynthesis.speak(u); });
+  (async () => { for (const part of chunk(text)) { if (!live) break; await say(part); } live = false; onEnd?.(); })();
+  return { stop() { if (live) { live = false; speechSynthesis.cancel(); } } };
+}

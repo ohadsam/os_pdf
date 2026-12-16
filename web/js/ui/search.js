@@ -23,6 +23,7 @@ async function runFeature(f) {
   if (f.act === 'clean') { const { cleanSheet } = await import('./goals.js'); setTimeout(cleanSheet, 350); }
   if (f.act === 'repair') { const { repairPick } = await import('./goals.js'); setTimeout(repairPick, 350); }
   if (f.act === 'batch') { const { batchSheet } = await import('./goals.js'); setTimeout(batchSheet, 350); }
+  if (f.act === 'pagetext') { setTimeout(() => [...document.querySelectorAll('.tb')].find((b) => b.getAttribute('aria-label') === t('v.more'))?.click(), 350); }
   if (f.act === 'sugname') { const { suggestName } = await import('./extract.js'); setTimeout(suggestName, 350); }
   if (f.act === 'table') { const { tableToCsv } = await import('./extract.js'); setTimeout(tableToCsv, 350); }
   if (f.act === 'whatsnew') { const { whatsNewSheet } = await import('./whatsnew.js'); setTimeout(() => whatsNewSheet(), 350); }
