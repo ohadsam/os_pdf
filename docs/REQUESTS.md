@@ -58,3 +58,4 @@
 54. **Item 21 done (0.9.1)**: the selected item's bar floats next to it and shows only the tools that fit its type.
 55. **Round 2, stages 1-2 (0.9.2)**: ID-card two-sided scan and a whiteboard look; pins + tags for the recent files; search inside the recent files. Not done: hand/finger removal in scans, a shadow-strength slider (shadow removal already exists), reminders on a document (a web app cannot fire reliable alarms while closed).
 56. **Round 2, stage 3 (0.9.3)**: 4 new writer templates with profile tokens, word count/reading time, contents, numbered headings, restore points; spelling underlines come from the device (no own spell checker: it needs a large dictionary or an online service).
+57. **Round 2, stage 4 (0.9.4)**: sign every page, initials, date-time stamp. Not done: recognising specific Israeli government forms (the generic field detection stays).

@@ -73,3 +73,4 @@
 54. **Tools next to the item.** Tap an item in the editor: a small bar appears right beside it with only what fits (text: edit/format; picture: smaller/bigger; lines: thicker/thinner).
 55. **Cards, pins and finding things.** Scan: tap **ID card**, photograph the front, then the back: both end up on one page. Home -> recent files: the dots button pins a file or tags it; **Search inside my files** finds a word in them.
 56. **Writing helpers.** Writer: **Start from a template** (quote, resignation, meeting notes, waiver...) fills your saved name/phone/ID. Under the page tools: **Contents**, **Number headings**, **Restore points** (the last 5 versions of the text). The line under the text shows words and reading time.
+57. **Signing faster.** Editor: select a signature or picture and tap **On every page**. **Initials** (from your saved name) and **Date and time** add small stamps.

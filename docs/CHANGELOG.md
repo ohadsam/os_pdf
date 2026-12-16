@@ -2,6 +2,15 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.9.4
+
+_2026-12-16_
+
+- en: Signing: put a signature or picture on every page with one tap ("On every page").
+- en: Add initials from your saved name and a date-and-time stamp to the page.
+- he: חתימה: מניחים חתימה או תמונה על כל העמודים בלחיצה אחת ("על כל העמודים").
+- he: הוספת ראשי תיבות מהשם השמור וחותמת תאריך ושעה לעמוד.
+
 ## 0.9.3
 
 _2026-12-16_

@@ -1,5 +1,17 @@
 [
   {
+    "v": "0.9.4",
+    "date": "2026-12-16",
+    "en": [
+      "Signing: put a signature or picture on every page with one tap (\"On every page\").",
+      "Add initials from your saved name and a date-and-time stamp to the page."
+    ],
+    "he": [
+      "חתימה: מניחים חתימה או תמונה על כל העמודים בלחיצה אחת (\"על כל העמודים\").",
+      "הוספת ראשי תיבות מהשם השמור וחותמת תאריך ושעה לעמוד."
+    ]
+  },
+  {
     "v": "0.9.3",
     "date": "2026-12-16",
     "en": [

@@ -42,7 +42,7 @@ export async function editorPage(main) {
   main.classList.add('wide'); hist = []; redoSt = []; sel = null; sugs = [];
   const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), tools = foldable(h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('e.tools') },
     tb('back', t('back'), () => go('/view'), 'flip-rtl'), h('span', { class: 'tb-sep' }),
-    ...(getTbStyle() === 'all' ? [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)] : [dropdown(t('e.add'), 'plus', [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)])]), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
+    ...(getTbStyle() === 'all' ? [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('calendar', t('e.stamp'), addStamp), tb('user', t('e.initials'), addInitials), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)] : [dropdown(t('e.add'), 'plus', [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)])]), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
     h('span', { class: 'tb-sep' }), tb('undo', t('e.undo'), undo), tb('redo', t('e.redo'), redo), tb('save', t('e.save'), save, '', true)), [t('tb.collapse'), t('tb.expand')], true);
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), tools, host, h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind));
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
@@ -99,7 +99,7 @@ function select(id, formatting = false) {
   bar = formatting ? formatPanel(it, (patch) => { snap(); Object.assign(it, patch); place(it); }, () => select(id))
     : h('div', { class: 'itbar', role: 'toolbar', 'aria-label': t('e.selected') }, txt && b('edit', t('e.editText'), editText), txt && b('style', t('e.format'), () => select(id, true)), !txt && !mk && b('minus', t('e.smaller'), () => resize(-1)), !txt && !mk && b('plus', t('e.bigger'), () => resize(1)),
       mk && it.sw && b('plus', t('e.thicker'), () => { snap(); it.sw = Math.min(12, (it.sw || 1.8) * 1.5); place(it); }), mk && it.sw && b('minus', t('e.thinner'), () => { snap(); it.sw = Math.max(0.8, (it.sw || 1.8) / 1.5); place(it); }),
-      b('file', t('e.copy'), copy), !mk && b('bookmark', t('e.saveTpl'), saveTemplate), b('trash', t('e.delete'), remove), b('check', t('e.done'), () => select(null)));
+      !txt && !mk && b('pages', t('e.allPages'), () => repeatOnPages(it)), b('file', t('e.copy'), copy), !mk && b('bookmark', t('e.saveTpl'), saveTemplate), b('trash', t('e.delete'), remove), b('check', t('e.done'), () => select(null)));
   $('#app').append(bar); if (!formatting) { bar.classList.add('float'); floatBar(); }
 }
 /** "Edit original text": every line of text on the pages becomes tappable; a tap opens its text for changing. The change is a patch in the page's own colours with the new text on it. */
@@ -150,6 +150,13 @@ export function textSheet(initial = '') {
     new MutationObserver((_, o) => { if (!s.box.isConnected) { o.disconnect(); if (!done) { done = true; res(null); } } }).observe(document.body, { childList: true, subtree: true });
   });
 }
+/** Copies the item to every other page at the same place (for a signature or initials on each page). */
+function repeatOnPages(it) { const n = cur.sizes.length; if (n < 2) { toast(t('e.onePage')); return; } snap(); for (let pg = 1; pg <= n; pg++) { if (pg === it.page || cur.items.some((x) => x.page === pg && x.src === it.src && x.kind === it.kind && Math.abs(x.x - it.x) < 0.001 && Math.abs(x.y - it.y) < 0.001)) continue; const c = { ...it, id: uid(), page: pg }; cur.items.push(c); draw(c); } select(it.id); toast(t('e.repeated', { n })); }
+const pad2 = (n) => String(n).padStart(2, '0');
+/** Date and time stamp, e.g. "2026-12-16 14:32", as a text item. */
+function addStamp() { const d = new Date(); addItem(textItem(`${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`, center(0.22, 0.04), { size: 11 })); }
+/** Initials from the saved name (first letters of each word), as a bold text item. */
+function addInitials() { const nm = profileFrom().name || ''; const ini = nm.split(/\s+/).filter(Boolean).map((w) => [...w][0]).join('').slice(0, 4).toUpperCase(); if (!ini) { toast(t('e.noName')); return; } addItem(textItem(ini, center(0.08, 0.04), { size: 16, bold: true, color: '#14213d' })); }
 async function addNote() { const bg = await noteColorSheet(); if (!bg) return; const v = await textSheet(); if (v && v.trim()) addItem({ ...textItem(v, center(0.3, 0.1), { size: 12, w: 0.3 }), bg, note: true }); }
 function allNotes() { notesSheet(cur.items, (n) => { mounted?.scrollTo(n.page); setTimeout(() => select(n.id), 300); }); }
 const IMG_OK = /^image\/(png|jpeg)$/;
