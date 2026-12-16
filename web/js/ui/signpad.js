@@ -3,7 +3,7 @@ import { h } from '../util.js';
 import { t } from '../i18n.js';
 import { openSheet } from './sheet.js';
 import { getTemplates, addTemplate } from '../templates.js';
-import { cropInk, fileToDataUrl } from './imageTools.js';
+import { cropInk, signatureFromPhoto } from './imageTools.js';
 import { pickFiles } from '../doc.js';
 import { toast } from '../util.js';
 import { anim } from './art.js';
@@ -24,7 +24,7 @@ export function signatureSheet() {
         h('label', { class: 'row', for: 'sig-keep' }, keep, t('sig.keep')),
         h('div', { class: 'actions' },
           h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => { g.clearRect(0, 0, canvas.width, canvas.height); inked = false; } }, t('sig.clear')),
-          h('button', { class: 'btn btn-ghost', type: 'button', onclick: async () => { const [f] = await pickFiles({ accept: 'image/png,image/jpeg' }); if (!f) return; try { const d = await fileToDataUrl(f, 600); if (keep.checked) addTemplate({ kind: 'signature', name: t('sig.name'), data: d }); fin(d, close); } catch { toast(t('err.image')); } } }, t('sig.upload')),
+          h('button', { class: 'btn btn-ghost', type: 'button', onclick: async () => { const [f] = await pickFiles({ accept: 'image/png,image/jpeg' }); if (!f) return; try { const d = await signatureFromPhoto(f); if (!d) { toast(t('sig.noInk')); return; } if (keep.checked) addTemplate({ kind: 'signature', name: t('sig.name'), data: d }); fin(d, close); } catch { toast(t('err.image')); } } }, t('sig.upload')),
           h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { const d = inked ? cropInk(canvas) : null; if (!d) { toast(t('sig.empty')); return; } if (keep.checked && addTemplate({ kind: 'signature', name: t('sig.name'), data: d }) !== 'ok') toast(t('tpl.notSaved')); fin(d, close); } }, t('sig.use'))),
         h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => fin(null, close) }, t('cancel'))];
     }, { label: t('sig.title') });

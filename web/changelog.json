@@ -1,5 +1,25 @@
 [
   {
+    "v": "0.9.0",
+    "date": "2026-12-16",
+    "en": [
+      "Drag pages in the side panel (Reorder pages) and make a new file in that order.",
+      "Signature from a photo: photograph your signature on paper and the paper becomes transparent.",
+      "Result preview before saving (first page of a PDF, first lines of text/CSV).",
+      "Simple mode: four big buttons on the home screen (Settings).",
+      "A \"?\" help button on every screen, Redo in the editor, writer heading themes.",
+      "Faster scrolling back: recently drawn pages are kept ready."
+    ],
+    "he": [
+      "גוררים עמודים בלוח הצד (שינוי סדר עמודים) ויוצרים קובץ חדש בסדר הזה.",
+      "חתימה מתמונה: מצלמים חתימה על נייר והרקע נעשה שקוף.",
+      "תצוגה מקדימה לפני שמירה (עמוד ראשון של PDF, שורות ראשונות של טקסט/CSV).",
+      "מצב פשוט: ארבעה כפתורים גדולים במסך הבית (בהגדרות).",
+      "כפתור עזרה \"?\" בכל מסך, ביצוע שוב בעורך וערכות עיצוב לכותרות בכתיבה.",
+      "גלילה חזרה מהירה יותר: עמודים שציירנו לאחרונה נשמרים מוכנים."
+    ]
+  },
+  {
     "v": "0.8.3",
     "date": "2026-12-16",
     "en": [

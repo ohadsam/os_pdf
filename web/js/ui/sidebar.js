@@ -11,7 +11,7 @@ const clamp = (n) => Math.min(SIDE_MAX, Math.max(SIDE_MIN, Math.round(Number(n) 
 export const loadSide = () => { const s = readJson('side', {}); return { open: typeof s.open === 'boolean' ? s.open : !matchMedia('(max-width: 700px)').matches, w: clamp(s.w), end: s.end === true, tab: s.tab === 'pages' ? 'pages' : 'toc' }; };
 const saveSide = (s) => writeJson('side', { open: s.open, w: s.w, end: s.end, tab: s.tab });
 /** Builds `<div class="vwrap">` holding the panel and the page column. @returns {{el:HTMLElement, setPage:(n:number)=>void, toggle:()=>void, destroy:()=>void, isOpen:()=>boolean}} */
-export function mountSidebar({ host, pdf, count, goto, onToggle }) {
+export function mountSidebar({ host, pdf, count, goto, onToggle, onReorder }) {
   const st = loadSide(); let outline = null, page = 1, alive = true, thumbs = null;
   const wrap = h('div', { class: 'vwrap' }), body = h('div', { class: 'side-body' });
   const tabBtn = (id, label) => h('button', { type: 'button', class: 'chip', role: 'tab', 'aria-selected': String(st.tab === id), 'data-tab': id, onclick: () => { st.tab = id; saveSide(st); paint(); } }, label);
@@ -50,8 +50,23 @@ export function mountSidebar({ host, pdf, count, goto, onToggle }) {
       const list = h('nav', { 'aria-label': t('nav.pages'), class: 'nav-list thumbs' }); let q = Promise.resolve();
       const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); const c = e.target.querySelector('canvas'), n = +e.target.dataset.page; q = q.then(() => alive && thumbs === io ? renderPage(pdf, n, c, 96, 1).catch(() => {}) : null); } }, { root: body, rootMargin: '200px' });
       for (let n = 1; n <= count; n++) { const b = h('button', { type: 'button', class: 'thumb', 'data-page': n, 'aria-current': n === page ? 'true' : null, 'aria-label': t('nav.goto', { n }), onclick: () => { goto(n); if (matchMedia('(max-width: 700px)').matches) toggle(false); } }, h('canvas', { 'aria-hidden': 'true', width: 1, height: 1 }), h('span', null, String(n))); list.append(b); io.observe(b); }
-      thumbs = io; setChildren(body, list);
+      thumbs = io; const tools = onReorder ? reorderTools(list) : null; setChildren(body, ...(tools ? [tools, list] : [list]));
     }
+  }
+  /** "Reorder pages": drag a page (or Alt + arrow keys) to a new place, then make a new file in that order. */
+  function reorderTools(list) {
+    let on = false, drag = null; const order = () => [...list.children].map((b) => +b.dataset.page), changed = () => order().some((n, i) => n !== i + 1);
+    const info = h('p', { class: 'muted pad', hidden: true }), apply1 = h('button', { type: 'button', class: 'btn btn-primary', hidden: true, onclick: () => onReorder(order()) }, t('ro.apply')), undo1 = h('button', { type: 'button', class: 'btn btn-ghost', hidden: true, onclick: () => { [...list.children].sort((a, b) => +a.dataset.page - +b.dataset.page).forEach((b) => list.append(b)); sync(); } }, t('ro.reset'));
+    const sync = () => { const c = changed(); apply1.hidden = undo1.hidden = !c; info.hidden = !on; info.textContent = c ? t('ro.changed') : t('ro.hint'); };
+    const toggleBtn = h('button', { type: 'button', class: 'btn btn-ghost', 'aria-pressed': 'false', onclick: () => { on = !on; toggleBtn.setAttribute('aria-pressed', String(on)); list.classList.toggle('reorder', on); list.setAttribute('aria-roledescription', on ? t('ro.mode') : ''); sync(); } }, icon('swap'), t('ro.btn'));
+    const move = (b, to) => { if (!to || to === b) return; const kids = [...list.children]; if (kids.indexOf(to) < kids.indexOf(b)) list.insertBefore(b, to); else to.after(b); };
+    list.addEventListener('pointerdown', (e) => { const b = e.target.closest('.thumb'); if (!on || !b) return; drag = { b, x: e.clientX, y: e.clientY, moved: false }; b.setPointerCapture(e.pointerId); });
+    list.addEventListener('pointermove', (e) => { if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return; drag.moved = true; drag.b.classList.add('drag'); const el = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.thumb'); if (el && list.contains(el)) move(drag.b, el); });
+    const end = () => { if (!drag) return; const d = drag; drag = null; d.b.classList.remove('drag'); if (d.moved) { d.b.dataset.swallow = '1'; sync(); } };
+    list.addEventListener('pointerup', end); list.addEventListener('pointercancel', end);
+    list.addEventListener('click', (e) => { const b = e.target.closest('.thumb'); if (!b) return; if (b.dataset.swallow) { delete b.dataset.swallow; e.stopImmediatePropagation(); e.preventDefault(); } else if (on) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    list.addEventListener('keydown', (e) => { const b = e.target.closest?.('.thumb'); if (!on || !b || !e.altKey || !/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return; e.preventDefault(); const prev = /Up|Left/.test(e.key); move(b, prev ? b.previousElementSibling : b.nextElementSibling); b.focus(); sync(); });
+    return h('div', { class: 'reorder-tools' }, toggleBtn, info, h('div', { class: 'actions' }, undo1, apply1));
   }
   apply(); paint();
   return {

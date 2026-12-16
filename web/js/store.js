@@ -50,6 +50,8 @@ export const getTourSeen = () => get('tour') === '1';
 export const setTourSeen = () => set('tour', '1');
 
 /** Vibration feedback (on by default) and the scanner's auto-capture choice. */
+export const getSimple = () => get('simple') === '1';
+export const setSimple = (v) => set('simple', v ? '1' : '0');
 export const getHaptics = () => get('haptics') !== '0';
 export const setHaptics = (on) => set('haptics', on ? '1' : '0');
 export const getScanAuto = () => get('scanAuto') === '1';

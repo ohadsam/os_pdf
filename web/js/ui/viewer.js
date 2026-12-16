@@ -35,7 +35,7 @@ export async function viewerPage(main) {
     h('span', { class: 'tb-sep' }), tb('convert', t('v.convert'), convertSheet), tb('more', t('v.more'), moreSheet)), [t('tb.collapse'), t('tb.expand')]);
   host.classList.toggle('night', getNight());
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
-  unmountViewer(); side = mountSidebar({ host, pdf: cur.pdf, count: cur.sizes.length, goto: (n) => mounted?.scrollTo(n), onToggle: (on) => bar.querySelector('[data-role=nav]')?.setAttribute('aria-pressed', String(on)) });
+  unmountViewer(); side = mountSidebar({ host, pdf: cur.pdf, count: cur.sizes.length, goto: (n) => mounted?.scrollTo(n), onReorder: reorderTo, onToggle: (on) => bar.querySelector('[data-role=nav]')?.setAttribute('aria-pressed', String(on)) });
   const riskBar = (risk) => { const why = [risk.js && t('risk.js'), risk.launch && t('risk.launch'), risk.embedded && t('risk.embedded')].filter(Boolean); return why.length ? h('div', { class: 'risk', role: 'status' }, icon('shield'), h('span', { class: 'grow' }, t('risk.title'), ' ', why.join(' · ')), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => run(t('v.making'), (p) => safeCopy(cur.pdf, cur.name, p), true) }, t('v.safe'))) : null; };
   const quick = riskBar(scanRisks(cur.bytes)), doc0 = cur.bytes;
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), bar, quick, side.el, indWrap);
@@ -92,6 +92,10 @@ export async function viewerPage(main) {
 const tb = (ic, label, fn, on = false, role = null) => h('button', { class: `tb${on ? ' on' : ''}`, type: 'button', onclick: fn, 'aria-label': label, 'data-role': role, 'data-act': ic, 'aria-pressed': role ? 'true' : null }, icon(ic), h('span', null, label));
 export const row = (ic, title, hint, fn) => h('button', { class: 'item', type: 'button', onclick: fn }, icon(ic), h('span', { class: 'grow' }, h('b', null, title), h('br'), h('span', { class: 'muted' }, hint)));
 /** Runs a conversion with a busy sheet; shows the result sheet (or a friendly error). */
+/** Makes a new file with the pages in the order the person dragged them into (the original file stays as it is). */
+function reorderTo(order) {
+  run(t('ro.making'), async () => { const { buildFrom } = await import('../pdf/organize.js'), { loadPdfLib } = await import('../pdf/vendor.js'); return { bytes: await buildFrom(await loadPdfLib(), [cur.bytes], order.map((n) => ({ src: 0, n, rot: 0 }))), name: `${baseName(cur.name).replace(/-reordered$/, '')}-reordered.pdf`, mime: 'application/pdf' }; }, true);
+}
 export async function run(label, job, openable = false) {
   const bar = h('i'), s = openSheet(() => [anim('working'), h('h2', null, label), h('div', { class: 'progress', role: 'progressbar', 'aria-label': label }, bar)], { label });
   try {

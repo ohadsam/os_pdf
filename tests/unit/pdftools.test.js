@@ -81,3 +81,15 @@ test('docname: kind and names', () => {
   const i = docInfo('Invoice\nTotal due 100\n12/03/2024', 'en'); assert.equal(i.kind, 'invoice'); assert.ok(i.names.length >= 1 && i.names.length <= 3);
 });
 
+
+import { inkAlpha } from '../../web/js/pdf/inkclean.js';
+import { applyTheme } from '../../web/js/convert/themes.js';
+test('signature photo: paper becomes transparent, ink stays', () => {
+  const n = 100 * 50, d = new Uint8ClampedArray(n * 4).fill(235); for (let p = 0; p < 200; p++) { const i = (1000 + p) * 4; d[i] = d[i + 1] = d[i + 2] = 40; }
+  const share = inkAlpha(d, n); assert.ok(share > 0.03 && share < 0.05, String(share)); assert.equal(d[3], 0); assert.equal(d[(1000) * 4 + 3], 255); assert.deepEqual([d[(1000) * 4], d[(1000) * 4 + 1], d[(1000) * 4 + 2]], [0x14, 0x21, 0x3d]);
+});
+test('writer themes: only headings change, hand-set colours are kept', () => {
+  const blocks = [{ type: 'p', level: 1, size: 22, runs: [{ text: 'T', size: 22 }, { text: 'R', size: 22, color: '#ff0000' }] }, { type: 'p', size: 11, runs: [{ text: 'body', size: 11 }] }];
+  const out = applyTheme(blocks, 'blue'); assert.equal(out[0].runs[0].color, '#1b3fa0'); assert.equal(out[0].runs[1].color, '#ff0000'); assert.equal(out[1], blocks[1]);
+  assert.equal(applyTheme(blocks, 'big')[0].size, 27.5); assert.equal(applyTheme(blocks, 'classic'), blocks);
+});

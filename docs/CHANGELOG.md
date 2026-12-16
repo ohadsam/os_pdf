@@ -2,6 +2,23 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.9.0
+
+_2026-12-16_
+
+- en: Drag pages in the side panel (Reorder pages) and make a new file in that order.
+- en: Signature from a photo: photograph your signature on paper and the paper becomes transparent.
+- en: Result preview before saving (first page of a PDF, first lines of text/CSV).
+- en: Simple mode: four big buttons on the home screen (Settings).
+- en: A "?" help button on every screen, Redo in the editor, writer heading themes.
+- en: Faster scrolling back: recently drawn pages are kept ready.
+- he: גוררים עמודים בלוח הצד (שינוי סדר עמודים) ויוצרים קובץ חדש בסדר הזה.
+- he: חתימה מתמונה: מצלמים חתימה על נייר והרקע נעשה שקוף.
+- he: תצוגה מקדימה לפני שמירה (עמוד ראשון של PDF, שורות ראשונות של טקסט/CSV).
+- he: מצב פשוט: ארבעה כפתורים גדולים במסך הבית (בהגדרות).
+- he: כפתור עזרה "?" בכל מסך, ביצוע שוב בעורך וערכות עיצוב לכותרות בכתיבה.
+- he: גלילה חזרה מהירה יותר: עמודים שציירנו לאחרונה נשמרים מוכנים.
+
 ## 0.8.3
 
 _2026-12-16_

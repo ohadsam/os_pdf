@@ -8,6 +8,19 @@ import { toast, announce, baseName, fmtSize } from '../util.js';
 import { isNative } from '../native.js';
 import { buzz } from '../haptic.js';
 import { anim } from './art.js';
+/** "Preview" fold-out: first page of a PDF, or the first lines of a text-like file (txt, csv, md, html). Nothing for formats a browser cannot show (Word, Excel...). */
+function previewOf(result) {
+  const isPdf = result.mime === 'application/pdf', isText = /^text\//.test(result.mime) || /\.(txt|csv|md|html?)$/i.test(result.name); if (!isPdf && !isText) return null;
+  const box = h('div', { class: 'preview' }), d = h('details', { class: 'preview-wrap' }, h('summary', null, icon('fView'), t('pv.title')), box); let done = false;
+  d.addEventListener('toggle', async () => {
+    if (!d.open || done) return; done = true;
+    try {
+      if (isText) { box.append(h('pre', { class: 'pv-text', dir: 'auto', tabindex: '0', role: 'region', 'aria-label': t('pv.title') }, new TextDecoder().decode(result.bytes.subarray(0, 4000)).slice(0, 1500) + (result.bytes.length > 1500 ? '\n…' : ''))); return; }
+      const { openPdf, renderPage } = await import('../pdf/engine.js'), pdf = await openPdf(result.bytes), c = h('canvas', { class: 'pv-page', role: 'img', 'aria-label': t('pv.page', { n: 1, m: pdf.numPages }) }); await renderPage(pdf, 1, c, 300, 1); box.append(c, h('p', { class: 'muted' }, t('pv.page', { n: 1, m: pdf.numPages }))); pdf.destroy?.();
+    } catch { box.append(h('p', { class: 'muted' }, t('pv.none'))); }
+  });
+  return d;
+}
 /** result = {bytes, name, mime}; opts.openable: offer "Open" (PDF only). */
 export function resultSheet(result, { title = t('res.title'), onOpen, onPrint } = {}) {
   const ext = /\.[a-z0-9]+$/i.exec(result.name)?.[0] || '', nameIn = h('input', { type: 'text', value: baseName(result.name), id: 'res-name', 'aria-label': t('res.name'), autocomplete: 'off', maxlength: 80 });
@@ -19,7 +32,7 @@ export function resultSheet(result, { title = t('res.title'), onOpen, onPrint } 
   };
   return openSheet((close) => [
     anim('sent-check'), h('h2', null, title), h('p', { class: 'note good' }, t('res.done', { name: result.name, size: fmtSize(result.bytes.length) })),
-    h('label', { class: 'f', for: 'res-name' }, t('res.name'), nameIn),
+    previewOf(result), h('label', { class: 'f', for: 'res-name' }, t('res.name'), nameIn),
     h('div', { class: 'grid2', role: 'group', 'aria-label': t('res.send') },
       ...[['whatsapp', 'wa', 'res.wa'], ['email', 'mail', 'res.mail'], ['sms', 'sms', 'res.sms'], ['any', '', 'res.any']].map(([tg, c, k]) => h('button', { class: `gbtn ${c}`, type: 'button', onclick: () => go(tg, close) }, icon(tg === 'any' ? 'share' : tg === 'email' ? 'mail' : tg), t(k)))),
     result.mime === 'application/pdf' && h('div', { class: 'seg', role: 'group', 'aria-label': t('res.next') }, h('span', { class: 'muted' }, t('res.next')),

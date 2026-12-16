@@ -1,6 +1,7 @@
 // Browser-side image helpers: downscale a picked picture to a small PNG/JPEG data URL that fits a template, crop transparent margins of a drawing.
 import { MAX_IMG_CHARS } from '../templates.js';
 import { checkImage } from '../convert/scan.js';
+import { inkAlpha } from '../pdf/inkclean.js';
 export async function fileToDataUrl(file, maxDim = 700) {
   if (!/^image\/(png|jpeg)$/.test(file.type) && !/\.(png|jpe?g)$/i.test(file.name)) throw new Error('type');
   checkImage(new Uint8Array(await file.slice(0, 4194304).arrayBuffer())); // refuse a decompression bomb before decoding
@@ -21,4 +22,12 @@ export function cropInk(canvas, margin = 8) {
   const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1; out.getContext('2d').drawImage(canvas, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
   const k = Math.min(1, 600 / out.width); if (k < 1) { const s = document.createElement('canvas'); s.width = Math.round(out.width * k); s.height = Math.round(out.height * k); s.getContext('2d').drawImage(out, 0, 0, s.width, s.height); return s.toDataURL('image/png'); }
   return out.toDataURL('image/png');
+}
+
+/** A photo of a signature on paper -> transparent PNG data URL with only the ink, or null when no ink was found. */
+export async function signatureFromPhoto(file) {
+  checkImage(new Uint8Array(await file.slice(0, 4194304).arrayBuffer()));
+  const bmp = await createImageBitmap(file), k = Math.min(1, 1100 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
+  const img = g.getImageData(0, 0, c.width, c.height), share = inkAlpha(img.data, c.width * c.height); if (share < 0.0004 || share > 0.4) return null; g.putImageData(img, 0, 0); return cropInk(c);
 }

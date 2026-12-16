@@ -10,7 +10,7 @@ import { detectKind, convertToPdf } from '../convert/toPdf.js';
 import { openSheet } from './sheet.js';
 import { updateBanner } from './updateUi.js';
 import { run } from './viewer.js';
-import { getSafeOpen, getRecent, getRecentDays } from '../store.js';
+import { getSafeOpen, getRecent, getRecentDays, getSimple } from '../store.js';
 import { recentList, recentLoad, recentClear } from '../recent.js';
 import { art, brandArt } from './art.js';
 const ERR = { 'not-pdf': 'err.notPdf', 'too-big': 'err.tooBig', broken: 'err.broken', password: 'err.password' };
@@ -73,6 +73,11 @@ export function homePage(main, update) {
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); }); drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); dropFiles([...(e.dataTransfer?.files || [])]); });
   const tile = (ic, title, hint, fn) => h('button', { class: 'tile', type: 'button', onclick: fn }, icon(ic), h('b', null, title), h('span', null, hint));
+  if (getSimple()) { // simple mode: four big buttons and nothing else
+    const big = (ic, label, fn) => h('button', { class: 'btn btn-primary big', type: 'button', onclick: fn }, icon(ic), label);
+    setChildren(main, h('section', { class: 'page simple' }, update && updateBanner(update), h('h1', null, t('home.title')), cur.pdf && h('button', { class: 'btn btn-ghost big', type: 'button', onclick: () => go('/view') }, icon('fView'), t('home.continue', { name: shortName(cur.name) })),
+      h('div', { class: 'bigs' }, big('open', t('home.open'), choose), big('scan', t('home.scan'), () => go('/scan')), big('fSign', t('home.sign'), signAndSend), big('sparkle', t('gl.title'), async () => (await import('./goals.js')).goalsSheet())), pendingBlock(), h('p', { class: 'muted' }, icon('lock'), ' ', t('home.privacy')))); return;
+  }
   setChildren(main, h('section', { class: 'page' }, update && updateBanner(update),
     h('div', { class: 'hero' }, brandArt('hero', 'home-hero', 'hero-art'), h('h1', null, t('home.title')), h('p', { class: 'lead' }, t('home.lead')), h('div', { class: 'hero-actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: choose }, icon('open'), t('home.open')), h('button', { class: 'btn btn-primary', type: 'button', onclick: openPrivately }, icon('lock'), t('home.private')), h('button', { class: 'btn btn-primary scan-cta', type: 'button', onclick: () => go('/scan') }, icon('scan'), t('home.scan'))),
       cur.pdf && h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('/view') }, icon('fView'), t('home.continue', { name: shortName(cur.name) }))),

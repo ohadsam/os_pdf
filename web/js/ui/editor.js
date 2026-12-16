@@ -33,17 +33,17 @@ import { markSheet, attachMarks, renderMark } from './marks.js';
 import { flattenPages } from '../pdf/redact.js';
 import { groupLines, sampleColors, replacementItem } from '../pdf/textedit.js';
 const FIELDS = [...FIELD_KINDS.filter((k) => k !== 'signature'), 'other'];
-let origOn = false, origLines = new Map(), signMode = false, fields = [], markTool = null, mounted = null, sel = null, tapDown = null, visible = 1, hist = [], sugs = [], overlays = new Map(), els = new Map(), bar = null, cleanup = [];
+let origOn = false, origLines = new Map(), signMode = false, fields = [], markTool = null, mounted = null, sel = null, tapDown = null, visible = 1, hist = [], redoSt = [], sugs = [], overlays = new Map(), els = new Map(), bar = null, cleanup = [];
 const uid = () => Math.random().toString(36).slice(2, 9);
 export function unmountEditor() { origOn = false; origLines = new Map(); markTool = null; mounted?.destroy(); mounted = null; sel = null; sugs = []; fields = []; overlays = new Map(); els = new Map(); bar?.remove(); bar = null; cleanup.forEach((f) => f()); cleanup = []; }
-const snap = () => { hist.push(cur.items.map((i) => ({ ...i }))); if (hist.length > 40) hist.shift(); };
+const snap = () => { redoSt = []; hist.push(cur.items.map((i) => ({ ...i }))); if (hist.length > 40) hist.shift(); };
 export async function editorPage(main) {
   if (!cur.pdf) { go('/'); return; }
-  main.classList.add('wide'); hist = []; sel = null; sugs = [];
+  main.classList.add('wide'); hist = []; redoSt = []; sel = null; sugs = [];
   const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), tools = foldable(h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('e.tools') },
     tb('back', t('back'), () => go('/view'), 'flip-rtl'), h('span', { class: 'tb-sep' }),
     ...(getTbStyle() === 'all' ? [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)] : [dropdown(t('e.add'), 'plus', [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)])]), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
-    h('span', { class: 'tb-sep' }), tb('undo', t('e.undo'), undo), tb('save', t('e.save'), save, '', true)), [t('tb.collapse'), t('tb.expand')], true);
+    h('span', { class: 'tb-sep' }), tb('undo', t('e.undo'), undo), tb('redo', t('e.redo'), redo), tb('save', t('e.save'), save, '', true)), [t('tb.collapse'), t('tb.expand')], true);
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), tools, host, h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind));
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
   mounted?.destroy(); overlays = new Map(); els = new Map();
@@ -53,7 +53,8 @@ export async function editorPage(main) {
   if (cur.origEdit) { cur.origEdit = false; toggleOrig(); } // "Edit original text" from the viewer's More menu
   if (cur.signFlow) { cur.signFlow = false; signMode = true; toast(t('sf.tap')); } // "Sign and send" from Home: the next tap on the page puts the signature there
   loadFields(cur.pdf, cur.bytes).then((fs) => { fields = fs; fs.forEach((f) => { f.el = fieldEl(f, () => cur.form[f.name], (v) => { cur.form[f.name] = v; }); overlays.get(f.page)?.append(f.el); }); if (fs.length) toast(t('e.formHint', { n: new Set(fs.map((f) => f.name)).size })); }).catch(() => {});
-  const key = (e) => { if (!sel || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const it = item(sel), d = e.shiftKey ? 0.02 : 0.005;
+  const key = (e) => { if ((e.ctrlKey || e.metaKey) && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) { const k = e.key.toLowerCase(); if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; } if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); return; } }
+    if (!sel || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const it = item(sel), d = e.shiftKey ? 0.02 : 0.005;
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); } else if (e.key.startsWith('Arrow')) { e.preventDefault(); snap(); it.x = clamp(it.x + (e.key === 'ArrowRight' ? d : e.key === 'ArrowLeft' ? -d : 0)); it.y = clamp(it.y + (e.key === 'ArrowDown' ? d : e.key === 'ArrowUp' ? -d : 0)); place(it); } };
   document.addEventListener('keydown', key); cleanup.push(() => document.removeEventListener('keydown', key));
   const paste = (e) => { if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const f = [...(e.clipboardData?.files || [])].find((x) => IMG_OK.test(x.type)); if (f) { e.preventDefault(); addPasted(f); } }; document.addEventListener('paste', paste); cleanup.push(() => document.removeEventListener('paste', paste));
@@ -120,7 +121,8 @@ function resize(d) { const it = item(sel); if (!it) return; snap(); if (it.kind 
 function remove() { const it = item(sel); if (!it) return; snap(); cur.items = cur.items.filter((i) => i !== it); els.get(it.id)?.remove(); els.delete(it.id); select(null); announce(t('e.deleted')); }
 function copy() { const it = item(sel); if (!it) return; snap(); const c = { ...it, id: uid(), x: clamp(it.x + 0.03), y: clamp(it.y + 0.03) }; cur.items.push(c); draw(c); select(c.id); announce(t('e.copied')); }
 async function editText() { const it = item(sel), v = await textSheet(it.text); if (v == null || !v.trim()) return; snap(); it.text = v; place(it); }
-function undo() { const prev = hist.pop(); if (!prev) { toast(t('e.nothing')); return; } select(null); els.forEach((el) => el.remove()); els = new Map(); cur.items = prev; cur.items.forEach(draw); }
+function undo() { const prev = hist.pop(); if (!prev) { toast(t('e.nothing')); return; } redoSt.push(cur.items.map((i) => ({ ...i }))); select(null); els.forEach((el) => el.remove()); els = new Map(); cur.items = prev; cur.items.forEach(draw); }
+function redo() { const nxt = redoSt.pop(); if (!nxt) { toast(t('e.nothingRedo')); return; } hist.push(cur.items.map((i) => ({ ...i }))); select(null); els.forEach((el) => el.remove()); els = new Map(); cur.items = nxt; cur.items.forEach(draw); }
 function center(w = 0.2, hgt = 0.05) { const p = visible; return { page: p, x: clamp(0.5 - w / 2), y: clamp(0.4 - hgt / 2) }; }
 function addItem(it) { snap(); cur.items.push(it); draw(it); select(it.id); announce(t('e.added')); }
 function textItem(text, at, st = {}) { return { id: uid(), kind: 'text', text, size: st.size || 14, color: st.color || '#111111', bold: !!st.bold, italic: !!st.italic, align: st.align || 'auto', w: st.w || 0, ...at }; }
