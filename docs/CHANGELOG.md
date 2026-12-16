@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.7.2
+
+_2026-12-16_
+
+- en: Polish: toolbars stay on one line on phones, the fold button sits next to the first tool, clearer checkboxes, button press feedback and consistent focus rings.
+- he: ליטוש: סרגלי הכלים נשארים בשורה אחת בטלפון, כפתור הכיווץ ליד הכלי הראשון, תיבות סימון ברורות יותר, תגובה ללחיצה בכפתורים וטבעת מיקוד אחידה.
+
 ## 0.7.1
 
 _2026-12-16_

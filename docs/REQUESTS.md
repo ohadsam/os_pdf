@@ -48,3 +48,4 @@
 44. (2026-12-15) Home-screen widgets (scan buttons, quick toolbar). **done (0.7.0)**: Quick bar, New document and Convert widgets next to the Scan widget (Kotlin; built only by CI, needs a phone to check).
 45. (2026-12-16) Expand/collapse for the crowded document toolbar. **done (0.7.1)**: `foldable()` in `ui/dropdown.js`, used by viewer, editor and organiser.
 46. (2026-12-16) More formatting abilities and tools in the toolbars. **done (0.7.1)**: writer Tools menu (find/replace, case, date, special characters, word count).
+47. (2026-12-16) Polish all screens. **done (0.7.2)**: reviewed phone/tablet/desktop screenshots of Home, viewer, editor, organiser, compare, print/share sheets, settings; fixed wrapping toolbars, fold button placement, controls and feedback.

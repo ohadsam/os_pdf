@@ -186,7 +186,7 @@ html[data-text=large]{font-size:125%}
 .dd-panel{position:absolute;inset-inline-start:0;inset-block-start:calc(100% + 6px);z-index:40;display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:4px;padding:8px;inline-size:max-content;max-inline-size:min(94vw,360px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.dd-panel[hidden]{display:none}
 .dd-panel .tb{inline-size:auto;justify-content:flex-start;text-align:start;gap:8px;min-block-size:44px;padding-inline:10px;border-radius:10px}.dd-panel .tb .tl{display:inline;font-size:.85rem}.dd-panel .tb span:not(.tl){display:inline}
 .tb .tl{display:none}.tgroup.quick .tb .tl,.tgroup:not(.quick) .tb .tl{display:none}.dd-panel .tb .tl{display:inline}
-html[data-tbstyle=menus] .toolbar{overflow:visible;flex-wrap:wrap}html[data-tbstyle=menus] .toolbar.wrap{flex-direction:row;align-items:center;gap:6px}html[data-tbstyle=menus] .toolbar.wrap .tgroup{border:0}
+html[data-tbstyle=menus] .toolbar:has(.dd){overflow:visible;flex-wrap:wrap}html[data-tbstyle=menus] .toolbar.wrap{flex-direction:row;align-items:center;gap:6px}html[data-tbstyle=menus] .toolbar.wrap .tgroup{border:0}
 html[data-tbpos=bottom] .toolbar,html[data-tbpos=float] .toolbar,html[data-tbpos=side] .toolbar{position:fixed;z-index:30;inset-block-start:auto;box-shadow:var(--shadow);max-block-size:60vh}
 html[data-tbpos=bottom] .toolbar{inset-inline:0;inset-block-end:calc(64px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;border:1px solid var(--line);border-block-end:0;justify-content:center}
 html[data-tbpos=float] .toolbar{inset-inline:auto;inset-inline-start:50%;translate:-50% 0;inset-block-end:calc(74px + env(safe-area-inset-bottom));max-inline-size:calc(100vw - 16px);border-radius:999px;border:1px solid var(--line);justify-content:center}
@@ -203,4 +203,15 @@ html[data-tbpos=side] .page,html[data-tbpos=side] .viewer{padding-inline-end:64p
 html[data-tbpos=float] .toolbar{border-radius:22px;padding:6px 10px}html[data-tbpos=float] .dd-btn .dd-l{display:none}
 html[data-tbpos=side] .dd-btn{flex-direction:column}html[data-tbpos=side] .dd-btn svg:last-child{display:none}
 html[data-tbpos=side] .toolbar .tgroup{max-inline-size:96px;justify-content:center}
-.toolbar.folded>:not(.keep){display:none}.tb-fold{margin-inline-start:auto}.toolbar.folded .tb-fold{margin-inline-start:0}
+.toolbar.folded>:not(.keep){display:none}.tb-fold{opacity:.8}
+/* ---- final polish: controls, feedback, consistency ---- */
+input[type=checkbox],input[type=radio]{accent-color:var(--brand);inline-size:22px;block-size:22px;flex:none;vertical-align:middle}
+.btn,.chip,.item,.tb,.shead-x,.swatch{transition:background-color .15s,border-color .15s,box-shadow .15s,transform .08s}
+.btn:active,.chip:active,.item:active,.tb:active{transform:scale(.97)}
+.btn-primary{box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 2px 6px rgba(0,0,0,.14)}.btn-primary:hover{filter:brightness(1.06)}
+.item:hover,.chip:hover{border-color:var(--brand)}.tb:hover{background:var(--tint)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+select{appearance:auto;accent-color:var(--brand)}
+.sheet h2{letter-spacing:-.01em}.sheet h3{font-size:1rem;margin:.4em 0 .2em}
+@media (min-width:900px){.page{padding-block:24px}.sheet{max-block-size:86vh}.hero{border-radius:24px}}
+@media (prefers-reduced-motion:reduce){.btn,.chip,.item,.tb{transition:none}.btn:active,.chip:active,.item:active,.tb:active{transform:none}}

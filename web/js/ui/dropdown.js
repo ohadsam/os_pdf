@@ -24,5 +24,5 @@ export function foldable(bar, label, keepLast = false) {
   let folded = false; try { folded = localStorage.getItem(FOLD) === '1'; } catch { /* private mode */ }
   const b = h('button', { class: 'tb sm tb-fold keep', type: 'button', onclick: () => set(!folded) });
   const set = (v) => { folded = v; bar.classList.toggle('folded', v); b.setAttribute('aria-expanded', String(!v)); b.setAttribute('aria-label', label[v ? 1 : 0]); b.title = label[v ? 1 : 0]; while (b.firstChild) b.firstChild.remove(); b.append(icon(v ? 'expand' : 'minus')); try { localStorage.setItem(FOLD, v ? '1' : '0'); } catch { /* ignore */ } };
-  bar.append(b); set(folded); return bar;
+  bar.children[0] ? bar.children[0].after(b) : bar.append(b); set(folded); return bar;
 }
