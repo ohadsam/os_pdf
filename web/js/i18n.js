@@ -103,6 +103,8 @@ const he = {
   'pv.title': 'תצוגה מקדימה', 'pv.page': 'עמוד {n} מתוך {m}', 'pv.none': 'אי אפשר להציג תצוגה מקדימה לקובץ הזה.',
   's.reorder': 'שינוי סדר עמודים', 's.reorder.h': 'גוררים עמודים בלוח הצד ויוצרים קובץ חדש', 's.sigphoto': 'חתימה מתמונה', 's.sigphoto.h': 'מצלמים חתימה על נייר והרקע נעלם', 's.simple': 'מצב פשוט', 's.simple.h': '4 כפתורים גדולים במסך הבית', 's.theme': 'עיצוב כותרות', 's.theme.h': 'צבע וגודל לכותרות במסמך הכתיבה',
   'e.thicker': 'קו עבה יותר', 'e.thinner': 'קו דק יותר',
+  'sc.idMode': 'תעודה', 'sc.idFront': 'צלמו את הצד הקדמי של התעודה.', 'sc.idBack': 'עכשיו הצד האחורי.', 'sc.preset.board': 'לוח לבן',
+  'rt.manage': 'הצמדה ותגית', 'rt.pin': 'הצמדה לראש הרשימה', 'rt.unpin': 'ביטול הצמדה', 'rt.tag': 'תגית', 'rt.filter': 'סינון לפי תגית', 'rt.all': 'הכול', 'rt.bills': 'חשבונות', 'rt.home': 'בית', 'rt.work': 'עבודה', 'rt.personal': 'אישי', 'rt.inside': 'חיפוש בתוך הקבצים', 'rt.insidePh': 'מילה או מספר', 'rt.insideHint': 'מחפש בקבצים שנפתחו לאחרונה, במכשיר בלבד.', 'rt.go': 'חיפוש', 'rt.short': 'כתבו לפחות 2 תווים.', 'rt.looking': 'מחפש ב: {name}', 'rt.found': 'נמצאו {n} תוצאות', 'rt.none': 'לא נמצא.', 's.pinfiles': 'הצמדת קבצים ותגיות', 's.pinfiles.h': 'חשבונות, בית, עבודה, אישי ברשימת הקבצים', 's.inside': 'חיפוש בתוך הקבצים', 's.inside.h': 'מוצא מילה בקבצים שנפתחו לאחרונה',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -207,6 +209,8 @@ const en = {
   'pv.title': 'Preview', 'pv.page': 'Page {n} of {m}', 'pv.none': 'No preview for this file.',
   's.reorder': 'Reorder pages', 's.reorder.h': 'Drag pages in the side panel and make a new file', 's.sigphoto': 'Signature from a photo', 's.sigphoto.h': 'Photograph a signature and the paper disappears', 's.simple': 'Simple mode', 's.simple.h': 'Four big buttons on the home screen', 's.theme': 'Heading theme', 's.theme.h': 'Colour and size for headings in the writer',
   'e.thicker': 'Thicker', 'e.thinner': 'Thinner',
+  'sc.idMode': 'ID card', 'sc.idFront': 'Photograph the front of the card.', 'sc.idBack': 'Now the back.', 'sc.preset.board': 'Whiteboard',
+  'rt.manage': 'Pin and tag', 'rt.pin': 'Pin to the top', 'rt.unpin': 'Unpin', 'rt.tag': 'Tag', 'rt.filter': 'Filter by tag', 'rt.all': 'All', 'rt.bills': 'Bills', 'rt.home': 'Home', 'rt.work': 'Work', 'rt.personal': 'Personal', 'rt.inside': 'Search inside my files', 'rt.insidePh': 'A word or number', 'rt.insideHint': 'Looks in your recent files, on this device only.', 'rt.go': 'Search', 'rt.short': 'Type at least 2 characters.', 'rt.looking': 'Looking in: {name}', 'rt.found': '{n} results', 'rt.none': 'Nothing found.', 's.pinfiles': 'Pin and tag files', 's.pinfiles.h': 'Bills, home, work, personal in the files list', 's.inside': 'Search inside my files', 's.inside.h': 'Finds a word in your recent files',
 };
 export const STRINGS = { he, en };
 let lang = getLang();

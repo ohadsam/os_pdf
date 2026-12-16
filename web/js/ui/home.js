@@ -10,6 +10,7 @@ import { detectKind, convertToPdf } from '../convert/toPdf.js';
 import { openSheet } from './sheet.js';
 import { updateBanner } from './updateUi.js';
 import { run } from './viewer.js';
+import { getMeta, setMeta, view, matchPages, TAGS } from '../recentmeta.js';
 import { getSafeOpen, getRecent, getRecentDays, getSimple } from '../store.js';
 import { recentList, recentLoad, recentClear } from '../recent.js';
 import { art, brandArt } from './art.js';
@@ -55,14 +56,43 @@ function pendingBlock() {
   setChildren(box, h('h2', null, t('sc.pending', { n })), h('p', { class: 'muted' }, t('sc.pendingHint')), h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('/scan') }, icon('scan'), t('sc.continue')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => { discardScan(); box.remove(); } }, t('sc.discard'))));
   return box;
 }
+/** Pin a file to the top and/or give it a colour tag. */
+function tagSheet(e, meta, repaint) {
+  openSheet((close) => { const m = meta[e.id] || {}; return [h('h2', { dir: 'auto' }, e.name), h('div', { class: 'list' }, h('button', { class: 'item', type: 'button', onclick: () => { setMeta(e.id, { pin: !m.pin }); close(); repaint(); } }, icon('star'), h('span', { class: 'grow' }, t(m.pin ? 'rt.unpin' : 'rt.pin')))),
+    h('p', { class: 'muted' }, t('rt.tag')), h('div', { class: 'seg', role: 'group', 'aria-label': t('rt.tag') }, ...TAGS.map((k) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(m.tag === k), onclick: () => { setMeta(e.id, { tag: m.tag === k ? '' : k }); close(); repaint(); } }, t(`rt.${k}`)))),
+    h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close')))]; }, { label: t('rt.manage') });
+}
+/** Looks for a word in the recent files (first pages of each), one by one, on the device. */
+function insideSheet(files, openIt) {
+  const q = h('input', { type: 'search', id: 'rt-q', 'aria-label': t('rt.inside'), placeholder: t('rt.insidePh'), autocomplete: 'off', maxlength: 60 }), out = h('div', { class: 'list' }), bar = h('i'), prog = h('div', { class: 'progress', role: 'progressbar', 'aria-label': t('rt.inside'), hidden: true }, bar), info = h('p', { class: 'muted', role: 'status' }); let run = 0;
+  const go1 = async () => {
+    const text = q.value.trim(); if (text.length < 2) { info.textContent = t('rt.short'); return; } const id = ++run; setChildren(out); prog.hidden = false; let found = 0;
+    for (let i = 0; i < files.length && id === run; i++) {
+      bar.style.inlineSize = `${Math.round((i / files.length) * 100)}%`; info.textContent = t('rt.looking', { name: files[i].name });
+      try { const r = await recentLoad(files[i].id); if (!r) continue; const { openPdf, pageText } = await import('../pdf/engine.js'), pdf = await openPdf(r.bytes, async () => null), pages = []; for (let n = 1; n <= Math.min(pdf.numPages, 40); n++) pages.push(await pageText(pdf, n).catch(() => '')); pdf.destroy?.();
+        for (const m of matchPages(pages, text)) { found++; out.append(h('button', { class: 'item', type: 'button', onclick: async () => { const e = files[i]; await openIt(e, m.page); } }, icon('file'), h('span', { class: 'grow' }, h('b', { dir: 'auto' }, files[i].name), h('div', { class: 'muted', dir: 'auto' }, `${t('rec.page', { n: m.page })}: ${m.snip}`)))); }
+      } catch { /* a file that cannot be read is skipped */ }
+    }
+    if (id === run) { prog.hidden = true; info.textContent = found ? t('rt.found', { n: found }) : t('rt.none'); }
+  };
+  openSheet((close) => [h('h2', null, t('rt.inside')), h('p', { class: 'muted' }, t('rt.insideHint')), q, h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: go1 }, icon('search'), t('rt.go')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => { run++; close(); } }, t('close'))), prog, info, out], { label: t('rt.inside') });
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter') go1(); });
+}
 /** The "recently opened" list (only when the person keeps it on and there are files). */
 function recentBlock() {
   const box = h('div', { class: 'card', hidden: true }); if (!getRecent()) return box;
   recentList(getRecentDays()).then((l) => {
     if (!l.length) return; box.hidden = false;
-    const row = (e) => h('button', { class: 'item', type: 'button', 'data-name': e.name.toLowerCase(), onclick: async () => { if (!(await unlock())) return; const r = await recentLoad(e.id); if (!r) { toast(t('rec.gone')); return; } try { await openDoc(r.name, r.bytes, askPassword); cur.jump = r.page > 1 ? r.page : 0; go('/view'); } catch (x) { toast(t(ERR[x.message] || 'err.broken')); } } }, icon('file'), h('span', { class: 'grow' }, h('b', null, e.name), h('br'), h('span', { class: 'muted' }, `${fmtSize(e.size)}${e.page > 1 ? ` · ${t('rec.page', { n: e.page })}` : ''}`)));
-    const list = h('div', { class: 'list' }, ...l.map(row)), find = l.length > 5 && h('input', { type: 'search', class: 'rec-find', 'aria-label': t('rec.find'), placeholder: t('rec.find'), autocomplete: 'off', oninput: (e) => { const q = e.target.value.trim().toLowerCase(); for (const b of list.children) b.hidden = !!q && !b.dataset.name.includes(q); } });
-    setChildren(box, h('h2', null, t('rec.title')), find, list, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { await recentClear(); box.hidden = true; } }, t('rec.clear')));
+    const meta = getMeta(); let tag = '';
+    const openIt = async (e, pg = 0) => { if (!(await unlock())) return; const r = await recentLoad(e.id); if (!r) { toast(t('rec.gone')); return; } try { await openDoc(r.name, r.bytes, askPassword); cur.jump = (pg || r.page) > 1 ? (pg || r.page) : 0; go('/view'); } catch (x) { toast(t(ERR[x.message] || 'err.broken')); } };
+    const label = (e) => h('span', { class: 'grow' }, h('b', null, meta[e.id]?.pin && '📌 ', e.name), h('br'), h('span', { class: 'muted' }, `${fmtSize(e.size)}${e.page > 1 ? ` · ${t('rec.page', { n: e.page })}` : ''}${meta[e.id]?.tag ? ` · ${t(`rt.${meta[e.id].tag}`)}` : ''}`));
+    const row = (e) => h('div', { class: 'rec-row', 'data-name': e.name.toLowerCase() }, h('button', { class: 'item', type: 'button', onclick: () => openIt(e) }, icon('file'), label(e)), h('button', { class: 'iconbtn', type: 'button', 'aria-label': `${t('rt.manage')}: ${e.name}`, title: t('rt.manage'), onclick: () => tagSheet(e, meta, paint) }, icon('more')));
+    const list = h('div', { class: 'list' }), chips = h('div', { class: 'seg', role: 'group', 'aria-label': t('rt.filter') });
+    const paint = () => { Object.assign(meta, getMeta()); for (const k of Object.keys(meta)) if (!l.some((e) => e.id === k)) delete meta[k]; setChildren(list, ...view(l, meta, tag).map(row)); setChildren(chips, ...['', ...TAGS].map((k) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(tag === k), onclick: () => { tag = k; paint(); } }, k ? t(`rt.${k}`) : t('rt.all')))); chips.hidden = !l.some((e) => meta[e.id]?.tag); };
+    paint();
+    const find = l.length > 5 && h('input', { type: 'search', class: 'rec-find', 'aria-label': t('rec.find'), placeholder: t('rec.find'), autocomplete: 'off', oninput: (e) => { const q = e.target.value.trim().toLowerCase(); for (const b of list.children) b.hidden = !!q && !b.dataset.name.includes(q); } });
+    const inside = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => insideSheet(l, openIt) }, icon('search'), t('rt.inside'));
+    setChildren(box, h('h2', null, t('rec.title')), find, chips, list, inside, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { await recentClear(); box.hidden = true; } }, t('rec.clear')));
   });
   return box;
 }

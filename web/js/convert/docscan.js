@@ -231,7 +231,7 @@ export function stackTwo(a, b) {
   return { data: out, w: W, h: H, page: [pw, ph] };
 }
 /** Quick looks for the scanner: settings that suit a kind of paper. */
-export const PRESETS = { receipt: { mode: 'bw', adj: { bright: 5, contrast: 15, sharp: 1.4, shadows: true } }, hand: { mode: 'document', adj: { bright: 0, contrast: 15, sharp: 1.2, shadows: true } }, book: { mode: 'color', adj: { bright: 0, contrast: 5, sharp: 1.2, shadows: true } } };
+export const PRESETS = { receipt: { mode: 'bw', adj: { bright: 5, contrast: 15, sharp: 1.4, shadows: true } }, hand: { mode: 'document', adj: { bright: 0, contrast: 15, sharp: 1.2, shadows: true } }, book: { mode: 'color', adj: { bright: 0, contrast: 5, sharp: 1.2, shadows: true } }, board: { mode: 'color', adj: { bright: 12, contrast: 28, sharp: 1.3, shadows: true } } };
 export const FIXABLE = ['blur', 'dark', 'shadow'];
 /** Advice keys for a measurement (see i18n `sc.tip.*`) and an overall level: good | fair | poor. */
 export function advice(q, px = 2000) {

@@ -1,5 +1,19 @@
 [
   {
+    "v": "0.9.2",
+    "date": "2026-12-16",
+    "en": [
+      "Scanner: an \"ID card\" button photographs the front and back and puts both on one page; a Whiteboard look.",
+      "Files list: pin a file to the top, give it a tag (Bills, Home, Work, Personal), filter by tag.",
+      "Search inside my files: finds a word or number in your recent files, on the device only."
+    ],
+    "he": [
+      "סורק: כפתור \"תעודה\" מצלם צד קדמי ואחורי ומניח את שניהם בעמוד אחד; מראה \"לוח לבן\".",
+      "רשימת הקבצים: הצמדת קובץ לראש הרשימה, תגית (חשבונות, בית, עבודה, אישי) וסינון לפי תגית.",
+      "חיפוש בתוך הקבצים: מוצא מילה או מספר בקבצים שנפתחו לאחרונה, במכשיר בלבד."
+    ]
+  },
+  {
     "v": "0.9.1",
     "date": "2026-12-16",
     "en": [

@@ -2,6 +2,17 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.9.2
+
+_2026-12-16_
+
+- en: Scanner: an "ID card" button photographs the front and back and puts both on one page; a Whiteboard look.
+- en: Files list: pin a file to the top, give it a tag (Bills, Home, Work, Personal), filter by tag.
+- en: Search inside my files: finds a word or number in your recent files, on the device only.
+- he: סורק: כפתור "תעודה" מצלם צד קדמי ואחורי ומניח את שניהם בעמוד אחד; מראה "לוח לבן".
+- he: רשימת הקבצים: הצמדת קובץ לראש הרשימה, תגית (חשבונות, בית, עבודה, אישי) וסינון לפי תגית.
+- he: חיפוש בתוך הקבצים: מוצא מילה או מספר בקבצים שנפתחו לאחרונה, במכשיר בלבד.
+
 ## 0.9.1
 
 _2026-12-16_

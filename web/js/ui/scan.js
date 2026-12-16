@@ -18,7 +18,7 @@ import { ocrFlow } from './ocr.js';
 import { getScanAuto, setScanAuto } from '../store.js';
 const MAX_PAGES = 40, MAX_TOTAL = 150e6, NS = 'http://www.w3.org/2000/svg', PREVIEW = 1100, NONE = { page: null, src: null };
 /** Survives language switches and trips to other screens (memory only; nothing is stored on disk). */
-const S = { pages: [], i: 0, view: 'cam', tab: 'result', mode: 'auto', busy: false, card: false, retake: null, adjOpen: false, layout: { size: 'auto', orient: 'auto', fit: 'fit' } };
+const S = { pages: [], i: 0, view: 'cam', tab: 'result', mode: 'auto', busy: false, card: false, idMode: false, retake: null, adjOpen: false, layout: { size: 'auto', orient: 'auto', fit: 'fit' } };
 const WHOLE = () => [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }], ADJ = () => ({ bright: 0, contrast: 0, sharp: 1, shadows: true });
 /** What the Worker needs to render a page: its own corners/mode/turns/adjustments plus the shared page layout. */
 const optsOf = (p, max) => ({ corners: p.corners, found: p.found, mode: p.mode, turns: p.turns, max, ...p.adj, ...S.layout });
@@ -85,7 +85,7 @@ export async function importFiles(kind, files) {
   if (!files.length) return false; reset(); S.busy = true; let n = 0; try { n = await addFiles(files, kind === 'pics' ? { exact: true, mode: 'photo' } : {}); } finally { S.busy = false; }
   if (!n) return false; S.i = 0; S.view = 'edit'; if (kind === 'pics') S.layout = { size: 'a4', orient: 'auto', fit: 'fit' }; return true;
 }
-function reset() { for (const q of S.pages) { URL.revokeObjectURL(q.prevUrl); URL.revokeObjectURL(q.viewUrl); } S.pages = []; S.i = 0; S.retake = null; S.card = false; cache = NONE; S.layout = { size: 'auto', orient: 'auto', fit: 'fit' }; }
+function reset() { for (const q of S.pages) { URL.revokeObjectURL(q.prevUrl); URL.revokeObjectURL(q.viewUrl); } S.pages = []; S.i = 0; S.retake = null; S.card = false; S.idMode = false; cache = NONE; S.layout = { size: 'auto', orient: 'auto', fit: 'fit' }; }
 
 // ---------- live camera ----------
 function stopCam() { if (timer) clearTimeout(timer); timer = null; if (stream) stream.getTracks().forEach((x) => x.stop()); stream = null; }
@@ -96,13 +96,15 @@ function cam() {
   const done = h('button', { class: 'btn btn-primary', type: 'button', onclick: edit }), shoot = h('button', { class: 'shoot', type: 'button', 'aria-label': t('sc.shoot'), onclick: () => capture() }, icon('camera'));
   const refresh = () => { done.hidden = !S.pages.length; setChildren(done, icon('check'), h('span', null, t('sc.done', { n: S.pages.length }))); }; refresh();
   const auto = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(getScanAuto()), onclick: () => { setScanAuto(!getScanAuto()); auto.setAttribute('aria-pressed', String(getScanAuto())); } }, t('sc.auto'));
+  const idc = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.idMode), onclick: () => { S.idMode = !S.idMode; idc.setAttribute('aria-pressed', String(S.idMode)); status.textContent = S.idMode ? t('sc.idFront') : t('sc.search'); } }, icon('fSign'), t('sc.idMode'));
   const gallery = h('button', { class: 'btn btn-ghost', type: 'button', onclick: async () => { if (await addFiles(await pickFiles({ accept: 'application/pdf,image/*', multiple: true }))) edit(); } }, icon('image'), h('span', null, t('sc.gallery')));
-  setChildren(root, h('div', { class: 'scan-top' }, lead, auto), frame, status, h('div', { class: 'cam-bar' }, gallery, shoot, done));
+  setChildren(root, h('div', { class: 'scan-top' }, lead, auto, idc), frame, status, h('div', { class: 'cam-bar' }, gallery, shoot, done));
   async function capture() {
     if (S.busy || !stream || !video.videoWidth) return; const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight; c.getContext('2d').drawImage(video, 0, 0);
     const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92)); c.width = c.height = 1; if (!blob) return;
     buzz('tap'); shoot.disabled = true; status.textContent = t('sc.working'); frame.classList.add('flash'); setTimeout(() => frame.classList.remove('flash'), 180);
     const re = S.retake != null, ok = await addBlob(blob); if (!alive || S.view !== 'cam') return; if (ok && re) { edit(); return; } shoot.disabled = false; refresh();
+    if (ok && S.idMode) { if (S.pages.length === 1) { status.textContent = t('sc.idBack'); announce(status.textContent); buzz('ok'); return; } if (S.pages.length >= 2) { S.card = true; S.idMode = false; edit(); return; } }
     status.textContent = ok ? t('sc.page', { n: S.pages.length, m: S.pages.length }) : t('sc.search'); if (ok) { buzz('ok'); announce(status.textContent); }
   }
   watch(video, frame, poly, status, capture).catch(() => {

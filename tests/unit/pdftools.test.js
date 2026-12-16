@@ -93,3 +93,13 @@ test('writer themes: only headings change, hand-set colours are kept', () => {
   const out = applyTheme(blocks, 'blue'); assert.equal(out[0].runs[0].color, '#1b3fa0'); assert.equal(out[0].runs[1].color, '#ff0000'); assert.equal(out[1], blocks[1]);
   assert.equal(applyTheme(blocks, 'big')[0].size, 27.5); assert.equal(applyTheme(blocks, 'classic'), blocks);
 });
+
+import { view, snippet, matchPages } from '../../web/js/recentmeta.js';
+import { evict } from '../../web/js/recent.js';
+test('recent files: pinned first, tag filter, snippets, pinned survive trimming', () => {
+  const l = [{ id: 'a', at: 3, size: 1 }, { id: 'b', at: 2, size: 1 }, { id: 'c', at: 1, size: 1 }];
+  assert.deepEqual(view(l, { c: { pin: true } }).map((e) => e.id), ['c', 'a', 'b']); assert.deepEqual(view(l, { b: { tag: 'bills' } }, 'bills').map((e) => e.id), ['b']);
+  assert.ok(snippet('Electricity bill for March 2024, total 312', 'march').includes('March')); assert.equal(snippet('abc', 'zzz'), '');
+  assert.deepEqual(matchPages(['x', 'the total here', 'total again'], 'total').map((m) => m.page), [2, 3]);
+  assert.deepEqual(evict(l, 2, 1e9, new Set(['c'])), ['b']);
+});
