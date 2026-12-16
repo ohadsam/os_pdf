@@ -5,7 +5,7 @@ import { readDocx, textToBlocks } from './docx.js';
 import { readDoc } from './doc.js';
 import { readXlsx } from './xlsx.js';
 import { readXls } from './xls.js';
-import { parseCsv } from './csv.js';
+import { parseCsv, addTotals } from './csv.js';
 import { htmlToBlocks } from './html.js';
 import { parseMd } from './markdown.js';
 import { readPptx } from './pptx.js';
@@ -32,7 +32,8 @@ export async function unzip(bytes) {
 }
 const decodeText = (b) => { try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { return new TextDecoder('windows-1255').decode(b); } };
 /** @param {{name:string, bytes:Uint8Array}[]} files  @returns {Promise<{bytes:Uint8Array, name:string, kind:string}>} several images are merged into one PDF */
-export async function convertToPdf(files) {
+export async function convertToPdf(files, { totals = false, label = 'Total' } = {}) {
+  const sheets2 = (sh) => sheetsToPdf(totals ? sh.map((x) => ({ ...x, rows: addTotals(x.rows, label) })) : sh);
   if (!files.length) throw new Error('unsupported');
   for (const f of files) if (f.bytes.length > MAX_IN) throw new Error('too-big');
   const kinds = files.map((f) => detectKind(f.name, f.bytes));
@@ -43,11 +44,11 @@ export async function convertToPdf(files) {
   const f = files[0]; let kind = kinds[0]; if (!kind) throw new Error('unsupported');
   const name = `${baseName(f.name)}.pdf`;
   try {
-    if (kind === 'docx' || kind === 'xlsx' || kind === 'pptx') { const z = await unzip(f.bytes); if (z['ppt/presentation.xml']) return { bytes: await slidesToPdf(readPptx(z)), name, kind: 'pptx' }; kind = z['word/document.xml'] ? 'docx' : z['xl/workbook.xml'] ? 'xlsx' : null; if (!kind) throw new Error('unsupported'); return { bytes: kind === 'docx' ? await blocksToPdf(readDocx(z)) : await sheetsToPdf(need(readXlsx(z))), name, kind }; }
+    if (kind === 'docx' || kind === 'xlsx' || kind === 'pptx') { const z = await unzip(f.bytes); if (z['ppt/presentation.xml']) return { bytes: await slidesToPdf(readPptx(z)), name, kind: 'pptx' }; kind = z['word/document.xml'] ? 'docx' : z['xl/workbook.xml'] ? 'xlsx' : null; if (!kind) throw new Error('unsupported'); return { bytes: kind === 'docx' ? await blocksToPdf(readDocx(z)) : await sheets2(need(readXlsx(z))), name, kind }; }
     if (kind === 'ppt') return { bytes: await slidesToPdf(readPpt(f.bytes)), name, kind };
     if (kind === 'doc') return { bytes: await blocksToPdf(textToBlocks(readDoc(f.bytes))), name, kind };
-    if (kind === 'xls') return { bytes: await sheetsToPdf(need(readXls(f.bytes))), name, kind };
-    if (kind === 'csv') return { bytes: await sheetsToPdf(need([{ name: baseName(f.name), rows: parseCsv(decodeText(f.bytes)) }])), name, kind };
+    if (kind === 'xls') return { bytes: await sheets2(need(readXls(f.bytes))), name, kind };
+    if (kind === 'csv') return { bytes: await sheets2(need([{ name: baseName(f.name), rows: parseCsv(decodeText(f.bytes)) }])), name, kind };
     if (kind === 'html') { const blocks = htmlToBlocks(decodeText(f.bytes).replace(/^\ufeff/, '')); if (!blocks.length) throw new Error('broken'); return { bytes: await blocksToPdf(blocks), name, kind }; }
     if (kind === 'md') { const blocks = parseMd(decodeText(f.bytes).replace(/^\ufeff/, '')); if (!blocks.length) throw new Error('broken'); return { bytes: await blocksToPdf(blocks), name, kind }; }
     if (kind === 'txt') return { bytes: await blocksToPdf(textToBlocks(decodeText(f.bytes).split(/\r?\n/))), name, kind };

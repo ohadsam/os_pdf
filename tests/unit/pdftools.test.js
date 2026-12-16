@@ -113,3 +113,13 @@ test('writer helpers: counts, contents, numbering, restore points, template toke
   let p = addPoint([], 'a', 1); p = addPoint(p, 'a', 2); assert.equal(p.length, 1); for (let i = 0; i < 9; i++) p = addPoint(p, `v${i}`, i + 3); assert.equal(p.length, 5); assert.equal(p[0].text, 'v8');
   assert.equal(fillTokens('Hi {{name}} {{id}}', { name: 'Dan' }), 'Hi Dan ____');
 });
+
+import { addTotals } from '../../web/js/convert/csv.js';
+import { slideshowPres } from '../../web/js/convert/slideshow.js';
+test('totals row and slideshow layout', () => {
+  assert.deepEqual(addTotals([['Item', 'Qty', 'Price'], ['a', '2', '1,000.50'], ['b', '3', '5']]).at(-1), ['Total', '5', '1005.50']);
+  assert.equal(addTotals([['a', 'b'], ['x', 'y'], ['z', 'w']]).length, 3); assert.equal(addTotals([['a'], ['1']]).length, 2);
+  const p = slideshowPres([{ data: new Uint8Array(1), mime: 'image/png', w: 2000, h: 1000, caption: 'Hi' }, { data: new Uint8Array(1), mime: 'image/jpeg', w: 100, h: 400, caption: '' }]);
+  assert.equal(p.slides.length, 2); assert.equal(p.slides[0].shapes.length, 2); assert.equal(p.slides[1].shapes.length, 1);
+  for (const sl of p.slides) { const im = sl.shapes[0]; assert.ok(im.x >= 0 && im.y >= 0 && im.x + im.w <= p.w && im.y + im.h <= p.h); }
+});

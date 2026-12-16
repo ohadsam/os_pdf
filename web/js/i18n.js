@@ -108,6 +108,8 @@ const he = {
   'w.stats': '{n} מילים · כ-{m} דק\' קריאה', 'w.contents': 'תוכן עניינים', 'w.numHeads': 'מספור כותרות', 'w.noHeads': 'אין כותרות במסמך (שורות שמתחילות ב-#).', 'w.points': 'נקודות שחזור', 'w.pointsHint': 'כל פתיחה של הרשימה שומרת את המצב הנוכחי. נשמרות 5 האחרונות.', 'w.noPoints': 'עוד אין נקודות שחזור.', 'w.restored': 'הטקסט שוחזר.',
   's.wtpl': 'תבניות מסמך', 's.wtpl.h': 'הצעת מחיר, התפטרות, סיכום פגישה, כתב ויתור ועוד, עם הפרטים שלכם', 's.wtoc': 'תוכן עניינים ונקודות שחזור', 's.wtoc.h': 'תוכן עניינים, מספור כותרות וספירת מילים בכתיבה',
   'e.allPages': 'על כל העמודים', 'e.onePage': 'יש רק עמוד אחד.', 'e.repeated': 'הועתק ל-{n} עמודים.', 'e.stamp': 'תאריך ושעה', 'e.initials': 'ראשי תיבות', 'e.noName': 'שמרו קודם שם בעמוד התבניות.', 's.multisign': 'חתימה על כל העמודים', 's.multisign.h': 'העתקת חתימה או ראשי תיבות לכל עמוד', 's.tstamp': 'חותמת תאריך ושעה', 's.tstamp.h': 'מוסיף תאריך ושעה לעמוד',
+  'c.totals': 'להוסיף שורת סיכום לטבלאות', 'c.totalsHint': 'עמודות של מספרים מסוכמות בשורה אחרונה (אקסל ו-CSV).', 'c.totalWord': 'סה"כ',
+  'ss.title': 'מצגת מתמונות', 'ss.hint': '{n} תמונות. אפשר לכתוב כיתוב מתחת לכל אחת.', 'ss.caption': 'כיתוב לתמונה {n}', 'ss.make': 'יצירת מצגת PDF', 'ss.making': 'יוצר מצגת...', 's.slideshow': 'מצגת מתמונות', 's.slideshow.h': 'תמונה בכל שקופית, עם כיתוב', 's.totals': 'שורת סיכום לטבלה', 's.totals.h': 'סוכם עמודות מספרים באקסל או CSV',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -217,6 +219,8 @@ const en = {
   'w.stats': '{n} words · about {m} min to read', 'w.contents': 'Contents', 'w.numHeads': 'Number headings', 'w.noHeads': 'No headings yet (lines that start with #).', 'w.points': 'Restore points', 'w.pointsHint': 'Opening this list keeps the current text. The last 5 are kept.', 'w.noPoints': 'No restore points yet.', 'w.restored': 'Text restored.',
   's.wtpl': 'Document templates', 's.wtpl.h': 'Quote, resignation, meeting notes, waiver and more, with your details', 's.wtoc': 'Contents and restore points', 's.wtoc.h': 'Contents, numbered headings and word count in the writer',
   'e.allPages': 'On every page', 'e.onePage': 'There is only one page.', 'e.repeated': 'Copied to {n} pages.', 'e.stamp': 'Date and time', 'e.initials': 'Initials', 'e.noName': 'Save your name on the Templates page first.', 's.multisign': 'Sign every page', 's.multisign.h': 'Copy a signature or initials to every page', 's.tstamp': 'Date and time stamp', 's.tstamp.h': 'Adds the date and time to the page',
+  'c.totals': 'Add a totals row to tables', 'c.totalsHint': 'Number columns are summed in a last row (Excel and CSV).', 'c.totalWord': 'Total',
+  'ss.title': 'Pictures to a slideshow', 'ss.hint': '{n} pictures. You can type a caption under each.', 'ss.caption': 'Caption for picture {n}', 'ss.make': 'Make the slideshow PDF', 'ss.making': 'Making the slideshow...', 's.slideshow': 'Pictures to a slideshow', 's.slideshow.h': 'One picture per slide, with captions', 's.totals': 'Totals row for a table', 's.totals.h': 'Sums number columns in Excel or CSV',
 };
 export const STRINGS = { he, en };
 let lang = getLang();

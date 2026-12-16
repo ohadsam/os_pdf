@@ -1,5 +1,17 @@
 [
   {
+    "v": "0.9.5",
+    "date": "2026-12-16",
+    "en": [
+      "Convert: pictures to a slideshow PDF with a caption under each picture.",
+      "Convert: Excel and CSV files can get a totals row for number columns."
+    ],
+    "he": [
+      "המרה: תמונות למצגת PDF עם כיתוב מתחת לכל תמונה.",
+      "המרה: אפשר להוסיף לקובצי אקסל ו-CSV שורת סיכום לעמודות מספרים."
+    ]
+  },
+  {
     "v": "0.9.4",
     "date": "2026-12-16",
     "en": [

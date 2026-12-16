@@ -2,6 +2,15 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.9.5
+
+_2026-12-16_
+
+- en: Convert: pictures to a slideshow PDF with a caption under each picture.
+- en: Convert: Excel and CSV files can get a totals row for number columns.
+- he: המרה: תמונות למצגת PDF עם כיתוב מתחת לכל תמונה.
+- he: המרה: אפשר להוסיף לקובצי אקסל ו-CSV שורת סיכום לעמודות מספרים.
+
 ## 0.9.4
 
 _2026-12-16_

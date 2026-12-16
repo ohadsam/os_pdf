@@ -1,5 +1,5 @@
 // Offline-first service worker. VERSION equals version.json (scripts/bump-version.mjs + a unit test enforce it); SHELL is written by scripts/update-shell.mjs.
-const VERSION = '0.9.4';
+const VERSION = '0.9.5';
 const CACHE = `pdfos-${VERSION}`;
 // SHELL:begin
 const SHELL = [
@@ -59,6 +59,7 @@ const SHELL = [
   'js/convert/scanRunner.js',
   'js/convert/scanimg.js',
   'js/convert/sheet.js',
+  'js/convert/slideshow.js',
   'js/convert/themes.js',
   'js/convert/toPdf.js',
   'js/convert/xls.js',
@@ -143,6 +144,7 @@ const SHELL = [
   'js/ui/sheet.js',
   'js/ui/sidebar.js',
   'js/ui/signpad.js',
+  'js/ui/slideshow.js',
   'js/ui/templates.js',
   'js/ui/tour.js',
   'js/ui/updateUi.js',

@@ -13,12 +13,13 @@ const E = { unsupported: 'err.unsupported', 'too-big': 'err.tooBig', encrypted: 
 export function convertPage(main) {
   const toPdf = async () => {
     const files = await pickFiles({ accept: ACCEPT, multiple: true }); if (!files.length) return;
-    try { const read = await Promise.all(files.map(readFile)); await run(t('c.converting'), async () => ({ ...(await convertToPdf(read)), mime: 'application/pdf' }), true); } catch (e) { toast(t(E[e.message] || 'err.convert')); }
+    try { const read = await Promise.all(files.map(readFile)); await run(t('c.converting'), async () => ({ ...(await convertToPdf(read, { totals: !!document.getElementById('c-totals')?.checked, label: t('c.totalWord') })), mime: 'application/pdf' }), true); } catch (e) { toast(t(E[e.message] || 'err.convert')); }
   };
   const fromPdf = async (fn) => { if (!cur.pdf) { const [f] = await pickFiles({ accept: '.pdf,application/pdf' }); if (!f) return; await openAny(f); if (!cur.pdf) return; } await run(t('v.making'), fn); };
   setChildren(main, h('section', { class: 'page' }, h('h1', null, t('c.title')), art('converting', 'art-sm'), h('p', { class: 'lead' }, t('c.lead')),
     h('div', { class: 'card' }, h('h2', null, t('c.toPdf')), h('p', { class: 'muted' }, t('c.toPdfHint')), h('div', { class: 'seg', 'aria-label': t('c.types') }, ...['Word', 'PNG / JPG', 'Excel', 'CSV', 'TXT'].map((x) => h('span', { class: 'chip' }, x))),
-      h('button', { class: 'btn btn-primary', type: 'button', onclick: toPdf }, icon('open'), t('c.choose'))),
+      h('label', { class: 'row', for: 'c-totals' }, h('input', { type: 'checkbox', id: 'c-totals' }), t('c.totals')), h('p', { class: 'muted' }, t('c.totalsHint')),
+      h('button', { class: 'btn btn-primary', type: 'button', onclick: toPdf }, icon('open'), t('c.choose')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: async () => (await import('./slideshow.js')).slideshowFlow() }, icon('image'), t('ss.title'))),
     h('div', { class: 'card' }, h('h2', null, t('c.fromPdf')), h('p', { class: 'muted' }, cur.pdf ? t('c.fromCurrent', { name: cur.name }) : t('c.fromPick')),
       h('div', { class: 'list' },
         row('image', t('v.toPng'), t('v.toPngHint'), () => fromPdf((p) => pdfToImages(cur.pdf, cur.name, 'image/png', p))), row('image', t('v.toJpg'), t('v.toJpgHint'), () => fromPdf((p) => pdfToImages(cur.pdf, cur.name, 'image/jpeg', p))),

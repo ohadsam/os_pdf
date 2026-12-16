@@ -30,6 +30,8 @@ export const FEATURES = [
   { id: 'wtoc', ic: 'toc', to: '/write', kw: 'תוכן עניינים מספור כותרות ספירת מילים נקודת שחזור table of contents number headings word count restore point' },
   { id: 'multisign', ic: 'fSign', to: '/edit', doc: true, kw: 'חתימה על כל העמודים ראשי תיבות כל עמוד sign every page initials all pages' },
   { id: 'tstamp', ic: 'calendar', to: '/edit', doc: true, kw: 'חותמת תאריך ושעה תאריך date time stamp timestamp' },
+  { id: 'slideshow', ic: 'image', to: '/convert', act: 'slideshow', kw: 'מצגת מתמונות מצגת שקופיות כתוביות תמונות ל-pdf slideshow slides pictures captions photos to pdf' },
+  { id: 'totals', ic: 'fConv', to: '/convert', kw: 'שורת סיכום סכום טבלה אקסל csv totals row sum table excel' },
   { id: 'redact', ic: 'shield', to: '/edit', doc: true, kw: 'השחרה הסתרה מידע רגיש צנזור redact black out hide sensitive censor' },
   { id: 'scan', ic: 'scan', to: '/scan', kw: 'סריקה סורק מצלמה צילום מסמך נייר יישור צללים סורק מסמכים scan scanner camera photo paper document straighten shadow png' },
   { id: 'polish', ic: 'sparkle', to: '/', kw: 'שיפור מסמך חידוד ליטוש צבעים חיתוך התאמה לעמוד גודל עמוד polish enhance sharpen crop colours colors fit page size a4 letter' },
