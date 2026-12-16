@@ -67,3 +67,4 @@
 ## New in 0.8.1
 - **What do you want to do?** (Home): pick a goal in plain words; the right tool opens.
 - **Clean blank and repeated pages** (More), **Repair a file** (also offered when a file will not open), **A copy without the password** (for a file you opened with a password), **Many files at once** (ZIP).
+51. **Suggest a file name / Table to Excel.** File -> More -> **Suggest a file name** shows what kind of document it is and up to 3 names; tap one to save a copy. **Table to Excel (CSV)** saves the table rows as a CSV that Excel opens. For a scan you are asked first, then the text is read on your device.

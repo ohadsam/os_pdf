@@ -2,6 +2,15 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.8.2
+
+_2026-12-16_
+
+- en: Suggest a file name: pdfOS recognises the kind of document (invoice, receipt, contract...) and offers up to 3 names.
+- en: Table to Excel: rows and columns of a table in the file (also from a scan, after you agree) as a CSV file that Excel opens.
+- he: שם מוצע לקובץ: pdfOS מזהה איזה מסמך זה (חשבונית, קבלה, חוזה...) ומציע עד 3 שמות.
+- he: טבלה לאקסל: שורות ועמודות של טבלה בקובץ (גם מסריקה, אחרי אישור) לקובץ CSV שנפתח באקסל.
+
 ## 0.8.1
 
 _2026-12-16_

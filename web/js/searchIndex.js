@@ -13,6 +13,8 @@ export const FEATURES = [
   { id: 'repair', ic: 'shield', to: '/', act: 'repair', kw: 'תיקון קובץ פגום שבור לא נפתח אחזור corrupt broken damaged repair fix recover will not open' },
   { id: 'unlock', ic: 'lock', to: '/view', doc: true, kw: 'הסרת סיסמה עותק ללא סיסמה פתוח קובץ מוגן remove password unprotected copy unlock protected' },
   { id: 'batch', ic: 'copy', to: '/', act: 'batch', kw: 'כמה קבצים בבת אחת אצווה חבילה מספור הסרת פרטים אישיים batch many files at once bulk zip' },
+  { id: 'sugname', ic: 'file', to: '/view', doc: true, act: 'sugname', kw: 'שם לקובץ שם מוצע סוג מסמך חשבונית קבלה תעודה חוזה suggest file name document type invoice receipt contract rename' },
+  { id: 'table', ic: 'convert', to: '/view', doc: true, act: 'table', kw: 'טבלה לאקסל csv חילוץ טבלה שורות עמודות table to excel csv extract rows columns spreadsheet' },
   { id: 'shrink', ic: 'download', to: '/view', doc: true, kw: 'דחיסה קובץ קטן יותר הקטנה חיסכון compress smaller file size reduce shrink' },
   { id: 'mark', ic: 'edit', to: '/edit', doc: true, kw: 'סימון מרקר קו תחתון קו חוצה עט ציור הדגשה highlight underline strike pen draw mark annotate' },
   { id: 'redact', ic: 'shield', to: '/edit', doc: true, kw: 'השחרה הסתרה מידע רגיש צנזור redact black out hide sensitive censor' },

@@ -1,5 +1,17 @@
 [
   {
+    "v": "0.8.2",
+    "date": "2026-12-16",
+    "en": [
+      "Suggest a file name: pdfOS recognises the kind of document (invoice, receipt, contract...) and offers up to 3 names.",
+      "Table to Excel: rows and columns of a table in the file (also from a scan, after you agree) as a CSV file that Excel opens."
+    ],
+    "he": [
+      "שם מוצע לקובץ: pdfOS מזהה איזה מסמך זה (חשבונית, קבלה, חוזה...) ומציע עד 3 שמות.",
+      "טבלה לאקסל: שורות ועמודות של טבלה בקובץ (גם מסריקה, אחרי אישור) לקובץ CSV שנפתח באקסל."
+    ]
+  },
+  {
     "v": "0.8.1",
     "date": "2026-12-16",
     "en": [

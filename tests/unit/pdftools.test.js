@@ -67,3 +67,16 @@ test('repair: a lost file ending is rebuilt from the catalog found by scanning',
   const cut = enc('%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R >>\nendobj\n'), fixed = new TextDecoder().decode(withTrailer(cut));
   assert.match(fixed, /trailer\n<< \/Size 4 \/Root 1 0 R >>/); assert.equal(withTrailer(enc('%PDF-1.4\n1 0 obj\n<< /Type /Pages >>\nendobj\n')), null);
 });
+
+import { wordsToTable, toCsv } from '../../web/js/pdf/tables.js';
+import { docInfo } from '../../web/js/pdf/docname.js';
+test('tables: words to rows and a safe CSV', () => {
+  const w = (text, x, y) => ({ text, x0: x, x1: x + 30, y0: y, y1: y + 10 });
+  const rows = wordsToTable([w('Name', 0, 0), w('Qty', 100, 0), w('Apple', 0, 20), w('3', 100, 20), w('Pear', 0, 40), w('=2', 100, 40)]);
+  assert.deepEqual(rows[0], ['Name', 'Qty']); assert.equal(rows[1][0], 'Apple');
+  const csv = toCsv([['a,b', '=1+1']]); assert.ok(csv.includes('"a,b"')); assert.ok(csv.includes("'=1+1"));
+  assert.equal(wordsToTable([w('one', 0, 0)]), null);
+});
+test('docname: kind and names', () => {
+  const i = docInfo('Invoice\nTotal due 100\n12/03/2024', 'en'); assert.equal(i.kind, 'invoice'); assert.ok(i.names.length >= 1 && i.names.length <= 3);
+});

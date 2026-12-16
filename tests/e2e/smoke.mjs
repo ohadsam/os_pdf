@@ -542,6 +542,13 @@ await step('find and replace in the file: a word changes everywhere, result open
   const txt = await p.evaluate(async (arr) => { const { openPdf, textItems } = await import('./js/pdf/engine.js'); const d = await openPdf(new Uint8Array(arr)); return (await textItems(d)).map((i) => i.str).join(' '); }, [...f.bytes]); if (!/Annual/.test(txt)) throw new Error(`no replacement in ${txt.slice(0, 200)}`);
   await p.keyboard.press('Escape'); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Page numbers/ }).click(); await p.locator('#st-fmt').selectOption('bates'); await p.locator('#st-prefix').fill('AB-'); await p.getByRole('button', { name: 'DRAFT' }).click(); if ((await p.locator('#st-wm').inputValue()) !== 'DRAFT') throw new Error('stamp preset'); await axe(p, 'stamp sheet'); await p.context().close();
 });
+await step('reading the file: table to CSV and a suggested file name (text PDF, no OCR)', async () => {
+  const p = await newPage({ lang: 'en', width: 900 }); await openPdf(p, 'sample.pdf'); await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Table to Excel/ }).click();
+  await p.getByRole('button', { name: 'Download' }).waitFor({ timeout: 30000 }); const f = await download(p, p.getByRole('button', { name: 'Download' })); const csv = new TextDecoder().decode(f.bytes);
+  if (!/Name,Qty,Price/.test(csv) || !/Apple,3,4\.50/.test(csv)) throw new Error(csv.slice(0, 300)); await p.keyboard.press('Escape');
+  await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Suggest a file name/ }).click(); await p.getByText('Pick a name').waitFor(); await axe(p, 'name sheet');
+  const names = await p.locator('.sheet .item b').allInnerTexts(); if (!names.length || !names.some((n) => /Quarterly/i.test(n))) throw new Error(names.join('|')); await p.close();
+});
 await step('goals: "What do you want to do?" opens tools; clean blank/repeated pages; repair a damaged file; many files at once -> ZIP; protected file -> copy without the password', async () => {
   const lib = await import('../../web/vendor/pdf-lib.esm.min.js'), dir = mkdtempSync(join(tmpdir(), 'pdfos-b-'));
   const mk = async (name, drawn) => { const d = await lib.PDFDocument.create(), f = await d.embedFont(lib.StandardFonts.Helvetica); for (const txt of drawn) { const pg = d.addPage([300, 400]); if (txt) { pg.drawRectangle({ x: 30, y: 60 + (txt.charCodeAt(0) - 65) * 70, width: 80 + (txt.charCodeAt(0) - 65) * 60, height: 50, color: lib.rgb(0, 0, 0) }); pg.drawText(txt, { x: 40, y: 150, size: 30, font: f }); } } const path = join(dir, name); writeFileSync(path, await d.save({ useObjectStreams: false })); return path; };
