@@ -1,5 +1,15 @@
 [
   {
+    "v": "0.9.1",
+    "date": "2026-12-16",
+    "en": [
+      "The tool bar of a selected item now floats right next to it and shows only the tools that fit (text, picture, mark); lines can be made thicker or thinner."
+    ],
+    "he": [
+      "סרגל הכלים של פריט שנבחר צף עכשיו לידו ומציג רק את הכלים המתאימים (טקסט, תמונה, סימון); אפשר להעבות או לדקק קווים."
+    ]
+  },
+  {
     "v": "0.9.0",
     "date": "2026-12-16",
     "en": [

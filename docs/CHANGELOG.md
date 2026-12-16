@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.9.1
+
+_2026-12-16_
+
+- en: The tool bar of a selected item now floats right next to it and shows only the tools that fit (text, picture, mark); lines can be made thicker or thinner.
+- he: סרגל הכלים של פריט שנבחר צף עכשיו לידו ומציג רק את הכלים המתאימים (טקסט, תמונה, סימון); אפשר להעבות או לדקק קווים.
+
 ## 0.9.0
 
 _2026-12-16_

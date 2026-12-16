@@ -102,6 +102,7 @@ const he = {
   'hp.openGuide': 'למדריך המלא', 'hp.guide': 'זה המדריך המלא: אפשר לדפדף בו או לחפש נושא.',
   'pv.title': 'תצוגה מקדימה', 'pv.page': 'עמוד {n} מתוך {m}', 'pv.none': 'אי אפשר להציג תצוגה מקדימה לקובץ הזה.',
   's.reorder': 'שינוי סדר עמודים', 's.reorder.h': 'גוררים עמודים בלוח הצד ויוצרים קובץ חדש', 's.sigphoto': 'חתימה מתמונה', 's.sigphoto.h': 'מצלמים חתימה על נייר והרקע נעלם', 's.simple': 'מצב פשוט', 's.simple.h': '4 כפתורים גדולים במסך הבית', 's.theme': 'עיצוב כותרות', 's.theme.h': 'צבע וגודל לכותרות במסמך הכתיבה',
+  'e.thicker': 'קו עבה יותר', 'e.thinner': 'קו דק יותר',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -205,6 +206,7 @@ const en = {
   'hp.openGuide': 'Open the full guide', 'hp.guide': 'This is the full guide: browse it or look up a topic.',
   'pv.title': 'Preview', 'pv.page': 'Page {n} of {m}', 'pv.none': 'No preview for this file.',
   's.reorder': 'Reorder pages', 's.reorder.h': 'Drag pages in the side panel and make a new file', 's.sigphoto': 'Signature from a photo', 's.sigphoto.h': 'Photograph a signature and the paper disappears', 's.simple': 'Simple mode', 's.simple.h': 'Four big buttons on the home screen', 's.theme': 'Heading theme', 's.theme.h': 'Colour and size for headings in the writer',
+  'e.thicker': 'Thicker', 'e.thinner': 'Thinner',
 };
 export const STRINGS = { he, en };
 let lang = getLang();

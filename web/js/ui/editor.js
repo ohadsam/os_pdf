@@ -56,6 +56,7 @@ export async function editorPage(main) {
   const key = (e) => { if ((e.ctrlKey || e.metaKey) && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) { const k = e.key.toLowerCase(); if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; } if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); return; } }
     if (!sel || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const it = item(sel), d = e.shiftKey ? 0.02 : 0.005;
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); } else if (e.key.startsWith('Arrow')) { e.preventDefault(); snap(); it.x = clamp(it.x + (e.key === 'ArrowRight' ? d : e.key === 'ArrowLeft' ? -d : 0)); it.y = clamp(it.y + (e.key === 'ArrowDown' ? d : e.key === 'ArrowUp' ? -d : 0)); place(it); } };
+  const reflow = () => floatBar(); host.addEventListener('scroll', reflow, { passive: true }); addEventListener('scroll', reflow, { passive: true }); addEventListener('resize', reflow); cleanup.push(() => { removeEventListener('scroll', reflow); removeEventListener('resize', reflow); });
   document.addEventListener('keydown', key); cleanup.push(() => document.removeEventListener('keydown', key));
   const paste = (e) => { if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const f = [...(e.clipboardData?.files || [])].find((x) => IMG_OK.test(x.type)); if (f) { e.preventDefault(); addPasted(f); } }; document.addEventListener('paste', paste); cleanup.push(() => document.removeEventListener('paste', paste));
 }
@@ -76,6 +77,7 @@ function draw(it) {
 function place(it) {
   const el = els.get(it.id); if (!el) return; const s = sizeOf(it.page);
   el.style.left = `${it.x * 100}%`; el.style.top = `${it.y * 100}%`; el.classList.toggle('sel', sel === it.id);
+  if (sel === it.id) requestAnimationFrame(floatBar);
   if (it.kind === 'mark') { renderMark(el, it); return; }
   if (it.kind === 'text') {
     const tx = el.querySelector('.tx') || el.insertBefore(h('div', { class: 'tx' }), el.firstChild);
@@ -84,14 +86,21 @@ function place(it) {
     el.setAttribute('aria-label', `${t('e.text')}: ${it.text}`);
   } else { el.style.width = `${it.w * 100}%`; if (!el.querySelector('img')) el.prepend(h('img', { src: it.src, alt: t('e.image') })); }
 }
+/** Puts the selected item's tool bar right next to the item (above it, or below when there is no room) so the tools are where the finger is. */
+function floatBar() {
+  if (!bar || !bar.classList.contains('float') || !sel) return; const el = els.get(sel); if (!el) return; const r = el.getBoundingClientRect(), bw = bar.offsetWidth, bh = bar.offsetHeight, vw = innerWidth, vh = innerHeight, top0 = document.querySelector('.toolbar')?.getBoundingClientRect().bottom || 0;
+  let y = r.top - bh - 8; if (y < top0 + 4) y = r.bottom + 8; if (y + bh > vh - 4) y = Math.max(top0 + 4, vh - bh - 8); const x = Math.min(Math.max(8, r.left + r.width / 2 - bw / 2), Math.max(8, vw - bw - 8));
+  bar.style.top = `${Math.round(y)}px`; bar.style.left = `${Math.round(x)}px`;
+}
 function select(id, formatting = false) {
   sel = id; els.forEach((el, k) => { el.classList.toggle('sel', k === id); el.querySelector('.grip')?.remove(); }); bar?.remove(); bar = null; if (!id) return;
   const it = item(id), b = (ic, label, fn) => h('button', { class: 'tb', type: 'button', onclick: fn, 'aria-label': label }, icon(ic), h('span', null, label)), txt = it.kind === 'text', mk = it.kind === 'mark';
   if (!mk) addGrip(it, els.get(id));
   bar = formatting ? formatPanel(it, (patch) => { snap(); Object.assign(it, patch); place(it); }, () => select(id))
     : h('div', { class: 'itbar', role: 'toolbar', 'aria-label': t('e.selected') }, txt && b('edit', t('e.editText'), editText), txt && b('style', t('e.format'), () => select(id, true)), !txt && !mk && b('minus', t('e.smaller'), () => resize(-1)), !txt && !mk && b('plus', t('e.bigger'), () => resize(1)),
+      mk && it.sw && b('plus', t('e.thicker'), () => { snap(); it.sw = Math.min(12, (it.sw || 1.8) * 1.5); place(it); }), mk && it.sw && b('minus', t('e.thinner'), () => { snap(); it.sw = Math.max(0.8, (it.sw || 1.8) / 1.5); place(it); }),
       b('file', t('e.copy'), copy), !mk && b('bookmark', t('e.saveTpl'), saveTemplate), b('trash', t('e.delete'), remove), b('check', t('e.done'), () => select(null)));
-  $('#app').append(bar);
+  $('#app').append(bar); if (!formatting) { bar.classList.add('float'); floatBar(); }
 }
 /** "Edit original text": every line of text on the pages becomes tappable; a tap opens its text for changing. The change is a patch in the page's own colours with the new text on it. */
 function toggleOrig() {
