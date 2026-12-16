@@ -21,7 +21,7 @@ export async function renderPage(doc, n, canvas, cssWidth, dpr = Math.min(device
   const page = await doc.getPage(n), v1 = page.getViewport({ scale: 1 });
   let scale = (cssWidth / v1.width) * dpr; const px = v1.width * v1.height * scale * scale; if (px > MAX_PIXELS) scale *= Math.sqrt(MAX_PIXELS / px);
   const vp = page.getViewport({ scale });
-  canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+  canvas.setAttribute('dir', 'ltr'); canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height); // a canvas inherits the page direction (RTL) and pdf.js glyph placement then drifts
   const task = page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport: vp, background: '#ffffff', annotationMode: 1 });
   await task.promise; page.cleanup();
   return { w: v1.width, h: v1.height, rotate: page.rotate };

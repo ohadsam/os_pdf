@@ -532,5 +532,8 @@ await step('writer tools: find and replace, case, special characters, today\'s d
   await ta.press('End'); await tool('Special characters'); await p.getByRole('button', { name: '€', exact: true }).click(); if (!(await ta.inputValue()).endsWith('€')) throw new Error('symbol');
   await tool('Insert today\'s date'); if (!/\d{2}\/\d{2}\/\d{4}$/.test(await ta.inputValue())) throw new Error(`date ${await ta.inputValue()}`); await p.context().close();
 });
+await step('viewer: page canvases are left-to-right even in the Hebrew (RTL) app, so Hebrew glyphs are placed right', async () => {
+  const p = await newPage({ lang: 'he' }); await openPdf(p); const bad = await p.evaluate(() => [...document.querySelectorAll('#pages canvas')].filter((c) => getComputedStyle(c).direction !== 'ltr').length); if (bad) throw new Error(`${bad} canvases inherit RTL`); await p.context().close();
+});
 await browser.close(); srv.close();
 console.log(`\n${ran - fails}/${ran} e2e steps passed`); if (fails) process.exit(1);

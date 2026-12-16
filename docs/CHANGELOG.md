@@ -2,6 +2,15 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.7.3
+
+_2026-12-16_
+
+- en: Fixed Hebrew text in PDFs showing with scrambled, overlapping letters in the viewer (the page picture inherited the right-to-left direction).
+- en: PowerPoint text boxes no longer get an invented bullet.
+- he: תוקן טקסט בעברית ב-PDF שהוצג עם אותיות מבולבלות וחופפות בצפיין (תמונת העמוד ירשה את כיוון הימין-לשמאל).
+- he: תיבות טקסט במצגות PowerPoint כבר לא מקבלות תבליט שלא היה שם.
+
 ## 0.7.2
 
 _2026-12-16_

@@ -49,3 +49,4 @@
 45. (2026-12-16) Expand/collapse for the crowded document toolbar. **done (0.7.1)**: `foldable()` in `ui/dropdown.js`, used by viewer, editor and organiser.
 46. (2026-12-16) More formatting abilities and tools in the toolbars. **done (0.7.1)**: writer Tools menu (find/replace, case, date, special characters, word count).
 47. (2026-12-16) Polish all screens. **done (0.7.2)**: reviewed phone/tablet/desktop screenshots of Home, viewer, editor, organiser, compare, print/share sheets, settings; fixed wrapping toolbars, fold button placement, controls and feedback.
+48. (2026-12-16) The owner's real pptx still showed scrambled Hebrew. **done (0.7.3)**: reproduced with the supplied file; the cause was the viewer, not the converter: page canvases inherited the RTL page direction and pdf.js misplaced Hebrew glyphs (every Hebrew PDF was affected). Canvases are now `dir=ltr`; text boxes no longer get bullets.

@@ -45,7 +45,7 @@ export function readPptx(files) {
           const pPr = kid(p, 'pPr'), runs = []; let size = 0, bold = false, color = null;
           for (const r of kids(p)) { if (r.name === 'br') runs.push('\n'); else if (r.name === 'r' || r.name === 'fld') { const rp = kid(r, 'rPr'); runs.push(cleanText(kid(r, 't')?.text)); if (rp?.attrs.sz && !size) size = rp.attrs.sz / 100; if (rp?.attrs.b === '1') bold = true; color ||= colorOf(rp); } }
           const text = runs.join('').replace(/^[ ]+(?=\n|$)/, ''); if (!text.trim()) { paras.push({ text: '', size: size || def.size || 18 }); continue; }
-          const algn = pPr?.attrs.algn, align = algn === 'ctr' ? 'center' : algn === 'r' ? 'right' : algn === 'l' ? 'left' : def.align || 'auto', hasBullet = !!kid(pPr, 'buChar') || !!kid(pPr, 'buAutoNum') || (def.bullet && !kid(pPr, 'buNone'));
+          const algn = pPr?.attrs.algn, align = algn === 'ctr' ? 'center' : algn === 'r' ? 'right' : algn === 'l' ? 'left' : def.align || 'auto', hasBullet = !!kid(pPr, 'buChar') || !!kid(pPr, 'buAutoNum') || (!!ph && def.bullet && !kid(pPr, 'buNone')); // plain text boxes carry no bullet of their own
           paras.push({ text, size: (size || def.size || 18) * fit, bold: bold || !!def.bold, align, color, bullet: hasBullet, rtl: pPr?.attrs.rtl === '1' || isRtlText(text), level: +(pPr?.attrs.lvl || 0) });
         }
         if (paras.some((p) => p.text)) shapes.push({ type: 'text', ...box, anchor, paras });

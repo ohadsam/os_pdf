@@ -106,6 +106,7 @@ test('pptx: Hebrew deck with bidi marks, presentation forms, groups and layout-i
   };
   const sh = readPptx(files).slides[0].shapes, body = sh[0], grp = sh[1];
   assert.equal(body.paras[0].text, 'סרנדה לאורית'); assert.equal(body.x, 100); assert.equal(body.y, 200); assert.equal(body.w, 400); // layout box, not the default
+  assert.equal(grp.paras[0].bullet, false); assert.equal(body.paras[0].bullet, true); // text box: no invented bullet; body placeholder keeps its bullet
   assert.equal(grp.x, 100 + 100); assert.equal(grp.w, 100); assert.match(grp.paras[0].text, /^שב$/); // group scaled to slide space; presentation form -> plain letters
 });
 test('pdf -> pptx: a well-formed package (every part parses, relationships resolve)', () => {

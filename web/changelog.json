@@ -1,5 +1,17 @@
 [
   {
+    "v": "0.7.3",
+    "date": "2026-12-16",
+    "en": [
+      "Fixed Hebrew text in PDFs showing with scrambled, overlapping letters in the viewer (the page picture inherited the right-to-left direction).",
+      "PowerPoint text boxes no longer get an invented bullet."
+    ],
+    "he": [
+      "תוקן טקסט בעברית ב-PDF שהוצג עם אותיות מבולבלות וחופפות בצפיין (תמונת העמוד ירשה את כיוון הימין-לשמאל).",
+      "תיבות טקסט במצגות PowerPoint כבר לא מקבלות תבליט שלא היה שם."
+    ]
+  },
+  {
     "v": "0.7.2",
     "date": "2026-12-16",
     "en": [
