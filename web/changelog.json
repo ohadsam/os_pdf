@@ -1,5 +1,17 @@
 [
   {
+    "v": "0.10.1",
+    "date": "2026-12-17",
+    "en": [
+      "The \"More\" list of a file is now grouped (Read, Pages, Change, Privacy, The file) and has a search box.",
+      "Hiding sensitive details now says clearly that pages with a black box become a picture."
+    ],
+    "he": [
+      "רשימת \"עוד\" של קובץ מקובצת עכשיו (קריאה, עמודים, שינוי, פרטיות, הקובץ) ויש בה חיפוש.",
+      "הסתרת פרטים רגישים מסבירה עכשיו שדפים עם קופסה שחורה הופכים לתמונה."
+    ]
+  },
+  {
     "v": "0.10.0",
     "date": "2026-12-17",
     "en": [

@@ -2,6 +2,15 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.10.1
+
+_2026-12-17_
+
+- en: The "More" list of a file is now grouped (Read, Pages, Change, Privacy, The file) and has a search box.
+- en: Hiding sensitive details now says clearly that pages with a black box become a picture.
+- he: רשימת "עוד" של קובץ מקובצת עכשיו (קריאה, עמודים, שינוי, פרטיות, הקובץ) ויש בה חיפוש.
+- he: הסתרת פרטים רגישים מסבירה עכשיו שדפים עם קופסה שחורה הופכים לתמונה.
+
 ## 0.10.0
 
 _2026-12-17_
