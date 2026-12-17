@@ -36,10 +36,11 @@ export function printSheet() {
   openSheet((close) => {
     const range = h('input', { type: 'text', id: 'pr-range', value: o.range, maxlength: 80, inputmode: 'text', autocomplete: 'off', 'aria-describedby': 'pr-range-hint', oninput: () => { o.range = range.value; refresh(); } });
     const border = h('input', { type: 'checkbox', id: 'pr-border', checked: o.border || null, onchange: () => { o.border = border.checked; refresh(); } });
+    const booklet = h('input', { type: 'checkbox', id: 'pr-booklet', checked: o.booklet || null, onchange: () => { o.booklet = booklet.checked; refresh(); } });
     const body = [h('h2', null, t('pr.title')), h('p', { class: 'muted' }, t('pr.lead')),
       h('div', { class: 'grid2' }, sel('paper'), sel('orient'), sel('per'), sel('color'), sel('quality'), sel('margin'), sel('scale')),
       h('label', { class: 'f', for: 'pr-range' }, t('pr.range'), range), h('p', { class: 'muted', id: 'pr-range-hint' }, t('pr.rangeHint'), ' ', h('bdi', { dir: 'ltr' }, '1-3, 5')),
-      h('label', { class: 'chk', for: 'pr-border' }, border, ' ', t('pr.border')), summary,
+      h('label', { class: 'chk', for: 'pr-border' }, border, ' ', t('pr.border')), h('label', { class: 'chk', for: 'pr-booklet' }, booklet, ' ', t('pr.booklet')), h('p', { class: 'muted' }, t('pr.bookletHint')), summary,
       h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => job(close, 'print') }, icon('print'), t('pr.go')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => job(close, 'save') }, icon('save'), t('pr.save')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close')))];
     refresh(); return body;
   }, { label: t('pr.title') });

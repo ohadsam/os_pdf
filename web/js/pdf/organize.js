@@ -35,3 +35,9 @@ export function splitPlan(total, spec) {
   }
   return out.length && out.length <= 100 ? out : null;
 }
+
+/** Pure: the page list of the new file. @param {number} total pages in the open file @param {number} at 0 = before page 1, n = after page n @param {number[]} add pages of the other file */
+export function insertPlan(total, at, add) {
+  const a = Math.min(total, Math.max(0, Math.floor(+at) || 0)), mine = (from, to) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => ({ src: 0, n: from + i, rot: 0 }));
+  return [...mine(1, a), ...add.map((n) => ({ src: 1, n, rot: 0 })), ...mine(a + 1, total)];
+}

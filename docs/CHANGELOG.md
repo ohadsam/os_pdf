@@ -2,6 +2,25 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.10.0
+
+_2026-12-17_
+
+- en: Backup and restore your settings, profiles, signatures and templates.
+- en: Find bar with next/previous results; list of all highlights.
+- en: Make fillable fields, make them permanent, edit bookmarks and file information.
+- en: Add pages from another file; crop preview; booklet printing.
+- en: Make a file smaller for a government site, mail or WhatsApp.
+- en: Short summary, hide sensitive details, fix a sideways scan.
+- en: QR code to share the app; prepare a problem report (nothing is sent).
+- he: גיבוי ושחזור של ההגדרות, הפרופילים, החתימות והתבניות.
+- he: שורת חיפוש עם הקודם/הבא ורשימת כל ההדגשות.
+- he: יצירת שדות למילוי, הפיכתם לקבועים, עריכת סימניות ופרטי קובץ.
+- he: הוספת עמודים מקובץ אחר, תצוגה מקדימה לחיתוך והדפסת חוברת.
+- he: הקטנת קובץ לאתר ממשלתי, למייל או לוואטסאפ.
+- he: סיכום קצר, הסתרת פרטים רגישים ותיקון סריקה מסובבת.
+- he: קוד QR לשיתוף האפליקציה והכנת דיווח על בעיה (שום דבר לא נשלח).
+
 ## 0.9.6
 
 _2026-12-16_

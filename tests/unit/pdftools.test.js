@@ -133,3 +133,58 @@ test('my notes list and shadow strength', () => {
   const a = mk(), b = mk(), c = mk(); flatten(a.d, a.w, a.h, false, 0); flatten(b.d, b.w, b.h, false, 1); flatten(c.d, c.w, c.h, false, 0.5);
   assert.equal(a.d[4 * 5], mk().d[4 * 5]); assert.ok(b.d[4 * 5] > a.d[4 * 5]); assert.ok(c.d[4 * 5] > a.d[4 * 5] && c.d[4 * 5] < b.d[4 * 5] + 1);
 });
+
+import { buildBackup, parseBackup, restoreBackup } from '../../web/js/backup.js';
+test('backup: only pdfOS preferences go out, bad files are refused, restore writes them back', () => {
+  const m = new Map([['pdfos.lang', 'en'], ['pdfos.templates', '[{"a":1}]'], ['pdfos.seenVersion', '0.9.0'], ['other.x', '1']]);
+  const st = { get length() { return m.size; }, key: (i) => [...m.keys()][i], getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+  const b = buildBackup(st, new Date('2026-12-17')); assert.deepEqual(Object.keys(b.data).sort(), ['lang', 'templates']);
+  assert.equal(parseBackup('nope').ok, false); assert.equal(parseBackup(JSON.stringify({ app: 'x', v: 1, data: {} })).ok, false); assert.equal(parseBackup(JSON.stringify({ ...b, data: { '../evil': '1', seenVersion: '9.9.9' } })).ok, false);
+  const r = parseBackup(JSON.stringify(b)); assert.ok(r.ok); m.clear(); assert.equal(restoreBackup(r.data, st), 2); assert.equal(m.get('pdfos.lang'), 'en');
+});
+
+import { collect } from '../../web/js/pdf/highlights.js';
+test('highlights: marked text is found by position, notes keep their text', () => {
+  const items = [{ str: 'Hello', x: 10, y: 100, w: 30, h: 10 }, { str: 'world', x: 50, y: 100, w: 30, h: 10 }, { str: 'other', x: 10, y: 200, w: 30, h: 10 }];
+  const r = collect([{ subtype: 'Highlight', rect: [5, 800 - 105, 90, 800 - 88] }, { subtype: 'Text', rect: [0, 0, 5, 5], contents: ' call  Dana ' }, { subtype: 'Link', rect: [0, 0, 1, 1] }], items, 800);
+  assert.deepEqual(r.find((x) => x.kind === 'mark'), { kind: 'mark', text: 'Hello world' }); assert.equal(r.find((x) => x.kind === 'note').text, 'call Dana'); assert.equal(r.length, 2);
+});
+
+import { bookletOrder, planPrint } from '../../web/js/pdf/printplan.js';
+test('booklet order folds correctly and pads with blanks', () => {
+  assert.deepEqual(bookletOrder(8), [8, 1, 2, 7, 6, 3, 4, 5]); assert.deepEqual(bookletOrder(5), [null, 1, 2, null, null, 3, 4, 5].map((x, i) => [8, 1, 2, 7, 6, 3, 4, 5][i] > 5 ? null : [8, 1, 2, 7, 6, 3, 4, 5][i]));
+  const plan = planPrint({ booklet: true }, Array.from({ length: 6 }, () => ({ w: 595, h: 842 }))); assert.equal(plan.sheets.length, 4); assert.ok(plan.sheet.landscape); assert.equal(plan.sheets[0].cells.length, 1);
+});
+
+import { insertPlan } from '../../web/js/pdf/organize.js';
+test('insert plan puts the new pages at the chosen place', () => {
+  assert.deepEqual(insertPlan(3, 3, [1]).map((e) => `${e.src}:${e.n}`), ['0:1', '0:2', '0:3', '1:1']); assert.deepEqual(insertPlan(3, 0, [2, 3]).map((e) => `${e.src}:${e.n}`), ['1:2', '1:3', '0:1', '0:2', '0:3']); assert.deepEqual(insertPlan(3, 1, [1]).map((e) => `${e.src}:${e.n}`), ['0:1', '1:1', '0:2', '0:3']);
+});
+
+import { nest } from '../../web/js/pdf/outlinewrite.js';
+test('bookmarks: flat list nests one level, bad entries are cleaned', () => {
+  const t = nest([{ title: 'A', page: 1, level: 0 }, { title: 'A1', page: 2, level: 1 }, { title: '  ', page: 3 }, { title: 'B', page: 99, level: 0 }, { title: 'orphan', page: 1, level: 1 }], 5);
+  assert.equal(t.length, 2); assert.equal(t[0].kids.length, 1); assert.equal(t[1].page, 5); assert.equal(t[1].kids[0].title, 'orphan');
+});
+
+import { qrMatrix } from '../../web/js/qr.js';
+test('qr: sizes follow the version, finder patterns are in place, too long text is refused', () => {
+  const m = qrMatrix('https://example.org/app/', 'M'); assert.equal(m.length, 25); assert.equal(m.length, m[0].length);
+  for (const [x, y] of [[0, 0], [m.length - 7, 0], [0, m.length - 7]]) { assert.equal(m[y][x], true); assert.equal(m[y + 3][x + 3], true); assert.equal(m[y + 1][x + 1], false); }
+  assert.equal(qrMatrix('Hi', 'L').length, 21); assert.throws(() => qrMatrix('x'.repeat(400)), /too-long/); assert.equal(qrMatrix('שלום').length, 21);
+});
+
+import { summarize } from '../../web/js/pdf/summary.js';
+import { kindsIn, idOk } from '../../web/js/pdf/sensitive.js';
+test('summary picks representative sentences in order; sensitive details are recognised', () => {
+  const text = 'The solar project will cut energy costs for the whole town. Energy costs fell in the first year of the solar project. Lunch was served at noon in the hall by volunteers. The town council praised the solar project and the lower energy costs. Parking is limited near the old building today.';
+  const s = summarize(text, 2); assert.equal(s.length, 2); assert.ok(s.every((x) => /solar|energy/i.test(x))); assert.equal(summarize('short.', 3).length, 0);
+  assert.ok(idOk('000000018')); assert.ok(!idOk('123456789')); assert.deepEqual(kindsIn('ת.ז. 000000018'), ['id']); assert.deepEqual(kindsIn('card 4111 1111 1111 1111'), ['card']); assert.deepEqual(kindsIn('mail me: dana@example.com'), ['email']);
+  assert.deepEqual(kindsIn('טלפון 052-1234567'), ['phone']); assert.deepEqual(kindsIn('IL62 0108 0000 0009 9999 999'), ['iban']); assert.deepEqual(kindsIn('Quarterly report 2024'), []);
+});
+
+import { orientScore, bestTurn } from '../../web/js/pdf/orient.js';
+test('orientation: the turn with the most real words wins, a tie is not sure', () => {
+  const w = (n) => Array.from({ length: n }, () => ({ text: 'hello' })), sc = [orientScore(w(1)), orientScore(w(2)), orientScore(w(30)), orientScore([{ text: 'x1' }, { text: '|' }])];
+  assert.deepEqual(bestTurn(sc), { turn: 180, sure: true }); assert.equal(bestTurn([40, 38, 41, 39]).sure, false); assert.equal(bestTurn([0, 0, 0, 0]).sure, false);
+});

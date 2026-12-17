@@ -45,6 +45,10 @@ export async function applyItems(bytes, items) {
         else if (it.mark === 'ell') path(Array.from({ length: 49 }, (_, k) => [0.5 + 0.5 * Math.cos((k / 48) * 2 * Math.PI), 0.5 + 0.5 * Math.sin((k / 48) * 2 * Math.PI)]));
         else if (it.mark === 'arrow' && Array.isArray(it.pts) && it.pts.length > 1) { const [a0, c0] = [it.pts[0], it.pts[it.pts.length - 1]], hd = arrowHead(a0, c0, pw, ph); path([a0, c0]); path([hd[0], c0, hd[1]]); }
       }
+    } else if (it.kind === 'field') { // a real form field (text box or tick box) that any PDF reader can fill
+      const form = doc.getForm(), w = Math.max(10, it.w * sw), h = Math.max(10, w / Math.max(0.3, it.ar || 4)), [ax, ay] = map(vx, vy), [bx, by] = map(vx + w, vy + h), box = { x: Math.min(ax, bx), y: Math.min(ay, by), width: Math.abs(bx - ax), height: Math.abs(by - ay) };
+      let name = String(it.name || 'field').replace(/[^\w\u0590-\u05ff -]/g, '').slice(0, 40) || 'field', n = 1; const taken = new Set(form.getFields().map((f) => f.getName())); while (taken.has(name)) name = `${String(it.name || 'field').slice(0, 36)}-${++n}`;
+      if (it.fkind === 'check') { const c = form.createCheckBox(name); c.addToPage(pg, { ...box, width: Math.min(box.width, box.height), height: Math.min(box.width, box.height), borderWidth: 1 }); } else { const f = form.createTextField(name); f.addToPage(pg, { ...box, borderWidth: 1, textColor: rgb(0, 0, 0) }); }
     } else if (it.kind === 'image' && it.data) {
       let img = cache.get(it.data); if (!img) { img = it.mime === 'image/jpeg' ? await doc.embedJpg(it.data) : await doc.embedPng(it.data); cache.set(it.data, img); }
       const w = it.w * sw, h = (w * img.height) / img.width, [x, y] = map(vx, vy + h);

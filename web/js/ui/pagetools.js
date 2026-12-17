@@ -47,7 +47,10 @@ export function cropSheet() {
   openSheet((close) => {
     const f = (k) => { const i = h('input', { type: 'number', id: `cr-${k}`, min: 0, max: 200, step: 1, value: '0', inputmode: 'numeric' }); return [h('label', { class: 'f', for: `cr-${k}` }, t(`crop.${k}`), i), i]; };
     const fs = { top: f('top'), bottom: f('bottom'), left: f('left'), right: f('right') }, val = (k) => Math.max(0, Math.min(200, +fs[k][1].value || 0));
-    return [h('h2', null, t('v.crop')), h('p', { class: 'muted' }, t('v.cropHint')), ...Object.values(fs).map((x) => x[0]),
+    const pv = h('canvas', { 'aria-hidden': 'true', class: 'crop-pv' }), shade = (c) => h('i', { class: `crop-sh ${c}`, 'aria-hidden': 'true' }), sh = { top: shade('t'), bottom: shade('b'), left: shade('l'), right: shade('r') }, wrap = h('div', { class: 'crop-wrap', role: 'img', 'aria-label': t('crop.preview') }, pv, ...Object.values(sh));
+    const sz = cur.sizes[0], upd = () => { if (!sz) return; const k = 2.8346; sh.top.style.blockSize = `${Math.min(100, (val('top') * k / sz.h) * 100)}%`; sh.bottom.style.blockSize = `${Math.min(100, (val('bottom') * k / sz.h) * 100)}%`; sh.left.style.inlineSize = `${Math.min(100, (val('left') * k / sz.w) * 100)}%`; sh.right.style.inlineSize = `${Math.min(100, (val('right') * k / sz.w) * 100)}%`; };
+    for (const k of Object.keys(fs)) fs[k][1].addEventListener('input', upd); import('../pdf/engine.js').then((m) => m.renderPage(cur.pdf, 1, pv, 220, 1)).then(upd).catch(() => { wrap.hidden = true; });
+    return [h('h2', null, t('v.crop')), h('p', { class: 'muted' }, t('v.cropHint')), wrap, ...Object.values(fs).map((x) => x[0]),
       h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('cancel')), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { const mm = { top: val('top'), bottom: val('bottom'), left: val('left'), right: val('right') }; close(); run(t('v.making'), async () => ({ bytes: await cropPages(cur.bytes, mm), name: `${baseName(cur.name)}-trimmed.pdf`, mime: 'application/pdf' }), true); } }, t('crop.go')))];
   }, { label: t('v.crop') });
 }
@@ -66,7 +69,7 @@ const LADDER = [{ width: 1600, quality: 0.8 }, { width: 1240, quality: 0.7 }, { 
 function targetSheet() {
   openSheet((close) => {
     const mb = h('input', { type: 'number', id: 'tg-mb', min: 0.1, max: 50, step: 0.1, value: '1', inputmode: 'decimal', dir: 'ltr' });
-    return [h('h2', null, t('cp.target')), h('p', { class: 'muted' }, t('cp.target.lead')), h('div', { class: 'seg' }, ...[0.5, 1, 2, 5].map((n) => h('button', { class: 'chip', type: 'button', onclick: () => { mb.value = String(n); } }, `${n} MB`))), h('label', { class: 'f', for: 'tg-mb' }, t('cp.target.mb'), mb),
+    return [h('h2', null, t('cp.target')), h('p', { class: 'muted' }, t('cp.target.lead')), h('div', { class: 'seg' }, ...[[1], [2, 'tg.gov'], [5], [10, 'tg.mail'], [16, 'tg.wa']].map(([n, k]) => h('button', { class: 'chip', type: 'button', onclick: () => { mb.value = String(n); } }, k ? `${t(k)} · ${n} MB` : `${n} MB`))), h('label', { class: 'f', for: 'tg-mb' }, t('cp.target.mb'), mb),
       h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('cancel')), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { const limit = Math.round(Math.min(50, Math.max(0.1, +mb.value || 1)) * 1e6); close(); shrinkTo(limit); } }, t('cp.target.go')))];
   }, { label: t('cp.target') });
 }

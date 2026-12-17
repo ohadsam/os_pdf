@@ -25,6 +25,14 @@ async function runFeature(f) {
   if (f.act === 'batch') { const { batchSheet } = await import('./goals.js'); setTimeout(batchSheet, 350); }
   if (f.act === 'inside') setTimeout(() => [...document.querySelectorAll('.btn')].find((b) => b.textContent.includes(t('rt.inside')))?.click(), 500);
   if (f.act === 'slideshow') { const { slideshowFlow } = await import('./slideshow.js'); setTimeout(slideshowFlow, 350); }
+  if (f.act === 'allhl') { const { highlightsSheet } = await import('./highlights.js'); setTimeout(highlightsSheet, 350); }
+  if (f.act === 'addpages') { const { insertPagesFlow } = await import('./insertpages.js'); setTimeout(insertPagesFlow, 350); }
+  if (f.act === 'bookmarks') { const { bookmarksSheet } = await import('./bookmarks.js'); setTimeout(() => bookmarksSheet(1), 350); }
+  if (f.act === 'docinfo') { const { infoSheet } = await import('./filedata.js'); setTimeout(infoSheet, 350); }
+  if (f.act === 'flatform') { const { flattenFlow } = await import('./filedata.js'); setTimeout(flattenFlow, 350); }
+  if (f.act === 'summary') { const { summarySheet } = await import('./smart.js'); setTimeout(summarySheet, 350); }
+  if (f.act === 'sensitive') { const { sensitiveFlow } = await import('./smart.js'); setTimeout(sensitiveFlow, 350); }
+  if (f.act === 'orient') { const { orientFlow } = await import('./smart.js'); setTimeout(orientFlow, 350); }
   if (f.act === 'pagetext') { setTimeout(() => [...document.querySelectorAll('.tb')].find((b) => b.getAttribute('aria-label') === t('v.more'))?.click(), 350); }
   if (f.act === 'sugname') { const { suggestName } = await import('./extract.js'); setTimeout(suggestName, 350); }
   if (f.act === 'table') { const { tableToCsv } = await import('./extract.js'); setTimeout(tableToCsv, 350); }

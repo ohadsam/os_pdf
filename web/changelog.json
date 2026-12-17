@@ -1,5 +1,27 @@
 [
   {
+    "v": "0.10.0",
+    "date": "2026-12-17",
+    "en": [
+      "Backup and restore your settings, profiles, signatures and templates.",
+      "Find bar with next/previous results; list of all highlights.",
+      "Make fillable fields, make them permanent, edit bookmarks and file information.",
+      "Add pages from another file; crop preview; booklet printing.",
+      "Make a file smaller for a government site, mail or WhatsApp.",
+      "Short summary, hide sensitive details, fix a sideways scan.",
+      "QR code to share the app; prepare a problem report (nothing is sent)."
+    ],
+    "he": [
+      "גיבוי ושחזור של ההגדרות, הפרופילים, החתימות והתבניות.",
+      "שורת חיפוש עם הקודם/הבא ורשימת כל ההדגשות.",
+      "יצירת שדות למילוי, הפיכתם לקבועים, עריכת סימניות ופרטי קובץ.",
+      "הוספת עמודים מקובץ אחר, תצוגה מקדימה לחיתוך והדפסת חוברת.",
+      "הקטנת קובץ לאתר ממשלתי, למייל או לוואטסאפ.",
+      "סיכום קצר, הסתרת פרטים רגישים ותיקון סריקה מסובבת.",
+      "קוד QR לשיתוף האפליקציה והכנת דיווח על בעיה (שום דבר לא נשלח)."
+    ]
+  },
+  {
     "v": "0.9.6",
     "date": "2026-12-16",
     "en": [

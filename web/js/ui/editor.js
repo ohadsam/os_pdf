@@ -42,7 +42,7 @@ export async function editorPage(main) {
   main.classList.add('wide'); hist = []; redoSt = []; sel = null; sugs = [];
   const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), tools = foldable(h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('e.tools') },
     tb('back', t('back'), () => go('/view'), 'flip-rtl'), h('span', { class: 'tb-sep' }),
-    ...(getTbStyle() === 'all' ? [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('calendar', t('e.stamp'), addStamp), tb('user', t('e.initials'), addInitials), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)] : [dropdown(t('e.add'), 'plus', [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)])]), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
+    ...(getTbStyle() === 'all' ? [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('check', t('fld.check'), () => addField('check')), tb('text', t('fld.text'), () => addField('text')), tb('calendar', t('e.stamp'), addStamp), tb('user', t('e.initials'), addInitials), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)] : [dropdown(t('e.add'), 'plus', [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)])]), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
     h('span', { class: 'tb-sep' }), tb('undo', t('e.undo'), undo), tb('redo', t('e.redo'), redo), tb('save', t('e.save'), save, '', true)), [t('tb.collapse'), t('tb.expand')], true);
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), tools, host, h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind));
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
@@ -79,6 +79,7 @@ function place(it) {
   el.style.left = `${it.x * 100}%`; el.style.top = `${it.y * 100}%`; el.classList.toggle('sel', sel === it.id);
   if (sel === it.id) requestAnimationFrame(floatBar);
   if (it.kind === 'mark') { renderMark(el, it); return; }
+  if (it.kind === 'field') { el.style.width = `${it.w * 100}%`; el.style.aspectRatio = String(it.ar || 5); el.classList.add('fld'); el.dataset.f = it.fkind; el.setAttribute('aria-label', t(it.fkind === 'check' ? 'fld.check' : 'fld.text')); if (!el.firstChild || el.firstChild.nodeType !== 3) el.prepend(document.createTextNode(it.fkind === 'check' ? '' : t('fld.text'))); return; }
   if (it.kind === 'text') {
     const tx = el.querySelector('.tx') || el.insertBefore(h('div', { class: 'tx' }), el.firstChild);
     el.style.fontSize = `${(it.size / s.w) * 100}cqw`; el.style.color = it.color; el.style.fontWeight = it.bold ? '700' : '400'; el.style.fontStyle = it.italic ? 'italic' : 'normal'; el.style.textAlign = it.align && it.align !== 'auto' ? it.align : 'start'; el.style.inlineSize = it.w > 0 ? `${it.w * 100}%` : 'max-content'; el.style.background = it.bg || ''; el.style.textDecoration = [it.underline && 'underline', it.strike && 'line-through'].filter(Boolean).join(' ') || 'none';
@@ -94,12 +95,12 @@ function floatBar() {
 }
 function select(id, formatting = false) {
   sel = id; els.forEach((el, k) => { el.classList.toggle('sel', k === id); el.querySelector('.grip')?.remove(); }); bar?.remove(); bar = null; if (!id) return;
-  const it = item(id), b = (ic, label, fn) => h('button', { class: 'tb', type: 'button', onclick: fn, 'aria-label': label }, icon(ic), h('span', null, label)), txt = it.kind === 'text', mk = it.kind === 'mark';
+  const it = item(id), b = (ic, label, fn) => h('button', { class: 'tb', type: 'button', onclick: fn, 'aria-label': label }, icon(ic), h('span', null, label)), txt = it.kind === 'text', mk = it.kind === 'mark', fl = it.kind === 'field';
   if (!mk) addGrip(it, els.get(id));
   bar = formatting ? formatPanel(it, (patch) => { snap(); Object.assign(it, patch); place(it); }, () => select(id))
     : h('div', { class: 'itbar', role: 'toolbar', 'aria-label': t('e.selected') }, txt && b('edit', t('e.editText'), editText), txt && b('style', t('e.format'), () => select(id, true)), !txt && !mk && b('minus', t('e.smaller'), () => resize(-1)), !txt && !mk && b('plus', t('e.bigger'), () => resize(1)),
       mk && it.sw && b('plus', t('e.thicker'), () => { snap(); it.sw = Math.min(12, (it.sw || 1.8) * 1.5); place(it); }), mk && it.sw && b('minus', t('e.thinner'), () => { snap(); it.sw = Math.max(0.8, (it.sw || 1.8) / 1.5); place(it); }),
-      !txt && !mk && b('pages', t('e.allPages'), () => repeatOnPages(it)), b('file', t('e.copy'), copy), !mk && b('bookmark', t('e.saveTpl'), saveTemplate), b('trash', t('e.delete'), remove), b('check', t('e.done'), () => select(null)));
+      !txt && !mk && !fl && b('pages', t('e.allPages'), () => repeatOnPages(it)), b('file', t('e.copy'), copy), !mk && !fl && b('bookmark', t('e.saveTpl'), saveTemplate), b('trash', t('e.delete'), remove), b('check', t('e.done'), () => select(null)));
   $('#app').append(bar); if (!formatting) { bar.classList.add('float'); floatBar(); }
 }
 /** "Edit original text": every line of text on the pages becomes tappable; a tap opens its text for changing. The change is a patch in the page's own colours with the new text on it. */
@@ -157,6 +158,8 @@ const pad2 = (n) => String(n).padStart(2, '0');
 function addStamp() { const d = new Date(); addItem(textItem(`${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`, center(0.22, 0.04), { size: 11 })); }
 /** Initials from the saved name (first letters of each word), as a bold text item. */
 function addInitials() { const nm = profileFrom().name || ''; const ini = nm.split(/\s+/).filter(Boolean).map((w) => [...w][0]).join('').slice(0, 4).toUpperCase(); if (!ini) { toast(t('e.noName')); return; } addItem(textItem(ini, center(0.08, 0.04), { size: 16, bold: true, color: '#14213d' })); }
+/** A real, fillable form field (text box or tick box) the person places on the page; saved as an AcroForm field. */
+function addField(fkind) { const chk = fkind === 'check', n = cur.items.filter((i) => i.kind === 'field').length + 1; addItem({ id: uid(), kind: 'field', fkind, name: `${chk ? 'check' : 'field'}${n}`, ar: chk ? 1 : 5, w: chk ? 0.04 : 0.3, ...center(chk ? 0.04 : 0.3, 0.04) }); }
 async function addNote() { const bg = await noteColorSheet(); if (!bg) return; const v = await textSheet(); if (v && v.trim()) addItem({ ...textItem(v, center(0.3, 0.1), { size: 12, w: 0.3 }), bg, note: true }); }
 function allNotes() { notesSheet(cur.items, (n) => { mounted?.scrollTo(n.page); setTimeout(() => select(n.id), 300); }); }
 const IMG_OK = /^image\/(png|jpeg)$/;

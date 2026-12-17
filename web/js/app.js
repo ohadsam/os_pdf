@@ -21,6 +21,8 @@ import { organizePage, unmountOrganize } from './ui/organize.js';
 import { scanPage, unmountScan } from './ui/scan.js';
 import { comparePage, unmountCompare } from './ui/compare.js';
 import { maybeShowWhatsNew } from './ui/whatsnew.js';
+import { watchErrors } from './ui/report.js';
+watchErrors();
 let update = null;
 const applyTheme = () => { const v = getTheme(); if (v === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v; const d = document.documentElement.dataset; if (getTextSize() === 'large') d.text = 'large'; else delete d.text; if (getContrast()) d.contrast = 'high'; else delete d.contrast; d.tbpos = getTbPos(); d.tbstyle = getTbStyle(); if (getAccent() === 'red') delete d.accent; else d.accent = getAccent(); };
 const TITLES = { '/compare': 'cmp.title', '/scan': 'sc.title', '/organize': 'o.title', '/view': 'v.title', '/edit': 'e.title', '/convert': 'c.title', '/templates': 'tpl.title', '/settings': 'set.title', '/about': 'nav.about', '/guide': 'g.title', '/search': 's.title', '/write': 'w.title' };

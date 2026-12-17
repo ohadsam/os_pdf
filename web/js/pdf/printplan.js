@@ -27,16 +27,22 @@ export function fitRect(s, cell, scale = 'fit') {
   return { x: cell.x + (cell.w - w) / 2, y: cell.y + (cell.h - h) / 2, w, h };
 }
 /** The whole job: which source pages go where on which sheets. @param {object} o options @param {{w:number,h:number}[]} sizes every page of the file @returns {{sheet:{w:number,h:number,landscape:boolean}, sheets:{cells:{page:number,x:number,y:number,w:number,h:number}[]}[]}|null} */
+/** Booklet order for n pages (padded with blanks to a multiple of 4): the 2-up sheets, front and back, in printing order. Entries are 1-based indexes into the page list, or null for a blank. */
+export function bookletOrder(n) {
+  const N = Math.ceil(Math.max(1, n) / 4) * 4, at = (i) => (i <= n ? i : null), out = [];
+  for (let s = 0; s < N / 4; s++) out.push(at(N - 2 * s), at(2 * s + 1), at(2 * s + 2), at(N - 2 * s - 1));
+  return out;
+}
 export function planPrint(o, sizes) {
   const opts = { ...DEFAULTS, ...o }, pages = parseRange(opts.range, sizes.length); if (!pages) return null;
-  const per = PER_SHEET.includes(+opts.per) ? +opts.per : 1, sheet = sheetSize({ ...opts, per }, sizes[pages[0] - 1]);
+  const book = opts.booklet === true, per = book ? 2 : PER_SHEET.includes(+opts.per) ? +opts.per : 1, sheet = sheetSize({ ...opts, per, orient: book ? 'landscape' : opts.orient }, sizes[pages[0] - 1]);
   const [lng, sht] = GRID[per], cols = sheet.landscape ? lng : sht, rows = sheet.landscape ? sht : lng;
   const m = MARGINS[opts.margin] ?? MARGINS.small, gap = per > 1 ? 8 : 0, cw = (sheet.w - 2 * m - gap * (cols - 1)) / cols, ch = (sheet.h - 2 * m - gap * (rows - 1)) / rows;
   const sheets = [];
-  pages.forEach((p, i) => {
+  (book ? bookletOrder(pages.length).map((k) => (k ? pages[k - 1] : null)) : pages).forEach((p, i) => {
     const slot = i % per; if (!slot) sheets.push({ cells: [] });
     const c = slot % cols, r = Math.floor(slot / cols), cell = { x: m + c * (cw + gap), y: m + r * (ch + gap), w: cw, h: ch };
-    sheets[sheets.length - 1].cells.push({ page: p, ...fitRect(sizes[p - 1], cell, per === 1 ? opts.scale : 'fit') });
+    if (p) sheets[sheets.length - 1].cells.push({ page: p, ...fitRect(sizes[p - 1], cell, per === 1 ? opts.scale : 'fit') });
   });
   return { sheet, sheets };
 }

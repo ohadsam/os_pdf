@@ -15,7 +15,7 @@ import { mountSidebar } from './sidebar.js';
 import { scanRisks, scanRisksDeep } from '../pdf/risk.js';
 import { replaceSheet, stampSheet, shrinkSheet, cropSheet, metaFlow, searchableFlow, splitSheet, imagesSheet } from './pagetools.js';
 import { getNight, setNight } from '../store.js';
-import { markHits } from './hits.js';
+import { markHits, findBar } from './hits.js';
 import { readAloud } from './readaloud.js';
 import { ocrFlow } from './ocr.js';
 import { sealSheet } from './seal.js';
@@ -25,7 +25,7 @@ import { anim } from './art.js';
 import { recentPage } from '../recent.js';
 let pageTimer = 0;
 let mounted = null, side = null, reader = null, shown = 1;
-export function unmountViewer() { mounted?.destroy(); mounted = null; side?.destroy(); side = null; reader?.destroy(); reader = null; }
+export function unmountViewer() { document.querySelector('.findbar')?.remove(); mounted?.destroy(); mounted = null; side?.destroy(); side = null; reader?.destroy(); reader = null; }
 export async function viewerPage(main) {
   if (!cur.pdf) { go('/'); return; }
   main.classList.add('wide'); const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), indWrap = h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind);
@@ -45,7 +45,7 @@ export async function viewerPage(main) {
     host.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); } });
     host.addEventListener('pointerup', (e) => { if (e.pointerType !== 'touch' || !t0) return; const dx = e.clientX - x0, dy = e.clientY - y0, quick = Date.now() - t0 < 600; t0 = 0; if (!quick || Math.abs(dx) < 90 || Math.abs(dy) > 40 || !mounted || mounted.zoom > 1.05) return;
       const next = (dx < 0) !== (getComputedStyle(document.documentElement).direction === 'rtl'); mounted.scrollTo(Math.max(1, Math.min(cur.sizes.length, shown + (next ? 1 : -1)))); }); }
-  ind.textContent = `1 / ${cur.sizes.length}`; if (cur.find) markHits(mounted, cur.pdf, cur.sizes, cur.find); if (cur.jump) { const n = cur.jump; cur.jump = 0; setTimeout(() => mounted?.scrollTo(n), 120); } announce(t('v.opened', { name: cur.name, n: cur.sizes.length }));
+  ind.textContent = `1 / ${cur.sizes.length}`; if (cur.find) { markHits(mounted, cur.pdf, cur.sizes, cur.find); const fb = findBar(mounted, cur.find, () => { cur.find = null; document.querySelectorAll('.hit').forEach((x) => x.remove()); }); if (fb) document.getElementById('app')?.append(fb); } if (cur.jump) { const n = cur.jump; cur.jump = 0; setTimeout(() => mounted?.scrollTo(n), 120); } announce(t('v.opened', { name: cur.name, n: cur.sizes.length }));
   function zoom(d) { const z = mounted.setZoom(mounted.zoom + d); toast(`${Math.round(z * 100)}%`); }
   function moreSheet() {
     openSheet((close) => [h('h2', null, t('v.more')),
@@ -65,6 +65,14 @@ export async function viewerPage(main) {
         row('image', t('im.title'), t('im.hint'), () => { close(); imagesSheet(); }),
         cur.locked && row('lock', t('up.title'), t('up.hint'), async () => { close(); (await import('./goals.js')).unprotectedCopy(); }),
         row('fEdit', t('v.pageToWriter'), t('v.pageToWriterHint'), async () => { close(); const { pageText } = await import('../pdf/engine.js'), tx = (await pageText(cur.pdf, shown).catch(() => '')).trim(); if (!tx) { toast(t('ocr.none')); return; } const { setDraft, getDraft } = await import('./compose.js'), d = getDraft(); setDraft({ name: d.name || baseName(cur.name), text: d.text ? `${d.text}\n\n${tx}` : tx, images: d.images }); go('/write'); toast(t('v.pageToWriterDone', { n: shown })); }),
+        row('sparkle', t('sm.title'), t('sm.row'), async () => { close(); (await import('./smart.js')).summarySheet(); }),
+        row('shield', t('sv.title'), t('sv.row'), async () => { close(); (await import('./smart.js')).sensitiveFlow(); }),
+        row('swap', t('or.title'), t('or.row'), async () => { close(); (await import('./smart.js')).orientFlow(); }),
+        row('info', t('di.heading'), t('di.row'), async () => { close(); (await import('./filedata.js')).infoSheet(); }),
+        row('lock', t('fl.title'), t('fl.row'), async () => { close(); (await import('./filedata.js')).flattenFlow(); }),
+        row('toc', t('bm.heading'), t('bm.row'), async () => { close(); (await import('./bookmarks.js')).bookmarksSheet(shown); }),
+        row('plus', t('ip.title'), t('ip.hint'), async () => { close(); (await import('./insertpages.js')).insertPagesFlow(); }),
+        row('wand', t('hl.title'), t('hl.hint'), async () => { close(); (await import('./highlights.js')).highlightsSheet(); }),
         row('file', t('ex.nameTitle'), t('ex.nameHint'), async () => { close(); (await import('./extract.js')).suggestName(); }),
         row('convert', t('ex.tableTitle'), t('ex.tableHint'), async () => { close(); (await import('./extract.js')).tableToCsv(); }),
         row('eraser', t('cl.title'), t('cl.hint'), async () => { close(); (await import('./goals.js')).cleanSheet(); }),
@@ -101,5 +109,5 @@ export async function run(label, job, openable = false) {
   try {
     const r = await job((i, n) => { bar.style.inlineSize = `${Math.round((i / n) * 100)}%`; }); s.close();
     const open = async () => { const { openDoc } = await import('../doc.js'); await openDoc(r.name, r.bytes); go('/view'); }; resultSheet(r, { onOpen: openable ? open : null, onPrint: openable ? async () => { await open(); printSheet(); } : null });
-  } catch (e) { s.close(); toast(t(e.message === 'already-small' ? 'cp.already' : e.message === 'no-text' ? 'err.noText' : e.message === 'bad-crop' ? 'crop.bad' : e.message === 'too-big' ? 'err.tooBig' : 'err.convert')); }
+  } catch (e) { s.close(); toast(t(e.message === 'already-small' ? 'cp.already' : e.message === 'no-fields' ? 'fl.none' : e.message === 'no-text' ? 'err.noText' : e.message === 'bad-crop' ? 'crop.bad' : e.message === 'too-big' ? 'err.tooBig' : 'err.convert')); }
 }
