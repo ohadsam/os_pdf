@@ -32,6 +32,8 @@ export const FEATURES = [
   { id: 'tstamp', ic: 'calendar', to: '/edit', doc: true, kw: 'חותמת תאריך ושעה תאריך date time stamp timestamp' },
   { id: 'slideshow', ic: 'image', to: '/convert', act: 'slideshow', kw: 'מצגת מתמונות מצגת שקופיות כתוביות תמונות ל-pdf slideshow slides pictures captions photos to pdf' },
   { id: 'totals', ic: 'fConv', to: '/convert', kw: 'שורת סיכום סכום טבלה אקסל csv totals row sum table excel' },
+  { id: 'mynotes', ic: 'file', to: '/write', kw: 'הפתקים שלי פתקים רשימות הערות שמורות notes my notes quick notes keep list' },
+  { id: 'shadowstr', ic: 'scan', to: '/scan', kw: 'עוצמת הסרת צללים מחוון סריקה צל shadow removal strength slider scan' },
   { id: 'redact', ic: 'shield', to: '/edit', doc: true, kw: 'השחרה הסתרה מידע רגיש צנזור redact black out hide sensitive censor' },
   { id: 'scan', ic: 'scan', to: '/scan', kw: 'סריקה סורק מצלמה צילום מסמך נייר יישור צללים סורק מסמכים scan scanner camera photo paper document straighten shadow png' },
   { id: 'polish', ic: 'sparkle', to: '/', kw: 'שיפור מסמך חידוד ליטוש צבעים חיתוך התאמה לעמוד גודל עמוד polish enhance sharpen crop colours colors fit page size a4 letter' },

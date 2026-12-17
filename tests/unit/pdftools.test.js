@@ -123,3 +123,13 @@ test('totals row and slideshow layout', () => {
   assert.equal(p.slides.length, 2); assert.equal(p.slides[0].shapes.length, 2); assert.equal(p.slides[1].shapes.length, 1);
   for (const sl of p.slides) { const im = sl.shapes[0]; assert.ok(im.x >= 0 && im.y >= 0 && im.x + im.w <= p.w && im.y + im.h <= p.h); }
 });
+
+import { putNote, dropNote } from '../../web/js/convert/mdtools.js';
+import { flatten } from '../../web/js/convert/docscan.js';
+test('my notes list and shadow strength', () => {
+  let l = putNote([], { name: 'a', text: 'one' }, 1); l = putNote(l, { name: 'b', text: 'two' }, 2); assert.equal(l.length, 2); assert.equal(l[0].name, 'b');
+  l = putNote(l, { id: l[1].id, name: 'a2', text: 'one!' }, 3); assert.equal(l.length, 2); assert.equal(l[0].name, 'a2'); assert.equal(putNote(l, { text: '  ' }).length, 2); assert.equal(dropNote(l, l[0].id).length, 1);
+  const mk = () => { const w = 40, h = 40, d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4, v = 120 + x * 3; d[o] = d[o + 1] = d[o + 2] = v; d[o + 3] = 255; } return { w, h, d }; };
+  const a = mk(), b = mk(), c = mk(); flatten(a.d, a.w, a.h, false, 0); flatten(b.d, b.w, b.h, false, 1); flatten(c.d, c.w, c.h, false, 0.5);
+  assert.equal(a.d[4 * 5], mk().d[4 * 5]); assert.ok(b.d[4 * 5] > a.d[4 * 5]); assert.ok(c.d[4 * 5] > a.d[4 * 5] && c.d[4 * 5] < b.d[4 * 5] + 1);
+});

@@ -75,3 +75,4 @@
 56. **Writing helpers.** Writer: **Start from a template** (quote, resignation, meeting notes, waiver...) fills your saved name/phone/ID. Under the page tools: **Contents**, **Number headings**, **Restore points** (the last 5 versions of the text). The line under the text shows words and reading time.
 57. **Signing faster.** Editor: select a signature or picture and tap **On every page**. **Initials** (from your saved name) and **Date and time** add small stamps.
 58. **Slideshow and totals.** Convert -> **Pictures to a slideshow**: pick pictures, type captions, get a PDF. Tick **Add a totals row** before converting Excel/CSV.
+59. **My notes and shadows.** Writer -> **My notes**: save the text, start a new one, switch or delete. Scanner -> Adjust: **Remove shadows** is a slider.

@@ -138,7 +138,8 @@ export function rotate(img, turns) {
  * Removes uneven light (shadows, a lamp's glow, a colour cast): estimates the paper's own brightness at every spot (small copy -> max filter to forget the ink -> blur) and divides it out.
  * `perChannel` also evens out the colour (white balance); otherwise the brightness only. In place.
  */
-export function flatten(d, w, h, perChannel) {
+export function flatten(d, w, h, perChannel, strength = 1) {
+  const mix = Math.min(1, Math.max(0, +strength)); // 0 = leave the light as it is, 1 = fully even
   const s = downscale(d, w, h, 420), sw = s.w, sh = s.h, n = sw * sh, r1 = Math.max(2, Math.round(Math.max(sw, sh) / 110)), r2 = Math.max(3, Math.round(Math.max(sw, sh) / 40));
   const chans = perChannel ? [0, 1, 2] : [-1], bg = chans.map((c) => { const src = new Float32Array(n); for (let i = 0; i < n; i++) src[i] = c < 0 ? (299 * s.data[i * 4] + 587 * s.data[i * 4 + 1] + 114 * s.data[i * 4 + 2]) / 1000 : s.data[i * 4 + c]; return blur(blur(maxFilter(src, sw, sh, r1), sw, sh, r2), sw, sh, r2); });
   const fxs = new Float32Array(w), x0s = new Int32Array(w); for (let x = 0; x < w; x++) { const f = Math.min(sw - 1, Math.max(0, ((x + 0.5) * sw) / w - 0.5)); x0s[x] = Math.min(sw - 2 < 0 ? 0 : sw - 2, Math.floor(f)); fxs[x] = f - x0s[x]; }
@@ -147,7 +148,7 @@ export function flatten(d, w, h, perChannel) {
     for (let x = 0; x < w; x++) {
       const x0 = x0s[x], x1 = Math.min(sw - 1, x0 + 1), fx = fxs[x], o = (y * w + x) * 4;
       for (let k = 0; k < bg.length; k++) {
-        const B = bg[k], v = (B[y0 * sw + x0] * (1 - fx) + B[y0 * sw + x1] * fx) * (1 - fy) + (B[y1 * sw + x0] * (1 - fx) + B[y1 * sw + x1] * fx) * fy, gain = 255 / (0.97 * Math.max(70, v));
+        const B = bg[k], v = (B[y0 * sw + x0] * (1 - fx) + B[y0 * sw + x1] * fx) * (1 - fy) + (B[y1 * sw + x0] * (1 - fx) + B[y1 * sw + x1] * fx) * fy, gain = 1 + (255 / (0.97 * Math.max(70, v)) - 1) * mix;
         if (perChannel) d[o + k] = d[o + k] * gain; else { d[o] = d[o] * gain; d[o + 1] = d[o + 1] * gain; d[o + 2] = d[o + 2] * gain; }
       }
     }
@@ -171,7 +172,7 @@ export function colorShare(d) {
 export function finish(img, mode = 'auto', { shadows = true, sharp = 1 } = {}) {
   const { data: d, w, h } = img; if (mode === 'photo') return 'photo';
   let m = mode; if (m === 'auto') { const probe = downscale(d, w, h, 300); m = colorShare(probe.data) > 0.05 ? 'color' : 'document'; }
-  if (shadows) flatten(d, w, h, m === 'color'); if (sharp > 0) sharpen(d, w, h, (m === 'bw' ? 0.5 : 0.9) * sharp);
+  if (shadows) flatten(d, w, h, m === 'color', shadows === true ? 1 : shadows); if (sharp > 0) sharpen(d, w, h, (m === 'bw' ? 0.5 : 0.9) * sharp);
   const hs = lumaHist(d), lo = Math.min(percentile(hs, 0.004), 150);
   if (m === 'bw' || m === 'document') for (let i = 0; i < d.length; i += 4) { const v = clamp(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]); d[i] = d[i + 1] = d[i + 2] = v; }
   if (m === 'bw') {

@@ -60,3 +60,4 @@
 56. **Round 2, stage 3 (0.9.3)**: 4 new writer templates with profile tokens, word count/reading time, contents, numbered headings, restore points; spelling underlines come from the device (no own spell checker: it needs a large dictionary or an online service).
 57. **Round 2, stage 4 (0.9.4)**: sign every page, initials, date-time stamp. Not done: recognising specific Israeli government forms (the generic field detection stays).
 58. **Round 2, stage 5 (0.9.5)**: totals row for Excel/CSV to PDF; pictures to a captioned slideshow. Not done: quick notes list (the writer already keeps a draft), a recent-documents home-screen widget (needs a real phone to verify the Android widget; the store has no way to test it here).
+59. **Round 2 leftovers (0.9.6)**: "My notes" (several saved texts in the writer) and a shadow-removal strength slider in the scanner. Still not done: finger/hand removal, document reminders, Israeli-form recognition, home-screen widget.

@@ -1,5 +1,17 @@
 [
   {
+    "v": "0.9.6",
+    "date": "2026-12-16",
+    "en": [
+      "Writer: \"My notes\" keeps several texts on the device and lets you switch between them.",
+      "Scanner: shadow removal is now a strength slider (none to full)."
+    ],
+    "he": [
+      "כתיבה: \"הפתקים שלי\" שומר כמה טקסטים במכשיר ומאפשר לעבור ביניהם.",
+      "סורק: הסרת צללים היא עכשיו מחוון עוצמה (בלי עד מלא)."
+    ]
+  },
+  {
     "v": "0.9.5",
     "date": "2026-12-16",
     "en": [

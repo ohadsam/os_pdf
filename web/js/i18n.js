@@ -110,6 +110,7 @@ const he = {
   'e.allPages': 'על כל העמודים', 'e.onePage': 'יש רק עמוד אחד.', 'e.repeated': 'הועתק ל-{n} עמודים.', 'e.stamp': 'תאריך ושעה', 'e.initials': 'ראשי תיבות', 'e.noName': 'שמרו קודם שם בעמוד התבניות.', 's.multisign': 'חתימה על כל העמודים', 's.multisign.h': 'העתקת חתימה או ראשי תיבות לכל עמוד', 's.tstamp': 'חותמת תאריך ושעה', 's.tstamp.h': 'מוסיף תאריך ושעה לעמוד',
   'c.totals': 'להוסיף שורת סיכום לטבלאות', 'c.totalsHint': 'עמודות של מספרים מסוכמות בשורה אחרונה (אקסל ו-CSV).', 'c.totalWord': 'סה"כ',
   'ss.title': 'מצגת מתמונות', 'ss.hint': '{n} תמונות. אפשר לכתוב כיתוב מתחת לכל אחת.', 'ss.caption': 'כיתוב לתמונה {n}', 'ss.make': 'יצירת מצגת PDF', 'ss.making': 'יוצר מצגת...', 's.slideshow': 'מצגת מתמונות', 's.slideshow.h': 'תמונה בכל שקופית, עם כיתוב', 's.totals': 'שורת סיכום לטבלה', 's.totals.h': 'סוכם עמודות מספרים באקסל או CSV',
+  'w.notes': 'הפתקים שלי', 'w.notesHint': 'שומרים כמה טקסטים במכשיר ועוברים ביניהם. הם לא יוצאים מהמכשיר.', 'w.noteSave': 'שמירת הטקסט הזה', 'w.noteNew': 'פתק חדש', 'w.noNotes': 'עוד אין פתקים שמורים.', 'w.noteSaved': 'נשמר בפתקים שלי.', 'w.noteDel': 'מחיקת פתק', 's.mynotes': 'הפתקים שלי', 's.mynotes.h': 'שמירת כמה טקסטים בכתיבה והחלפה ביניהם', 's.shadowstr': 'עוצמת הסרת צללים', 's.shadowstr.h': 'מחוון בסריקה: מעט או הרבה',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -221,6 +222,7 @@ const en = {
   'e.allPages': 'On every page', 'e.onePage': 'There is only one page.', 'e.repeated': 'Copied to {n} pages.', 'e.stamp': 'Date and time', 'e.initials': 'Initials', 'e.noName': 'Save your name on the Templates page first.', 's.multisign': 'Sign every page', 's.multisign.h': 'Copy a signature or initials to every page', 's.tstamp': 'Date and time stamp', 's.tstamp.h': 'Adds the date and time to the page',
   'c.totals': 'Add a totals row to tables', 'c.totalsHint': 'Number columns are summed in a last row (Excel and CSV).', 'c.totalWord': 'Total',
   'ss.title': 'Pictures to a slideshow', 'ss.hint': '{n} pictures. You can type a caption under each.', 'ss.caption': 'Caption for picture {n}', 'ss.make': 'Make the slideshow PDF', 'ss.making': 'Making the slideshow...', 's.slideshow': 'Pictures to a slideshow', 's.slideshow.h': 'One picture per slide, with captions', 's.totals': 'Totals row for a table', 's.totals.h': 'Sums number columns in Excel or CSV',
+  'w.notes': 'My notes', 'w.notesHint': 'Keep several texts on this device and switch between them. They never leave the device.', 'w.noteSave': 'Save this text', 'w.noteNew': 'New note', 'w.noNotes': 'No saved notes yet.', 'w.noteSaved': 'Saved in My notes.', 'w.noteDel': 'Delete note', 's.mynotes': 'My notes', 's.mynotes.h': 'Keep several texts in the writer and switch between them', 's.shadowstr': 'Shadow removal strength', 's.shadowstr.h': 'A scanner slider: a little or a lot',
 };
 export const STRINGS = { he, en };
 let lang = getLang();

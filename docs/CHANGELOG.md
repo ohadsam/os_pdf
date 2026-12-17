@@ -2,6 +2,15 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.9.6
+
+_2026-12-16_
+
+- en: Writer: "My notes" keeps several texts on the device and lets you switch between them.
+- en: Scanner: shadow removal is now a strength slider (none to full).
+- he: כתיבה: "הפתקים שלי" שומר כמה טקסטים במכשיר ומאפשר לעבור ביניהם.
+- he: סורק: הסרת צללים היא עכשיו מחוון עוצמה (בלי עד מלא).
+
 ## 0.9.5
 
 _2026-12-16_

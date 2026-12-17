@@ -21,3 +21,10 @@ export function addPoint(points, text, at = Date.now(), max = 5, cap = 200000) {
   const list = Array.isArray(points) ? points.filter((p) => p && typeof p.text === 'string' && Number.isFinite(p.at)) : []; if (!String(text).trim()) return list.slice(0, max);
   if (list[0]?.text === text) return list.slice(0, max); return [{ at, text: String(text).slice(0, cap) }, ...list].slice(0, max);
 }
+/** Saved notes (the writer's "My notes"): newest first, at most `max`, each text capped. Pure. */
+export function putNote(list, { id, name, text }, at = Date.now(), max = 30, cap = 100000) {
+  const base = (Array.isArray(list) ? list : []).filter((n) => n && typeof n.id === 'string' && typeof n.text === 'string'); if (!String(text).trim()) return base;
+  const nid = id && base.some((n) => n.id === id) ? id : `n${at.toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`, one = { id: nid, name: String(name || '').trim().slice(0, 60), text: String(text).slice(0, cap), at };
+  return [one, ...base.filter((n) => n.id !== nid)].slice(0, max);
+}
+export const dropNote = (list, id) => (Array.isArray(list) ? list.filter((n) => n && n.id !== id) : []);
