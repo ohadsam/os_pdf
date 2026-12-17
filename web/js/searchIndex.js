@@ -48,6 +48,7 @@ export const FEATURES = [
   { id: 'orient', ic: 'swap', to: '/view', doc: true, act: 'orient', kw: 'עמוד הפוך סריקה הפוכה לסובב אוטומטית תיקון כיוון upside down sideways scan fix direction auto rotate' },
   { id: 'report', ic: 'info', to: '/about', kw: 'דיווח על בעיה תקלה שגיאה לא עובד באג report problem bug error help support' },
   { id: 'imgredact', ic: 'shield', to: '/convert', act: 'imgredact', kw: 'השחרת תמונה צילום תעודה פרטים רגישים טשטוש מידע בתמונה hide sensitive details in a picture photo blur id card black out image' },
+  { id: 'imgmark', ic: 'edit', to: '/convert', act: 'imgmark', kw: 'מרקר שחור השחרה ידנית לצבוע בשחור להסתיר בתמונה black marker hide by hand paint black out redact manual' },
   { id: 'redact', ic: 'shield', to: '/edit', doc: true, kw: 'השחרה הסתרה מידע רגיש צנזור redact black out hide sensitive censor' },
   { id: 'scan', ic: 'scan', to: '/scan', kw: 'סריקה סורק מצלמה צילום מסמך נייר יישור צללים סורק מסמכים scan scanner camera photo paper document straighten shadow png' },
   { id: 'polish', ic: 'sparkle', to: '/', kw: 'שיפור מסמך חידוד ליטוש צבעים חיתוך התאמה לעמוד גודל עמוד polish enhance sharpen crop colours colors fit page size a4 letter' },

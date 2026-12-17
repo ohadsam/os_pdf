@@ -1,5 +1,17 @@
 [
   {
+    "v": "0.11.1",
+    "date": "2026-12-17",
+    "en": [
+      "Black marker: paint over anything by hand in a PDF (Mark up) or in a picture (Convert); the painted text is really removed.",
+      "Pictures: paint extra black over the automatic boxes, and undo strokes."
+    ],
+    "he": [
+      "מרקר שחור: צבעו ידנית ב-PDF (סימון) או בתמונה (המרה); הטקסט שנצבע נמחק באמת.",
+      "בתמונה אפשר לצבוע בשחור מעבר לקופסאות האוטומטיות ולבטל משיכות."
+    ]
+  },
+  {
     "v": "0.11.0",
     "date": "2026-12-17",
     "en": [

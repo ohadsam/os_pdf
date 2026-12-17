@@ -38,9 +38,9 @@ export async function applyItems(bytes, items) {
       else if (it.mark === 'redact') rect(0, 0, pw, ph, { color: rgb(0, 0, 0), opacity: 1, borderWidth: 0 });
       else if (it.mark === 'ul') rect(0, ph - 1.4, pw, 1.4, { color, borderWidth: 0 });
       else if (it.mark === 'st') rect(0, ph / 2 - 0.7, pw, 1.4, { color, borderWidth: 0 });
-      else if (['pen', 'rect', 'ell', 'arrow'].includes(it.mark)) { // strokes made of short straight pieces; points are fractions of the mark's own box
-        const th = Math.min(12, Math.max(0.5, +it.sw || 1.8)), seg = (p, q) => { const [x1, y1] = map(vx + p[0] * pw, vy + p[1] * ph), [x2, y2] = map(vx + q[0] * pw, vy + q[1] * ph); pg.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: th, color, lineCap: 1 }); }, path = (pts) => { for (let k = 1; k < pts.length; k++) seg(pts[k - 1], pts[k]); };
-        if (it.mark === 'pen' && Array.isArray(it.pts)) path(it.pts);
+      else if (['pen', 'rpen', 'rect', 'ell', 'arrow'].includes(it.mark)) { // strokes made of short straight pieces; points are fractions of the mark's own box
+        const th = it.mark === 'rpen' ? Math.min(40, Math.max(4, (+it.sw || 12) * 1.05)) : Math.min(12, Math.max(0.5, +it.sw || 1.8)), seg = (p, q) => { const [x1, y1] = map(vx + p[0] * pw, vy + p[1] * ph), [x2, y2] = map(vx + q[0] * pw, vy + q[1] * ph); pg.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: th, color, lineCap: 1 }); }, path = (pts) => { for (let k = 1; k < pts.length; k++) seg(pts[k - 1], pts[k]); };
+        if ((it.mark === 'pen' || it.mark === 'rpen') && Array.isArray(it.pts)) path(it.pts);
         else if (it.mark === 'rect') path([[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]);
         else if (it.mark === 'ell') path(Array.from({ length: 49 }, (_, k) => [0.5 + 0.5 * Math.cos((k / 48) * 2 * Math.PI), 0.5 + 0.5 * Math.sin((k / 48) * 2 * Math.PI)]));
         else if (it.mark === 'arrow' && Array.isArray(it.pts) && it.pts.length > 1) { const [a0, c0] = [it.pts[0], it.pts[it.pts.length - 1]], hd = arrowHead(a0, c0, pw, ph); path([a0, c0]); path([hd[0], c0, hd[1]]); }

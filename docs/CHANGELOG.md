@@ -2,6 +2,15 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.11.1
+
+_2026-12-17_
+
+- en: Black marker: paint over anything by hand in a PDF (Mark up) or in a picture (Convert); the painted text is really removed.
+- en: Pictures: paint extra black over the automatic boxes, and undo strokes.
+- he: מרקר שחור: צבעו ידנית ב-PDF (סימון) או בתמונה (המרה); הטקסט שנצבע נמחק באמת.
+- he: בתמונה אפשר לצבוע בשחור מעבר לקופסאות האוטומטיות ולבטל משיכות.
+
 ## 0.11.0
 
 _2026-12-17_

@@ -126,6 +126,7 @@ const he = {
   'rp.btn': 'הכנת דיווח על בעיה', 'rp.title': 'דיווח על בעיה', 'rp.hint': 'זה טקסט שמכין את המידע הטכני (גרסה, מכשיר, שגיאה אחרונה). שום דבר לא נשלח מהאפליקציה. תוכלו להעתיק ולשלוח למי שעוזר לכם.', 'rp.share': 'שיתוף', 's.report': 'דיווח על בעיה', 's.report.h': 'מכין טקסט לשליחה, בלי לשלוח כלום',
   'g.filter': 'חיפוש פעולה...', 'g.read': 'קריאה והבנה', 'g.pages': 'עמודים', 'g.edit': 'שינוי התוכן', 'g.safe': 'פרטיות ואבטחה', 'g.file': 'הקובץ',
   'ir.title': 'הסתרת פרטים רגישים בתמונה', 'ir.text': 'נקרא את הכיתוב בתמונה במכשיר בלבד, נשחיר ת.ז., כרטיס אשראי, מייל וטלפון, ותוכלו לבדוק ולבטל סימונים לפני השמירה. הפרטים המושחרים נמחקים מהתמונה החדשה באמת.', 'ir.found': 'נמצאו {n} מקומות. הקישו על קופסה כדי להסיר או להחזיר אותה.', 'ir.none': 'לא נמצאו פרטים רגישים בתמונה.', 'ir.noneOn': 'אין קופסאות מסומנות לשמירה.', 'ir.save': 'שמירת תמונה חדשה', 'ir.ready': 'התמונה המושחרת מוכנה', 's.imgredact': 'השחרת פרטים בתמונה', 's.imgredact.h': 'תמונה של תעודה או מסמך: מסתיר ת.ז., אשראי, מייל וטלפון',
+  'm.rpen': 'מרקר שחור', 'm.rpen.h': 'צביעה חופשית בשחור, והטקסט מתחת נמחק באמת', 'ir.manual': 'צבעו בעזרת האצבע או העכבר את מה שרוצים להסתיר. הקישו על קופסה כדי להסיר אותה.', 'ir.marker': 'עובי המרקר', 'ir.byHand': 'השחרה ידנית של תמונה', 's.imgmark': 'השחרה ידנית עם מרקר', 's.imgmark.h': 'צובעים בשחור בתמונה או ב-PDF',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -253,6 +254,7 @@ const en = {
   'rp.btn': 'Prepare a problem report', 'rp.title': 'Report a problem', 'rp.hint': 'This text gathers the technical facts (version, device, last error). The app sends nothing. Copy it and send it to whoever helps you.', 'rp.share': 'Share', 's.report': 'Report a problem', 's.report.h': 'Prepares text to send; sends nothing',
   'g.filter': 'Find an action...', 'g.read': 'Read and understand', 'g.pages': 'Pages', 'g.edit': 'Change the content', 'g.safe': 'Privacy and safety', 'g.file': 'The file',
   'ir.title': 'Hide sensitive details in a picture', 'ir.text': 'We read the text in the picture on this device only, black out ID numbers, cards, e-mails and phones, and you can check and undo boxes before saving. The hidden details are really gone from the new picture.', 'ir.found': 'Found {n} places. Tap a box to remove or restore it.', 'ir.none': 'No sensitive details found in the picture.', 'ir.noneOn': 'No boxes are on, nothing to save.', 'ir.save': 'Save a new picture', 'ir.ready': 'Your hidden-details picture is ready', 's.imgredact': 'Hide details in a picture', 's.imgredact.h': 'A photo of a card or paper: hides ID, card, e-mail, phone',
+  'm.rpen': 'Black marker', 'm.rpen.h': 'Free black painting; the text beneath is really removed', 'ir.manual': 'Paint over what you want to hide with a finger or the mouse. Tap a box to remove it.', 'ir.marker': 'Marker thickness', 'ir.byHand': 'Black out a picture by hand', 's.imgmark': 'Black out by hand with a marker', 's.imgmark.h': 'Paint black over a picture or a PDF',
 };
 export const STRINGS = { he, en };
 let lang = getLang();

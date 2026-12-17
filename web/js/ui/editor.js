@@ -247,7 +247,7 @@ async function save() {
   const job = async () => {
     const items = cur.items.map((i) => ({ ...i })), base = hasForm ? await fillForm(cur.bytes, cur.form) : cur.bytes; // real form fields first, then the person's own additions on top
     let bytes = base; if (items.length) { try { bytes = await applyItems(base, items); } catch { if (hasForm) throw new Error('broken'); const safe = await safeCopy(cur.pdf, cur.name); bytes = await applyItems(safe.bytes, items); } } // encrypted/odd files: fall back to a rebuilt copy
-    const burn = new Set(items.filter((i) => i.kind === 'mark' && i.mark === 'redact').map((i) => i.page)); if (flat) origPages.forEach((n) => burn.add(n)); if (burn.size) bytes = await flattenPages(bytes, burn);
+    const burn = new Set(items.filter((i) => i.kind === 'mark' && (i.mark === 'redact' || i.mark === 'rpen')).map((i) => i.page)); if (flat) origPages.forEach((n) => burn.add(n)); if (burn.size) bytes = await flattenPages(bytes, burn);
     return { bytes, name: outName(cur.name, items, hasForm), mime: 'application/pdf' };
   };
   await run(t('e.saving'), job, true);

@@ -31,6 +31,7 @@ async function runFeature(f) {
   if (f.act === 'docinfo') { const { infoSheet } = await import('./filedata.js'); setTimeout(infoSheet, 350); }
   if (f.act === 'flatform') { const { flattenFlow } = await import('./filedata.js'); setTimeout(flattenFlow, 350); }
   if (f.act === 'imgredact') { const { imageRedactFlow } = await import('./imgredact.js'); setTimeout(imageRedactFlow, 350); }
+  if (f.act === 'imgmark') { const { imageRedactFlow } = await import('./imgredact.js'); setTimeout(() => imageRedactFlow(true), 350); }
   if (f.act === 'summary') { const { summarySheet } = await import('./smart.js'); setTimeout(summarySheet, 350); }
   if (f.act === 'sensitive') { const { sensitiveFlow } = await import('./smart.js'); setTimeout(sensitiveFlow, 350); }
   if (f.act === 'orient') { const { orientFlow } = await import('./smart.js'); setTimeout(orientFlow, 350); }
