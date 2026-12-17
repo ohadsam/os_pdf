@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.11.0
+
+_2026-12-17_
+
+- en: Convert: "Hide sensitive details in a picture" reads a photo on the device, blacks out ID numbers, cards, e-mails and phones, lets you tap boxes on/off, and saves a new picture.
+- he: המרה: "הסתרת פרטים רגישים בתמונה" קוראת תמונה במכשיר, משחירה ת.ז., כרטיס אשראי, מייל וטלפון, מאפשרת להקיש על קופסאות להסרה או החזרה, ושומרת תמונה חדשה.
+
 ## 0.10.1
 
 _2026-12-17_

@@ -188,3 +188,10 @@ test('orientation: the turn with the most real words wins, a tie is not sure', (
   const w = (n) => Array.from({ length: n }, () => ({ text: 'hello' })), sc = [orientScore(w(1)), orientScore(w(2)), orientScore(w(30)), orientScore([{ text: 'x1' }, { text: '|' }])];
   assert.deepEqual(bestTurn(sc), { turn: 180, sure: true }); assert.equal(bestTurn([40, 38, 41, 39]).sure, false); assert.equal(bestTurn([0, 0, 0, 0]).sure, false);
 });
+
+import { sensitiveWords } from '../../web/js/pdf/imgredact.js';
+test('picture redaction: finds ID, split card number and e-mail words, keeps plain words', () => {
+  const W = (text, x, y) => ({ text, x0: x, y0: y, x1: x + 40, y1: y + 12 });
+  const ws = [W('Hello', 0, 0), W('123456782', 50, 0), W('4111', 0, 30), W('1111', 50, 30), W('1111', 100, 30), W('1111', 150, 30), W('mail:', 0, 60), W('a@b.org', 50, 60), W('world', 0, 90)];
+  assert.deepEqual(sensitiveWords(ws), [1, 2, 3, 4, 5, 7]);
+});
