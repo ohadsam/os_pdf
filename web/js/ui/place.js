@@ -15,7 +15,7 @@ export function placeSheet({ kind = 'other', label = '' } = {}) {
     const s = openSheet((close) => {
       const pick = (v) => fin(v, close), big = (ic, text, v) => h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => pick(v) }, icon(ic), text);
       return [h('h2', null, title), best.length > 0 && h('div', null, h('p', { class: 'muted' }, t('p.suggested')), h('ul', { class: 'list' }, ...best.map((x) => tplButton(x, pick)))),
-        h('p', { class: 'muted' }, t(best.length ? 'p.or' : 'p.noTpl')), h('div', { class: 'actions' }, big('text', t('e.text'), { type: 'text' }), big('sign', t('e.sign'), { type: 'sign' }), big('image', t('e.image'), { type: 'image' })),
+        h('p', { class: 'muted' }, t(best.length ? 'p.or' : 'p.noTpl')), h('div', { class: 'actions' }, big('text', t('e.text'), { type: 'text' }), big('sign', t('e.sign'), { type: 'sign' }), big('edit', t('hw.btn'), { type: 'hand' }), big('finger', t('fp.btn'), { type: 'print' }), big('image', t('e.image'), { type: 'image' })),
         rest.length > 0 && h('details', { class: 'sec' }, h('summary', null, t('p.more'), h('span', { class: 'muted' }, ` (${rest.length})`)), h('ul', { class: 'list' }, ...rest.map((x) => tplButton(x, pick)))),
         h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => { fin(null, close); go('/templates'); } }, icon('settings'), t('tpl.manage')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => pick(null) }, t('cancel')))];
     }, { label: title });

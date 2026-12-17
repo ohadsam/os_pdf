@@ -195,3 +195,13 @@ test('picture redaction: finds ID, split card number and e-mail words, keeps pla
   const ws = [W('Hello', 0, 0), W('123456782', 50, 0), W('4111', 0, 30), W('1111', 50, 30), W('1111', 100, 30), W('1111', 150, 30), W('mail:', 0, 60), W('a@b.org', 50, 60), W('world', 0, 90)];
   assert.deepEqual(sensitiveWords(ws), [1, 2, 3, 4, 5, 7]);
 });
+
+import { sanitizeTemplate, matchesFor } from '../../web/js/templates.js';
+import { kindOfLabel } from '../../web/js/pdf/fields.js';
+test('handwriting and fingerprint templates: kept as pictures, matched to blanks, label detected', () => {
+  const png = 'data:image/png;base64,iVBORw0KGgo=';
+  const hw = sanitizeTemplate({ id: 'abcd1', kind: 'handwriting', name: 'Note', data: png }), fp = sanitizeTemplate({ id: 'abcd2', kind: 'fingerprint', name: 'Thumb', data: png }), bad = sanitizeTemplate({ id: 'abcd3', kind: 'fingerprint', name: 'x', data: 'javascript:1' });
+  assert.equal(hw.kind, 'handwriting'); assert.equal(fp.w, 0.1); assert.equal(bad, null);
+  assert.deepEqual(matchesFor('fingerprint', [hw, fp]).map((x) => x.id), ['abcd2']); assert.deepEqual(matchesFor('name', [hw, fp]).map((x) => x.id), ['abcd1']); assert.deepEqual(matchesFor('signature', [hw, fp]), []);
+  assert.equal(kindOfLabel('טביעת אצבע:'), 'fingerprint'); assert.equal(kindOfLabel('Fingerprint:'), 'fingerprint'); assert.equal(kindOfLabel('חתימה'), 'signature');
+});

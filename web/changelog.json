@@ -1,5 +1,17 @@
 [
   {
+    "v": "0.12.0",
+    "date": "2026-12-17",
+    "en": [
+      "Handwriting pad: write with a finger, pen or mouse and place it on the page; keep it as a template.",
+      "Fingerprint: press a finger on a pad (or use a photo of a print); a \"fingerprint\" blank on a form is found automatically."
+    ],
+    "he": [
+      "משטח כתב יד: כותבים באצבע, בעט או בעכבר ומציבים על הדף; אפשר לשמור כתבנית.",
+      "טביעת אצבע: לוחצים באצבע על משטח (או מצלמים טביעה); שדה \"טביעת אצבע\" בטופס מזוהה אוטומטית."
+    ]
+  },
+  {
     "v": "0.11.1",
     "date": "2026-12-17",
     "en": [

@@ -64,6 +64,8 @@ export const FEATURES = [
   { id: 'backup', ic: 'save', to: '/templates', kw: 'גיבוי שחזור תבניות העברה לטלפון אחר backup restore export import templates' },
   { id: 'open', ic: 'open', to: '/', kw: 'פתיחה קובץ מסמך קריאה צפייה פידיאף open file view read document' },
   { id: 'edit', ic: 'edit', to: '/edit', doc: true, kw: 'עריכה הוספת טקסט כתיבה מילוי edit add text write fill' },
+  { id: 'handwriting', ic: 'edit', to: '/edit', doc: true, kw: 'כתב יד פד כתיבה עם אצבע עט הערה בכתב יד handwriting pad write by hand pen finger note' },
+  { id: 'fingerprint', ic: 'finger', to: '/edit', doc: true, kw: 'טביעת אצבע טביעת אגודל חותמת אצבע fingerprint thumbprint thumb print ink' },
   { id: 'sign', ic: 'sign', to: '/edit', doc: true, kw: 'חתימה חתום חתימה דיגיטלית sign signature' },
   { id: 'picture', ic: 'image', to: '/edit', doc: true, kw: 'תמונה חותמת לוגו הוספת תמונה picture image stamp logo' },
   { id: 'format', ic: 'style', to: '/edit', doc: true, kw: 'עיצוב גופן גודל מודגש צבע יישור שמאל ימין מרכז font size bold colour color align style resize' },

@@ -2,6 +2,15 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.12.0
+
+_2026-12-17_
+
+- en: Handwriting pad: write with a finger, pen or mouse and place it on the page; keep it as a template.
+- en: Fingerprint: press a finger on a pad (or use a photo of a print); a "fingerprint" blank on a form is found automatically.
+- he: משטח כתב יד: כותבים באצבע, בעט או בעכבר ומציבים על הדף; אפשר לשמור כתבנית.
+- he: טביעת אצבע: לוחצים באצבע על משטח (או מצלמים טביעה); שדה "טביעת אצבע" בטופס מזוהה אוטומטית.
+
 ## 0.11.1
 
 _2026-12-17_

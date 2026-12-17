@@ -400,6 +400,17 @@ await step('black marker: paint over a PDF (text really gone) and over a picture
   const frac = await p.evaluate(async (a) => { const b = await createImageBitmap(new Blob([new Uint8Array(a)])), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const g = c.getContext('2d'); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, b.width, b.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 40) n++; return n / (d.length / 4); }, [...out.bytes]);
   if (!(frac > 0.02)) throw new Error(`marker not burned into the picture: ${frac}`); await p.context().close();
 });
+await step('handwriting pad and fingerprint: draw, place, keep as template, reuse, templates screen', async () => {
+  let p = await newPage({ lang: 'en', width: 900 }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
+  await p.getByRole('button', { name: 'Handwriting', exact: true }).click(); const c = p.locator('.sign-canvas'); await c.waitFor(); await axe(p, 'handwriting pad'); let q = await c.boundingBox();
+  await p.mouse.move(q.x + q.width * 0.1, q.y + q.height * 0.3); await p.mouse.down(); await p.mouse.move(q.x + q.width * 0.8, q.y + q.height * 0.5, { steps: 12 }); await p.mouse.up();
+  await p.getByRole('button', { name: 'Use it', exact: false }).last().click().catch(async () => { await p.locator('[role=dialog] .btn-primary').last().click(); }); await p.waitForFunction(() => document.querySelectorAll('.it img, .it.img').length >= 1, null, { timeout: 8000 });
+  await p.getByRole('button', { name: 'Fingerprint', exact: true }).click(); await p.locator('.sign-canvas').waitFor(); await axe(p, 'fingerprint pad'); q = await p.locator('.sign-canvas').boundingBox(); await p.mouse.click(q.x + q.width / 2, q.y + q.height / 2);
+  await p.locator('[role=dialog] .btn-primary').last().click(); await p.waitForFunction(() => document.querySelectorAll('.it img, .it.img').length >= 2, null, { timeout: 8000 });
+  const kinds = await p.evaluate(() => JSON.parse(localStorage.getItem('pdfos.templates') || '[]').map((x) => x.kind)); if (!kinds.includes('handwriting') || !kinds.includes('fingerprint')) throw new Error(`not kept: ${kinds}`);
+  await p.getByRole('button', { name: 'Fingerprint', exact: true }).click(); await p.locator('.sign-canvas').waitFor(); if (!(await p.locator('[role=dialog] img.thumb').count())) throw new Error('saved print not offered'); await p.getByRole('button', { name: 'Cancel' }).last().click();
+  await p.goto(BASE + '#/templates'); await p.waitForSelector('h1'); await p.getByText('Saved handwriting').waitFor(); await p.getByText('Saved fingerprints').waitFor(); await axe(p, 'templates with handwriting'); await overflow(p, 'templates with handwriting'); await p.context().close();
+});
 await step('marks: highlight, underline, strike, pen draw and save; black-out really removes the text', async () => {
   const drag = async (p, a, b) => { const r = await p.locator('.ovl').first().boundingBox(); await p.mouse.move(r.x + r.width * a[0], r.y + r.height * a[1]); await p.mouse.down(); await p.mouse.move(r.x + r.width * ((a[0] + b[0]) / 2), r.y + r.height * ((a[1] + b[1]) / 2), { steps: 4 }); await p.mouse.move(r.x + r.width * b[0], r.y + r.height * b[1], { steps: 4 }); await p.mouse.up(); };
   const tool = async (p, name) => { await p.getByRole('button', { name: 'Mark up' }).click(); await p.locator('[role=dialog]').locator('button.item', { hasText: name }).click(); };

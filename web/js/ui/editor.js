@@ -9,7 +9,7 @@ import { icon } from '../icons.js';
 import { cur } from '../doc.js';
 import { mountPages } from './pages.js';
 import { openSheet, confirmSheet } from './sheet.js';
-import { signatureSheet } from './signpad.js';
+import { signatureSheet, padSheet } from './signpad.js';
 import { resultSheet } from './shareSheet.js';
 import { run } from './viewer.js';
 import { getTemplates, inProfile, profileFrom, dataToBytes, addTemplate, matchesFor, firstOf } from '../templates.js';
@@ -32,7 +32,7 @@ import { noteColorSheet, notesSheet } from './notes.js';
 import { markSheet, attachMarks, renderMark } from './marks.js';
 import { flattenPages } from '../pdf/redact.js';
 import { groupLines, sampleColors, replacementItem } from '../pdf/textedit.js';
-const FIELDS = [...FIELD_KINDS.filter((k) => k !== 'signature'), 'other'];
+const FIELDS = [...FIELD_KINDS.filter((k) => k !== 'signature' && k !== 'fingerprint'), 'other'];
 let origOn = false, origLines = new Map(), signMode = false, fields = [], markTool = null, mounted = null, sel = null, tapDown = null, visible = 1, hist = [], redoSt = [], sugs = [], overlays = new Map(), els = new Map(), bar = null, cleanup = [];
 const uid = () => Math.random().toString(36).slice(2, 9);
 export function unmountEditor() { origOn = false; origLines = new Map(); markTool = null; mounted?.destroy(); mounted = null; sel = null; sugs = []; fields = []; overlays = new Map(); els = new Map(); bar?.remove(); bar = null; cleanup.forEach((f) => f()); cleanup = []; }
@@ -42,7 +42,7 @@ export async function editorPage(main) {
   main.classList.add('wide'); hist = []; redoSt = []; sel = null; sugs = [];
   const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), tools = foldable(h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('e.tools') },
     tb('back', t('back'), () => go('/view'), 'flip-rtl'), h('span', { class: 'tb-sep' }),
-    ...(getTbStyle() === 'all' ? [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('check', t('fld.check'), () => addField('check')), tb('text', t('fld.text'), () => addField('text')), tb('calendar', t('e.stamp'), addStamp), tb('user', t('e.initials'), addInitials), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)] : [dropdown(t('e.add'), 'plus', [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)])]), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
+    ...(getTbStyle() === 'all' ? [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('edit', t('hw.btn'), addHand), tb('finger', t('fp.btn'), addPrint), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('check', t('fld.check'), () => addField('check')), tb('text', t('fld.text'), () => addField('text')), tb('calendar', t('e.stamp'), addStamp), tb('user', t('e.initials'), addInitials), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)] : [dropdown(t('e.add'), 'plus', [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('edit', t('hw.btn'), addHand), tb('finger', t('fp.btn'), addPrint), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)])]), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
     h('span', { class: 'tb-sep' }), tb('undo', t('e.undo'), undo), tb('redo', t('e.redo'), redo), tb('save', t('e.save'), save, '', true)), [t('tb.collapse'), t('tb.expand')], true);
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), tools, host, h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind));
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
@@ -169,6 +169,8 @@ async function pastePicture() {
 async function addPasted(blob) { try { addItem(imageItem(await fileToDataUrl(blob, 900), center(0.35, 0.2), 0.35)); } catch { toast(t('err.image')); } }
 async function addText() { const v = await textSheet(); if (v && v.trim()) addItem(textItem(v, center())); }
 async function addSign() { const d = await signatureSheet(); if (d) addItem(imageItem(d, center(0.3, 0.1), 0.3)); }
+async function addHand() { const d = await padSheet('handwriting'); if (d) addItem({ ...imageItem(d, center(0.4, 0.15), 0.4), sig: true }); }
+async function addPrint() { const d = await padSheet('fingerprint'); if (d) addItem({ ...imageItem(d, center(0.1, 0.1), 0.1), sig: true }); }
 async function addImage() { const [f] = await pickFiles({ accept: 'image/png,image/jpeg' }); if (!f) return; try { addItem(imageItem(await fileToDataUrl(f, 900), center(0.35, 0.2), 0.35)); } catch { toast(t('err.image')); } }
 function addTemplateItem() {
   const list = inProfile();
@@ -178,7 +180,7 @@ function addTemplateItem() {
 }
 /** Puts a saved template on the page; a detected blank (s) shrinks pictures to fit and sizes text to the line. */
 function useTemplate(x, at = center(0.3, 0.06), s = null) {
-  if (x.data) { const sz = s && sizeOf(s.page); addItem({ ...imageItem(x.data, s ? { ...at, y: clamp(at.y - 0.01) } : at, s ? Math.min(x.w || 0.3, (s.w / sz.w) * 1.2) : x.w || 0.25), sig: x.kind === 'signature' }); return true; }
+  if (x.data) { const sz = s && sizeOf(s.page); addItem({ ...imageItem(x.data, s ? { ...at, y: clamp(at.y - 0.01) } : at, s ? Math.min(x.w || 0.3, (s.w / sz.w) * 1.2) : x.w || 0.25), sig: x.kind === 'signature' || x.kind === 'handwriting' || x.kind === 'fingerprint' }); return true; }
   const st = { ...(x.style || {}) }; if (s && !st.size) st.size = Math.max(8, Math.min(14, s.h * 0.8));
   addItem(textItem(x.kind === 'date' ? valueFor('date', {}) : x.value, at, st)); return true;
 }
@@ -195,6 +197,7 @@ async function applyChoice(c, at, s = null) {
   if (c.type === 'template') return (await unlock()) && useTemplate(c.tpl, at, s); // saved signatures and details can be locked behind the phone's lock
   if (c.type === 'text') { const v = await textSheet(''); if (!v || !v.trim()) return false; addItem(textItem(v, at, s ? { size: Math.max(8, Math.min(14, s.h * 0.8)) } : {})); return true; }
   if (c.type === 'sign') { const d = await signatureSheet(); if (!d) return false; addItem({ ...imageItem(d, at, 0.3), sig: true }); return true; }
+  if (c.type === 'hand' || c.type === 'print') { const d = await padSheet(c.type === 'hand' ? 'handwriting' : 'fingerprint'); if (!d) return false; const w = s ? Math.min(c.type === 'hand' ? 0.4 : 0.1, (s.w / sizeOf(s.page).w) * 1.2) : c.type === 'hand' ? 0.4 : 0.1; addItem({ ...imageItem(d, at, w), sig: true }); return true; }
   if (c.type === 'image') { const [f] = await pickFiles({ accept: 'image/png,image/jpeg' }); if (!f) return false; try { addItem(imageItem(await fileToDataUrl(f, 900), at, 0.35)); return true; } catch { toast(t('err.image')); } }
   return false;
 }
@@ -203,7 +206,7 @@ const candidates = (kind) => { const l = matchesFor(kind); return kind === 'date
 function saveTemplate() {
   const it = item(sel); if (!it) return; const txt = it.kind === 'text';
   openSheet((close) => {
-    const name = h('input', { type: 'text', id: 'st-name', maxlength: 60, autofocus: true, value: txt ? String(it.text).split('\n')[0].slice(0, 30) : t(it.w > 0.2 ? 'sig.name' : 'e.image') }), kind = h('select', { id: 'st-kind' }, ...(txt ? FIELDS.map((k) => h('option', { value: k }, t(`f.${k}`))) : ['signature', 'image'].map((k) => h('option', { value: k }, t(k === 'signature' ? 'f.signature' : 'e.image')))));
+    const name = h('input', { type: 'text', id: 'st-name', maxlength: 60, autofocus: true, value: txt ? String(it.text).split('\n')[0].slice(0, 30) : t(it.w > 0.2 ? 'sig.name' : 'e.image') }), kind = h('select', { id: 'st-kind' }, ...(txt ? FIELDS.map((k) => h('option', { value: k }, t(`f.${k}`))) : ['signature', 'handwriting', 'fingerprint', 'image'].map((k) => h('option', { value: k }, t(k === 'image' ? 'e.image' : `f.${k}`)))));
     return [h('h2', null, t('e.saveTpl')), h('p', { class: 'muted' }, t('e.saveTplHint')), h('label', { class: 'f', for: 'st-name' }, t('tpl.name'), name), h('label', { class: 'f', for: 'st-kind' }, t('tpl.kind'), kind),
       h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('cancel')), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { close();
         const r = txt ? addTemplate({ kind: 'text', name: name.value, field: kind.value, value: it.text, style: { size: it.size, bold: it.bold, italic: !!it.italic, align: it.align, color: it.color, w: it.w } }) : addTemplate({ kind: kind.value, name: name.value, data: it.src, w: it.w });
