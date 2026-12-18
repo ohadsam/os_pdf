@@ -14,6 +14,7 @@ import { getMeta, setMeta, view, matchPages, TAGS } from '../recentmeta.js';
 import { getSafeOpen, getRecent, getRecentDays, getSimple } from '../store.js';
 import { recentList, recentLoad, recentClear } from '../recent.js';
 import { art, brandArt } from './art.js';
+import { orderTiles, tileUse, countTile, hiddenTiles, setHiddenTiles, resetTiles } from '../tiles.js';
 const ERR = { 'not-pdf': 'err.notPdf', 'too-big': 'err.tooBig', broken: 'err.broken', password: 'err.password' };
 /** Opens a File/{name,bytes}: a PDF opens in the viewer, any other supported type is offered for conversion. */
 export async function openAny(file) {
@@ -96,6 +97,17 @@ function recentBlock() {
   });
   return box;
 }
+/** The home tiles in the person's order, with a small "customise" sheet (hide / show / reset). */
+function tilesBlock(tile) {
+  const ALL = [['goals', 'sparkle', 'gl.title', 'gl.tile', async () => (await import('./goals.js')).goalsSheet()], ['write', 'fEdit', 'home.write', 'home.writeHint', () => go('/write')], ['convert', 'fConv', 'home.convert', 'home.convertHint', () => go('/convert')], ['merge', 'copy', 'home.merge', 'home.mergeHint', mergeFiles], ['scan', 'scan', 'home.scan', 'home.scanHint', () => go('/scan')], ['pics', 'fPic', 'home.pics', 'home.picsHint', () => flow('pics')], ['polish', 'sparkle', 'home.polish', 'home.polishHint', () => flow('polish')], ['sign', 'fSign', 'home.sign', 'home.signHint', signAndSend], ['templates', 'fTpl', 'home.templates', 'home.templatesHint', () => go('/templates')], ['guide', 'book', 'home.guide', 'home.guideHint', () => go('/guide')]];
+  const box = h('div'), grid = h('div', { class: 'tiles' });
+  const paint = () => { const hide = hiddenTiles(), ids = orderTiles(ALL.map((x) => x[0]), tileUse(), hide); setChildren(grid, ...ids.map((id) => { const [, ic, ti, hi, fn] = ALL.find((x) => x[0] === id); return tile(ic, t(ti), t(hi), () => { countTile(id); fn(); }); })); };
+  paint();
+  const edit = () => openSheet((close) => [h('h2', null, t('tl.title')), h('p', { class: 'muted' }, t('tl.hint')), h('div', { class: 'list' }, ...ALL.map(([id, ic, ti]) => h('label', { class: 'item', for: `tl-${id}` }, icon(ic), h('span', { class: 'grow' }, h('b', null, t(ti))), h('input', { type: 'checkbox', id: `tl-${id}`, checked: !hiddenTiles().includes(id) || null, 'aria-label': t(ti), onchange: (e) => { const hid = hiddenTiles().filter((x) => x !== id); if (!e.target.checked) hid.push(id); setHiddenTiles(hid); paint(); } })))),
+    h('div', { class: 'actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => { resetTiles(); paint(); close(); } }, t('tl.reset')), h('button', { class: 'btn btn-primary', type: 'button', onclick: close }, t('close')))], { label: t('tl.title') });
+  box.append(grid, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', id: 'tl-edit', onclick: edit }, icon('settings'), t('tl.title')));
+  return box;
+}
 export function homePage(main, update) {
   const openPrivately = async () => { priv.next = true; try { await choose(); } finally { priv.next = false; } };
   const choose = async () => { const [f] = await pickFiles({ accept: '.pdf,application/pdf,.docx,.doc,.png,.jpg,.jpeg,.csv,.xlsx,.xls,.txt,.md,.markdown,.html,.htm,.pptx,.ppt' }); if (f) await openAny(f); };
@@ -112,6 +124,6 @@ export function homePage(main, update) {
     h('div', { class: 'hero' }, brandArt('hero', 'home-hero', 'hero-art'), h('h1', null, t('home.title')), h('p', { class: 'lead' }, t('home.lead')), h('div', { class: 'hero-actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: choose }, icon('open'), t('home.open')), h('button', { class: 'btn btn-primary', type: 'button', onclick: openPrivately }, icon('lock'), t('home.private')), h('button', { class: 'btn btn-primary scan-cta', type: 'button', onclick: () => go('/scan') }, icon('scan'), t('home.scan'))),
       cur.pdf && h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('/view') }, icon('fView'), t('home.continue', { name: shortName(cur.name) }))),
     pendingBlock(),
-    h('div', { class: 'tiles' }, tile('sparkle', t('gl.title'), t('gl.tile'), async () => (await import('./goals.js')).goalsSheet()), tile('fEdit', t('home.write'), t('home.writeHint'), () => go('/write')), tile('fConv', t('home.convert'), t('home.convertHint'), () => go('/convert')), tile('copy', t('home.merge'), t('home.mergeHint'), mergeFiles), tile('scan', t('home.scan'), t('home.scanHint'), () => go('/scan')), tile('fPic', t('home.pics'), t('home.picsHint'), () => flow('pics')), tile('sparkle', t('home.polish'), t('home.polishHint'), () => flow('polish')), tile('fSign', t('home.sign'), t('home.signHint'), signAndSend), tile('fTpl', t('home.templates'), t('home.templatesHint'), () => go('/templates')), tile('book', t('home.guide'), t('home.guideHint'), () => go('/guide'))),
+    tilesBlock(tile),
     recentBlock(), matchMedia('(pointer:fine)').matches && drop, h('p', { class: 'muted' }, icon('lock'), ' ', t('home.privacy'))));
 }

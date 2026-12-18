@@ -14,7 +14,7 @@ import { printSheet } from './print.js';
 import { mountSidebar } from './sidebar.js';
 import { scanRisks, scanRisksDeep } from '../pdf/risk.js';
 import { replaceSheet, stampSheet, shrinkSheet, cropSheet, metaFlow, searchableFlow, splitSheet, imagesSheet } from './pagetools.js';
-import { getNight, setNight } from '../store.js';
+import { getNight, setNight, readJson, writeJson } from '../store.js';
 import { markHits, findBar } from './hits.js';
 import { readAloud } from './readaloud.js';
 import { ocrFlow } from './ocr.js';
@@ -39,6 +39,7 @@ export async function viewerPage(main) {
   const riskBar = (risk) => { const why = [risk.js && t('risk.js'), risk.launch && t('risk.launch'), risk.embedded && t('risk.embedded')].filter(Boolean); return why.length ? h('div', { class: 'risk', role: 'status' }, icon('shield'), h('span', { class: 'grow' }, t('risk.title'), ' ', why.join(' · ')), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => run(t('v.making'), (p) => safeCopy(cur.pdf, cur.name, p), true) }, t('v.safe'))) : null; };
   const quick = riskBar(scanRisks(cur.bytes)), doc0 = cur.bytes;
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), bar, quick, side.el, indWrap);
+  if (cur.sizes.length >= 300 || cur.bytes.length > 30e6) { const note = h('div', { class: 'risk', role: 'status', id: 'big-note' }, icon('info'), h('span', { class: 'grow' }, t('big.note', { n: cur.sizes.length, mb: Math.round(cur.bytes.length / 1048576) })), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => note.remove() }, t('close'))); bar.after(note); } // a big file: say once that the heavy actions take longer
   if (!quick) scanRisksDeep(doc0).then((r) => { const b = r.any && cur.bytes === doc0 && riskBar(r); if (b) bar.after(b); }).catch(() => {});
   mounted = mountPages(host, cur.pdf, cur.sizes, { onPage: (n) => { shown = n; if (cur.recentId) { clearTimeout(pageTimer); const id = cur.recentId; pageTimer = setTimeout(() => recentPage(id, n), 800); } ind.textContent = `${n} / ${cur.sizes.length}`; side?.setPage(n); } });
   { let x0 = 0, y0 = 0, t0 = 0; // a quick sideways swipe (touch, not zoomed in) goes to the next / previous page; vertical scrolling is untouched
@@ -48,9 +49,13 @@ export async function viewerPage(main) {
   ind.textContent = `1 / ${cur.sizes.length}`; if (cur.find) { markHits(mounted, cur.pdf, cur.sizes, cur.find); const fb = findBar(mounted, cur.find, () => { cur.find = null; document.querySelectorAll('.hit').forEach((x) => x.remove()); }); if (fb) document.getElementById('app')?.append(fb); } if (cur.jump) { const n = cur.jump; cur.jump = 0; setTimeout(() => mounted?.scrollTo(n), 120); } announce(t('v.opened', { name: cur.name, n: cur.sizes.length }));
   function zoom(d) { const z = mounted.setZoom(mounted.zoom + d); toast(`${Math.round(z * 100)}%`); }
   function moreSheet() {
-    openSheet((close) => [h('h2', null, t('v.more')),
+    const s0 = openSheet((close) => [h('h2', null, t('v.more')),
       h('dl', { class: 'kv' }, h('dt', null, t('v.file')), h('dd', null, cur.name), h('dt', null, t('v.size')), h('dd', null, fmtSize(cur.bytes.length)), h('dt', null, t('v.pages')), h('dd', null, String(cur.sizes.length))),
       h('input', { type: 'search', class: 'mf', id: 'more-filter', 'aria-label': t('g.filter'), placeholder: t('g.filter'), oninput: (e) => { const q = e.target.value.trim().toLowerCase(); e.target.parentElement.querySelectorAll('.mgrp').forEach((g) => { let any = false; g.querySelectorAll('.item').forEach((it) => { const m = !q || it.textContent.toLowerCase().includes(q); it.hidden = !m; any = any || m; }); g.hidden = !any; }); } }),
+      h('section', { class: 'mgrp only-narrow' }, h('h3', { class: 'mh' }, t('g.quick')), h('div', { class: 'list' },
+        canSpeak() && row('sound', t('ra.title'), '', () => { close(); if (reader) { reader.destroy(); reader = null; } else reader = readAloud(document.querySelector('main'), { pdf: cur.pdf, count: cur.sizes.length, page: () => shown, goto: (n) => mounted?.scrollTo(n) }); }),
+        row('zoomIn', t('v.zoomIn'), '', () => { close(); zoom(0.25); }), row('zoomOut', t('v.zoomOut'), '', () => { close(); zoom(-0.25); }))),
+      h('section', { class: 'mgrp', id: 'more-recent', hidden: true }, h('h3', { class: 'mh' }, t('g.recent')), h('div', { class: 'list' })),
       h('section', { class: 'mgrp' }, h('h3', { class: 'mh' }, t('g.read')), h('div', { class: 'list' },
         row('moon', t('v.night'), t('v.nightHint'), () => { setNight(!getNight()); host.classList.toggle('night', getNight()); close(); toast(t(getNight() ? 'v.nightOn' : 'v.nightOff')); }),
         row('sparkle', t('sm.title'), t('sm.row'), async () => { close(); (await import('./smart.js')).summarySheet(); }),
@@ -87,7 +92,7 @@ export async function viewerPage(main) {
         row('convert', t('cmp.title'), t('cmp.hint'), () => { close(); go('/compare'); }),
         row('download', t('cp.title'), t('cp.hint'), () => { close(); shrinkSheet(); }),
         row('x', t('v.close'), t('v.closeHint'), () => { close(); closeDoc(); go('/'); }))),
-      h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close'))], { label: t('v.more') });
+      h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close'))], { label: t('v.more') }); recentRows(s0);
   }
   function convertSheet() {
     openSheet((close) => [h('h2', null, t('v.convert')), h('p', { class: 'muted' }, t('v.convertHint')),
@@ -104,16 +109,27 @@ export async function viewerPage(main) {
   }
 }
 const tb = (ic, label, fn, on = false, role = null) => h('button', { class: `tb${on ? ' on' : ''}`, type: 'button', onclick: fn, 'aria-label': label, 'data-role': role, 'data-act': ic, 'aria-pressed': role ? 'true' : null }, icon(ic), h('span', null, label));
-export const row = (ic, title, hint, fn) => h('button', { class: 'item', type: 'button', onclick: fn }, icon(ic), h('span', { class: 'grow' }, h('b', null, title), h('br'), h('span', { class: 'muted' }, hint)));
+/** "Used lately": the last three actions chosen in the More list move to the top of it (the rows themselves are moved, so they keep working). */
+function recentRows(sheet) {
+  const box = sheet.box, key = 'moreRecent', get = () => { const a = readJson(key, []); return (Array.isArray(a) ? a : []).filter((x) => typeof x === 'string').slice(0, 3); };
+  const sec = box.querySelector('#more-recent'); if (!sec) return; const list = sec.querySelector('.list');
+  for (const k of get()) { const it = [...box.querySelectorAll('.mgrp:not(#more-recent) .item')].find((x) => x.dataset.k === k); if (it) { list.append(it); sec.hidden = false; } }
+  box.addEventListener('click', (e) => { const it = e.target.closest?.('.item[data-k]'); if (!it || it.dataset.k === t('v.close')) return; writeJson(key, [it.dataset.k, ...get().filter((x) => x !== it.dataset.k)].slice(0, 3)); }, true);
+}
+export const row = (ic, title, hint, fn) => h('button', { class: 'item', type: 'button', 'data-k': title, onclick: fn }, icon(ic), h('span', { class: 'grow' }, h('b', null, title), h('br'), h('span', { class: 'muted' }, hint)));
 /** Runs a conversion with a busy sheet; shows the result sheet (or a friendly error). */
 /** Makes a new file with the pages in the order the person dragged them into (the original file stays as it is). */
 function reorderTo(order) {
   run(t('ro.making'), async () => { const { buildFrom } = await import('../pdf/organize.js'), { loadPdfLib } = await import('../pdf/vendor.js'); return { bytes: await buildFrom(await loadPdfLib(), [cur.bytes], order.map((n) => ({ src: 0, n, rot: 0 }))), name: `${baseName(cur.name).replace(/-reordered$/, '')}-reordered.pdf`, mime: 'application/pdf' }; }, true);
 }
+/** A message with an "Undo" button that stays for 8 seconds (a normal toast has no button). */
+export function undoToast(msg, fn) {
+  const box = document.getElementById('toasts'); if (!box) return; const n = h('div', { class: 'toast', role: 'status' }, msg, ' ', h('button', { class: 'toast-btn', type: 'button', onclick: () => { n.remove(); fn(); } }, t('undo.btn'))); box.append(n); setTimeout(() => n.remove(), 8000);
+}
 export async function run(label, job, openable = false) {
   const bar = h('i'), s = openSheet(() => [anim('working'), h('h2', null, label), h('div', { class: 'progress', role: 'progressbar', 'aria-label': label }, bar)], { label });
   try {
-    const r = await job((i, n) => { bar.style.inlineSize = `${Math.round((i / n) * 100)}%`; }); s.close();
-    const open = async () => { const { openDoc } = await import('../doc.js'); await openDoc(r.name, r.bytes); go('/view'); }; resultSheet(r, { onOpen: openable ? open : null, onPrint: openable ? async () => { await open(); printSheet(); } : null });
+    const name0 = cur.name, before = cur.pdf && openable ? cur.bytes : null, r = await job((i, n) => { bar.style.inlineSize = `${Math.round((i / n) * 100)}%`; }); s.close(); if (before && r.mime === 'application/pdf' && r.bytes !== before && r.name.startsWith(baseName(name0))) r.before = before; // only for results made from this very file
+    const open = async () => { const { openDoc } = await import('../doc.js'), prev = cur.pdf ? { name: cur.name, bytes: cur.bytes } : null; await openDoc(r.name, r.bytes); go('/view'); if (prev) undoToast(t('undo.opened'), async () => { await openDoc(prev.name, prev.bytes); go('/view'); }); }; resultSheet(r, { onOpen: openable ? open : null, onPrint: openable ? async () => { await open(); printSheet(); } : null });
   } catch (e) { s.close(); toast(t(e.message === 'already-small' ? 'cp.already' : e.message === 'no-fields' ? 'fl.none' : e.message === 'no-text' ? 'err.noText' : e.message === 'bad-crop' ? 'crop.bad' : e.message === 'too-big' ? 'err.tooBig' : 'err.convert')); }
 }

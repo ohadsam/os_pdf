@@ -213,3 +213,17 @@ test('colouring page: outlines only, flat areas become white paper, colour borde
   assert.equal(out.length, px.length); assert.equal(at(5, 15), 255); assert.equal(at(35, 15), 255); assert.equal(at(19, 15) === 0 || at(20, 15) === 0, true); assert.equal(out[3], 255);
   const flat = coloringPage(new Uint8ClampedArray(w * h * 4).fill(120), w, h); assert.ok(flat.every((v, i) => i % 4 === 3 || v === 255));
 });
+
+import { orderTiles } from '../../web/js/tiles.js';
+test('home tiles: used twice or more float up, hidden ones vanish, ties keep the default order', () => {
+  const ids = ['a', 'b', 'c', 'd'];
+  assert.deepEqual(orderTiles(ids), ids); assert.deepEqual(orderTiles(ids, { c: 1 }), ids); assert.deepEqual(orderTiles(ids, { c: 5, d: 2 }), ['c', 'd', 'a', 'b']); assert.deepEqual(orderTiles(ids, { c: 5 }, ['a', 'c']), ['b', 'd']);
+});
+
+import { checkList, runChecks } from '../../web/js/pdf/devicecheck.js';
+test('device check: reports ok/no from a fake environment and never throws', async () => {
+  const env = { isSecureContext: true, localStorage: { setItem() {}, removeItem() {} }, navigator: { share() {}, maxTouchPoints: 5, deviceMemory: 4, clipboard: {}, mediaDevices: { enumerateDevices: async () => [{ kind: 'videoinput' }, { kind: 'audioinput' }] } }, speechSynthesis: { getVoices: () => [{ lang: 'he-IL' }] } };
+  const r = Object.fromEntries(await runChecks(checkList(env)));
+  assert.equal(r.secure, 'ok'); assert.equal(r.camera, 'ok (1)'); assert.equal(r.share, 'ok'); assert.equal(r.clipboard, 'no'); assert.equal(r.touch, 'ok (5)'); assert.match(r.speak, /he\+/); assert.equal(r.listen, 'no'); assert.equal(r.memory, '4 GB');
+  const bad = Object.fromEntries(await runChecks(checkList({ navigator: {} }))); assert.equal(bad.camera, 'no'); assert.equal(bad.storage, 'no');
+});

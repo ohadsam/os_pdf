@@ -16,7 +16,13 @@ function previewOf(result) {
     if (!d.open || done) return; done = true;
     try {
       if (isText) { box.append(h('pre', { class: 'pv-text', dir: 'auto', tabindex: '0', role: 'region', 'aria-label': t('pv.title') }, new TextDecoder().decode(result.bytes.subarray(0, 4000)).slice(0, 1500) + (result.bytes.length > 1500 ? '\n…' : ''))); return; }
-      const { openPdf, renderPage } = await import('../pdf/engine.js'), pdf = await openPdf(result.bytes), c = h('canvas', { class: 'pv-page', role: 'img', 'aria-label': t('pv.page', { n: 1, m: pdf.numPages }) }); await renderPage(pdf, 1, c, 300, 1); box.append(c, h('p', { class: 'muted' }, t('pv.page', { n: 1, m: pdf.numPages }))); pdf.destroy?.();
+      const { openPdf, renderPage } = await import('../pdf/engine.js'), pdf = await openPdf(result.bytes), c = h('canvas', { class: 'pv-page', role: 'img', 'aria-label': t('pv.page', { n: 1, m: pdf.numPages }) }); await renderPage(pdf, 1, c, 300, 1);
+      if (result.before) { // "before / after": the old first page under the new one, a slider reveals more of either
+        const pdf0 = await openPdf(result.before, async () => null), c0 = h('canvas', { class: 'pv-page', role: 'img', 'aria-label': t('ba.before') }); await renderPage(pdf0, 1, c0, 300, 1); pdf0.destroy?.(); c.setAttribute('aria-label', t('ba.after'));
+        const wrap = h('div', { class: 'ba' }, c0, c), rng = h('input', { type: 'range', min: 0, max: 100, value: 50, id: 'ba-range', 'aria-label': t('ba.slide'), oninput: (e) => { c.style.clipPath = `inset(0 0 0 ${e.target.value}%)`; } }); c.style.clipPath = 'inset(0 0 0 50%)';
+        box.append(wrap, h('div', { class: 'ba-row' }, h('span', { class: 'muted' }, t('ba.before')), rng, h('span', { class: 'muted' }, t('ba.after'))), h('p', { class: 'muted' }, t('pv.page', { n: 1, m: pdf.numPages }))); pdf.destroy?.(); return;
+      }
+      box.append(c, h('p', { class: 'muted' }, t('pv.page', { n: 1, m: pdf.numPages }))); pdf.destroy?.();
     } catch { box.append(h('p', { class: 'muted' }, t('pv.none'))); }
   });
   return d;

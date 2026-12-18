@@ -8,8 +8,8 @@ export const writeJson = (k, v) => { try { const s = JSON.stringify(v); set(k, s
 
 export const getLang = () => (get('lang') === 'en' ? 'en' : 'he');
 export const setLang = (l) => set('lang', l === 'en' ? 'en' : 'he');
-export const getTheme = () => { const v = get('theme'); return v === 'light' || v === 'dark' ? v : 'auto'; };
-export const setTheme = (v) => set('theme', v === 'light' || v === 'dark' ? v : 'auto');
+export const getTheme = () => { const v = get('theme'); return v === 'light' || v === 'dark' || v === 'warm' ? v : 'auto'; };
+export const setTheme = (v) => set('theme', v === 'light' || v === 'dark' || v === 'warm' ? v : 'auto'); // warm = a dark, brown reading theme for the evening
 export const getAutoUpdate = () => get('autoUpdate') !== '0';
 export const setAutoUpdate = (on) => set('autoUpdate', on ? '1' : '0');
 const ver = (s) => (typeof s === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(s) ? s : null);

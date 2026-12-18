@@ -2,6 +2,25 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.14.0
+
+_2026-12-17_
+
+- en: Viewer: on a narrow screen the toolbar keeps the main buttons; the rest moved to a Shortcuts group in More.
+- en: More: the last 3 actions you used float to the top.
+- en: Home: the tiles you use most move up, and you can hide tiles.
+- en: After an action opens a new file: an Undo button brings the old one back.
+- en: Before/after slider in the result preview.
+- en: Warm evening theme; page fade-in (off with reduced motion).
+- en: What's new can open a made-up sample file; Check this device (About); a note for very big files.
+- he: צפייה: במסך צר סרגל הכלים שומר את הכפתורים העיקריים והשאר עברו לקבוצת קיצורים ב"עוד".
+- he: עוד: שלוש הפעולות האחרונות שבהן השתמשתם עולות למעלה.
+- he: מסך הבית: האריחים הנפוצים עולים למעלה ואפשר להסתיר אריחים.
+- he: אחרי שפעולה פותחת קובץ חדש: כפתור ביטול מחזיר את הקודם.
+- he: מחוון לפני/אחרי בתצוגה המקדימה של התוצאה.
+- he: ערכת נושא חמה לערב; כניסה רכה של מסכים (כבויה בהפחתת תנועה).
+- he: "מה חדש" פותח קובץ דוגמה; בדיקת המכשיר (אודות); הודעה על קבצים גדולים מאוד.
+
 ## 0.13.0
 
 _2026-12-17_
