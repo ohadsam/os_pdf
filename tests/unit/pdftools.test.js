@@ -205,3 +205,11 @@ test('handwriting and fingerprint templates: kept as pictures, matched to blanks
   assert.deepEqual(matchesFor('fingerprint', [hw, fp]).map((x) => x.id), ['abcd2']); assert.deepEqual(matchesFor('name', [hw, fp]).map((x) => x.id), ['abcd1']); assert.deepEqual(matchesFor('signature', [hw, fp]), []);
   assert.equal(kindOfLabel('טביעת אצבע:'), 'fingerprint'); assert.equal(kindOfLabel('Fingerprint:'), 'fingerprint'); assert.equal(kindOfLabel('חתימה'), 'signature');
 });
+
+import { coloringPage } from '../../web/js/pdf/coloring.js';
+test('colouring page: outlines only, flat areas become white paper, colour borders of equal brightness are found', () => {
+  const w = 40, h = 30, px = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, left = x < 20; px[i] = left ? 255 : 0; px[i + 1] = left ? 0 : 150; px[i + 2] = 0; px[i + 3] = 255; }
+  const out = coloringPage(px, w, h, { detail: 0.5, thick: 0, smooth: 1 }), at = (x, y) => out[(y * w + x) * 4];
+  assert.equal(out.length, px.length); assert.equal(at(5, 15), 255); assert.equal(at(35, 15), 255); assert.equal(at(19, 15) === 0 || at(20, 15) === 0, true); assert.equal(out[3], 255);
+  const flat = coloringPage(new Uint8ClampedArray(w * h * 4).fill(120), w, h); assert.ok(flat.every((v, i) => i % 4 === 3 || v === 255));
+});

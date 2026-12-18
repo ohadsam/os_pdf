@@ -68,6 +68,7 @@ export async function viewerPage(main) {
         row('eraser', t('cl.title'), t('cl.hint'), async () => { close(); (await import('./goals.js')).cleanSheet(); }),
         row('toc', t('bm.heading'), t('bm.row'), async () => { close(); (await import('./bookmarks.js')).bookmarksSheet(shown); }))),
       h('section', { class: 'mgrp' }, h('h3', { class: 'mh' }, t('g.edit')), h('div', { class: 'list' },
+        row('image', t('co.title'), t('co.row'), async () => { close(); (await import('./coloring.js')).coloringFlow('file'); }),
         row('fEdit', t('fr.title'), t('fr.hint2'), () => { close(); replaceSheet(); }),
         row('stamp', t('st.title'), t('st.hint'), () => { close(); stampSheet(); }),
         row('fEdit', t('e.origText'), t('e.origHint'), () => { close(); cur.origEdit = true; go('/edit'); }),

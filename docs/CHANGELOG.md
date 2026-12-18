@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.13.0
+
+_2026-12-17_
+
+- en: Colouring page: turn a picture (Convert) or the open file (More) into black outlines on white paper, with a detail slider and line thickness; save as a PDF to print or as a picture.
+- he: דף צביעה: הופכים תמונה (המרה) או את הקובץ הפתוח (עוד) לקווי מתאר שחורים על רקע לבן, עם סליידר פרטים ועובי קו; שומרים כ-PDF להדפסה או כתמונה.
+
 ## 0.12.0
 
 _2026-12-17_
