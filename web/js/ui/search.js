@@ -33,6 +33,11 @@ async function runFeature(f) {
   if (f.act === 'imgredact') { const { imageRedactFlow } = await import('./imgredact.js'); setTimeout(imageRedactFlow, 350); }
   if (f.act === 'imgmark') { const { imageRedactFlow } = await import('./imgredact.js'); setTimeout(() => imageRedactFlow(true), 350); }
   if (f.act === 'coloring') { const { coloringFlow } = await import('./coloring.js'); setTimeout(() => coloringFlow('picture'), 350); }
+  const MK = { mkbook: 'bookFlow', mkcollage: 'collageFlow', mkpractice: 'practiceFlow', mkws: 'wordSearchFlow', mklabels: 'labelsFlow' };
+  if (MK[f.act]) { const m = await import('./make.js'); setTimeout(m[MK[f.act]], 350); }
+  if (f.act === 'receipts') { const m = await import('./receipts.js'); setTimeout(m.receiptsSheet, 350); }
+  if (f.act === 'qrpage') { const m = await import('./qrpage.js'); setTimeout(m.qrOnPageFlow, 350); }
+  if (f.act === 'readmode') { const m = await import('./readmode.js'); setTimeout(() => m.readingMode(1), 350); }
   if (f.act === 'summary') { const { summarySheet } = await import('./smart.js'); setTimeout(summarySheet, 350); }
   if (f.act === 'sensitive') { const { sensitiveFlow } = await import('./smart.js'); setTimeout(sensitiveFlow, 350); }
   if (f.act === 'orient') { const { orientFlow } = await import('./smart.js'); setTimeout(orientFlow, 350); }

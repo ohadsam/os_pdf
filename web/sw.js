@@ -1,5 +1,5 @@
 // Offline-first service worker. VERSION equals version.json (scripts/bump-version.mjs + a unit test enforce it); SHELL is written by scripts/update-shell.mjs.
-const VERSION = '0.14.0';
+const VERSION = '0.15.0';
 const CACHE = `pdfos-${VERSION}`;
 // SHELL:begin
 const SHELL = [
@@ -89,6 +89,7 @@ const SHELL = [
   'js/pdf/imgredact.js',
   'js/pdf/inkclean.js',
   'js/pdf/layout.js',
+  'js/pdf/layouts.js',
   'js/pdf/names.js',
   'js/pdf/organize.js',
   'js/pdf/orient.js',
@@ -96,6 +97,7 @@ const SHELL = [
   'js/pdf/outlinewrite.js',
   'js/pdf/print.js',
   'js/pdf/printplan.js',
+  'js/pdf/receipt.js',
   'js/pdf/redact.js',
   'js/pdf/repair.js',
   'js/pdf/risk.js',
@@ -108,6 +110,8 @@ const SHELL = [
   'js/pdf/textedit.js',
   'js/pdf/textlayout.js',
   'js/pdf/vendor.js',
+  'js/pdf/voicefill.js',
+  'js/pdf/wordsearch.js',
   'js/qr.js',
   'js/recent.js',
   'js/recentmeta.js',
@@ -144,6 +148,7 @@ const SHELL = [
   'js/ui/imageTools.js',
   'js/ui/imgredact.js',
   'js/ui/insertpages.js',
+  'js/ui/make.js',
   'js/ui/marks.js',
   'js/ui/mdPreview.js',
   'js/ui/mdTemplates.js',
@@ -154,7 +159,10 @@ const SHELL = [
   'js/ui/pagetools.js',
   'js/ui/place.js',
   'js/ui/print.js',
+  'js/ui/qrpage.js',
   'js/ui/readaloud.js',
+  'js/ui/readmode.js',
+  'js/ui/receipts.js',
   'js/ui/report.js',
   'js/ui/scan.js',
   'js/ui/seal.js',

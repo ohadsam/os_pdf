@@ -23,6 +23,8 @@ import { loadFields, fieldEl, fillFromDetails } from './formfields.js';
 import { fillForm } from '../pdf/acroform.js';
 import { unlock } from '../lock.js';
 import { dictate, canDictate } from '../dictate.js';
+import { parseVoice } from '../pdf/voicefill.js';
+import { qrSheet } from './qrpage.js';
 import { outName } from '../pdf/names.js';
 import { applyItems } from '../pdf/save.js';
 import { safeCopy } from '../convert/fromPdf.js';
@@ -42,7 +44,7 @@ export async function editorPage(main) {
   main.classList.add('wide'); hist = []; redoSt = []; sel = null; sugs = [];
   const host = h('div', { class: 'viewer', id: 'pages', tabindex: '0', role: 'region', 'aria-label': t('v.pages') }), ind = h('span', null, ''), tools = foldable(h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': t('e.tools') },
     tb('back', t('back'), () => go('/view'), 'flip-rtl'), h('span', { class: 'tb-sep' }),
-    ...(getTbStyle() === 'all' ? [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('edit', t('hw.btn'), addHand), tb('finger', t('fp.btn'), addPrint), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('check', t('fld.check'), () => addField('check')), tb('text', t('fld.text'), () => addField('text')), tb('calendar', t('e.stamp'), addStamp), tb('user', t('e.initials'), addInitials), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)] : [dropdown(t('e.add'), 'plus', [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('edit', t('hw.btn'), addHand), tb('finger', t('fp.btn'), addPrint), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)])]), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
+    ...(getTbStyle() === 'all' ? [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('edit', t('hw.btn'), addHand), tb('finger', t('fp.btn'), addPrint), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('scan', t('qrp.btn'), addQr), tb('sound', t('vf.btn'), voiceFill), tb('check', t('fld.check'), () => addField('check')), tb('text', t('fld.text'), () => addField('text')), tb('calendar', t('e.stamp'), addStamp), tb('user', t('e.initials'), addInitials), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)] : [dropdown(t('e.add'), 'plus', [tb('text', t('e.text'), addText), tb('sign', t('e.sign'), addSign), tb('edit', t('hw.btn'), addHand), tb('finger', t('fp.btn'), addPrint), tb('image', t('e.image'), addImage), tb('note', t('nt.add'), addNote), tb('scan', t('qrp.btn'), addQr), tb('sound', t('vf.btn'), voiceFill), tb('note', t('nt.allBtn'), allNotes), tb('image', t('pc.btn'), pastePicture), tb('stamp', t('e.tpl'), addTemplateItem), tb('wand', t('e.auto'), autoFill)])]), tb('edit', t('m.title'), pickMark, '', false, 'mark'), tb('fEdit', t('e.origText'), toggleOrig, '', false, 'orig'),
     h('span', { class: 'tb-sep' }), tb('undo', t('e.undo'), undo), tb('redo', t('e.redo'), redo), tb('save', t('e.save'), save, '', true)), [t('tb.collapse'), t('tb.expand')], true);
   setChildren(main, h('h1', { class: 'sr-only' }, cur.name), tools, host, h('div', { class: 'pageind', 'aria-hidden': 'true' }, ind));
   if (!cur.sizes.length) cur.sizes = await pageSizes(cur.pdf);
@@ -169,6 +171,18 @@ async function pastePicture() {
 async function addPasted(blob) { try { addItem(imageItem(await fileToDataUrl(blob, 900), center(0.35, 0.2), 0.35)); } catch { toast(t('err.image')); } }
 async function addText() { const v = await textSheet(); if (v && v.trim()) addItem(textItem(v, center())); }
 async function addSign() { const d = await signatureSheet(); if (d) addItem(imageItem(d, center(0.3, 0.1), 0.3)); }
+function addQr() { qrSheet((url) => { const it = imageItem(url, center(0.25, 0.18), 0.25); if (it) addItem(it); }); }
+/** "Fill by voice": say or type "name Dana phone 052..." and the blanks of the form get those details (real form fields, or the blanks found by their labels). */
+function voiceFill() {
+  const ta = h('textarea', { id: 'vf-text', rows: 4, maxlength: 600, dir: 'auto', 'aria-label': t('vf.text') }), lang = () => (getLanguage() === 'he' ? 'he-IL' : 'en-US');
+  openSheet((close) => [h('h2', null, t('vf.title')), h('p', { class: 'muted' }, t('vf.hint')), canDictate() && h('button', { class: 'btn btn-ghost', type: 'button', id: 'vf-mic', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; const r = await dictate(lang()); b.disabled = false; if (r === null) toast(t('vf.nomic')); else if (r) ta.value = `${ta.value} ${r}`.trim(); } }, icon('sound'), t('vf.say')), ta,
+    h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', id: 'vf-go', onclick: async () => { const prof = parseVoice(ta.value); if (!Object.keys(prof).length) { toast(t('vf.none')); return; } close(); await fillWith(prof); } }, icon('wand'), t('vf.fill')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close')))], { label: t('vf.title') });
+}
+async function fillWith(prof) {
+  if (fields.length) { const n = fillFromDetails(fields, cur.form, prof); toast(n ? t('e.formFilled', { n }) : t('e.formNoData')); return; }
+  let n = 0; try { for (const s of detectLabels(await textItems(cur.pdf), cur.sizes[0])) { const v = prof[s.kind] && valueFor(s.kind, prof); if (!v) continue; const sz = sizeOf(s.page); addItem(textItem(v, { page: s.page, x: clamp(s.x / sz.w), y: clamp(s.y / sz.h) }, { size: Math.max(8, Math.min(14, s.h * 0.8)) })); n++; } } catch { toast(t('err.scan')); return; }
+  toast(n ? t('e.formFilled', { n }) : t('e.formNoData'));
+}
 async function addHand() { const d = await padSheet('handwriting'); if (d) addItem({ ...imageItem(d, center(0.4, 0.15), 0.4), sig: true }); }
 async function addPrint() { const d = await padSheet('fingerprint'); if (d) addItem({ ...imageItem(d, center(0.1, 0.1), 0.1), sig: true }); }
 async function addImage() { const [f] = await pickFiles({ accept: 'image/png,image/jpeg' }); if (!f) return; try { addItem(imageItem(await fileToDataUrl(f, 900), center(0.35, 0.2), 0.35)); } catch { toast(t('err.image')); } }

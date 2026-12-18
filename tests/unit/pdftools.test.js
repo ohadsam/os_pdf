@@ -227,3 +227,33 @@ test('device check: reports ok/no from a fake environment and never throws', asy
   assert.equal(r.secure, 'ok'); assert.equal(r.camera, 'ok (1)'); assert.equal(r.share, 'ok'); assert.equal(r.clipboard, 'no'); assert.equal(r.touch, 'ok (5)'); assert.match(r.speak, /he\+/); assert.equal(r.listen, 'no'); assert.equal(r.memory, '4 GB');
   const bad = Object.fromEntries(await runChecks(checkList({ navigator: {} }))); assert.equal(bad.camera, 'no'); assert.equal(bad.storage, 'no');
 });
+
+import { gridCells, cellsOf, pagesFor, fitIn, A4 } from '../../web/js/pdf/layouts.js';
+import { makeWordSearch, wordsFromText } from '../../web/js/pdf/wordsearch.js';
+import { parseReceipt, receiptsCsv } from '../../web/js/pdf/receipt.js';
+import { parseVoice } from '../../web/js/pdf/voicefill.js';
+test('layouts: grid cells stay on the page, passport sheet holds 12, labels paginate, fit keeps the aspect', () => {
+  for (const id of ['g4', 'g9', 'passport', 'l24', 'l21', 'l14']) for (const c of cellsOf(id)) { assert.ok(c.x >= -0.01 && c.y >= -0.01 && c.x + c.w <= A4.w + 0.01 && c.y + c.h <= A4.h + 0.01, id); }
+  assert.equal(cellsOf('passport').length, 12); assert.equal(pagesFor(25, 'l24'), 2); assert.equal(pagesFor(0, 'l24'), 1); assert.equal(gridCells({ cols: 2, rows: 2 }).length, 4);
+  const f = fitIn({ x: 0, y: 0, w: 100, h: 100 }, 200, 100); assert.deepEqual([f.w, f.h, f.x, f.y], [100, 50, 0, 25]); assert.equal(fitIn({ x: 0, y: 0, w: 100, h: 100 }, 200, 100, 'cover').h, 100);
+});
+test('word search: every placed word can be read back from the grid; too long words are skipped; Hebrew works', () => {
+  const r = makeWordSearch(['apple', 'banana', 'cherry', 'kiwi', 'averyverylongwordthatdoesnotfit'], 10, 7);
+  assert.ok(r.placed.length >= 4); assert.ok(r.skipped.some((w) => w.startsWith('AVERY')));
+  for (const p of r.placed) { let s = ''; for (let i = 0; i < p.word.length; i++) s += r.grid[p.r + p.dr * i][p.c + p.dc * i]; assert.equal(s, p.word); }
+  assert.ok(r.grid.every((row) => row.every((ch) => ch.length >= 1)));
+  const he = makeWordSearch(['שלום', 'בית', 'ספר'], 8, 3); assert.equal(he.placed.length, 3); assert.ok(he.grid.flat().every((ch) => /[א-ת]/.test(ch)));
+  assert.deepEqual(wordsFromText('solar solar solar panels panels roof the a to', 2), ['solar', 'panels']);
+});
+test('receipt parser: total, date and shop from OCR text (Hebrew and English)', () => {
+  const he = parseReceipt('סופר שלום\nקבלה 123456\nחלב 8.90\nלחם 12.50\nסה"כ לתשלום 21.40\n03/11/2026 14:22');
+  assert.equal(he.total, 21.4); assert.equal(he.date, '2026-11-03'); assert.equal(he.vendor, 'סופר שלום');
+  const en = parseReceipt('Corner Cafe\n2026-12-01\nCoffee 3.50\nCake 4.20\nTOTAL 7.70'); assert.equal(en.total, 7.7); assert.equal(en.date, '2026-12-01'); assert.equal(en.vendor, 'Corner Cafe');
+  assert.equal(parseReceipt('nothing here').total, null); assert.equal(parseReceipt('Total 1,250.00').total, 1250);
+  assert.match(receiptsCsv([{ date: '2026-12-01', vendor: '=cmd', total: 7.7, note: 'a"b' }]), /"'=cmd"/);
+});
+test('voice fill: spoken keywords become detail kinds (Hebrew and English, spoken digits, e-mail words)', () => {
+  assert.deepEqual(parseVoice('שם דנה כהן טלפון 052 123 4567 מייל dana שטרודל example נקודה org'), { name: 'דנה כהן', phone: '0521234567', email: 'dana@example.org' });
+  const en = parseVoice('name Dana Cohen phone zero five two one two three four five six seven id 123456782'); assert.equal(en.name, 'Dana Cohen'); assert.equal(en.phone, '0521234567'); assert.equal(en.id, '123456782');
+  assert.deepEqual(parseVoice('hello there'), {});
+});

@@ -1,5 +1,19 @@
 [
   {
+    "v": "0.15.0",
+    "date": "2026-12-17",
+    "en": [
+      "New \"Make something\" (Home tile / Convert): picture book, collage and passport photos, address labels, writing practice, word search.",
+      "Receipts: photograph a receipt, total/date/shop are read for you; list with a sum and CSV for a spreadsheet.",
+      "QR code on a page or as a print page; Fill by voice in the editor; Easy reading with big letters and the sentence highlighted."
+    ],
+    "he": [
+      "חדש \"ליצור משהו\" (אריח בבית / המרה): ספר תמונות, קולאז' ותמונות פספורט, מדבקות כתובת, תרגול כתיבה, תפזורת.",
+      "קבלות: מצלמים קבלה, הסכום התאריך והחנות נקראים לבד; רשימה עם סיכום וקובץ CSV לאקסל.",
+      "קוד QR בדף או כדף להדפסה; מילוי בקול בעורך; קריאה קלה עם אותיות גדולות ומשפט מודגש."
+    ]
+  },
+  {
     "v": "0.14.0",
     "date": "2026-12-17",
     "en": [

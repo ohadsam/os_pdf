@@ -58,6 +58,7 @@ export async function viewerPage(main) {
       h('section', { class: 'mgrp', id: 'more-recent', hidden: true }, h('h3', { class: 'mh' }, t('g.recent')), h('div', { class: 'list' })),
       h('section', { class: 'mgrp' }, h('h3', { class: 'mh' }, t('g.read')), h('div', { class: 'list' },
         row('moon', t('v.night'), t('v.nightHint'), () => { setNight(!getNight()); host.classList.toggle('night', getNight()); close(); toast(t(getNight() ? 'v.nightOn' : 'v.nightOff')); }),
+        row('fView', t('rm.title'), t('rm.row'), async () => { close(); (await import('./readmode.js')).readingMode(shown); }),
         row('sparkle', t('sm.title'), t('sm.row'), async () => { close(); (await import('./smart.js')).summarySheet(); }),
         row('fEdit', t('v.pageToWriter'), t('v.pageToWriterHint'), async () => { close(); const { pageText } = await import('../pdf/engine.js'), tx = (await pageText(cur.pdf, shown).catch(() => '')).trim(); if (!tx) { toast(t('ocr.none')); return; } const { setDraft, getDraft } = await import('./compose.js'), d = getDraft(); setDraft({ name: d.name || baseName(cur.name), text: d.text ? `${d.text}\n\n${tx}` : tx, images: d.images }); go('/write'); toast(t('v.pageToWriterDone', { n: shown })); }),
         row('wand', t('hl.title'), t('hl.hint'), async () => { close(); (await import('./highlights.js')).highlightsSheet(); }),

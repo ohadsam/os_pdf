@@ -2,6 +2,17 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.15.0
+
+_2026-12-17_
+
+- en: New "Make something" (Home tile / Convert): picture book, collage and passport photos, address labels, writing practice, word search.
+- en: Receipts: photograph a receipt, total/date/shop are read for you; list with a sum and CSV for a spreadsheet.
+- en: QR code on a page or as a print page; Fill by voice in the editor; Easy reading with big letters and the sentence highlighted.
+- he: חדש "ליצור משהו" (אריח בבית / המרה): ספר תמונות, קולאז' ותמונות פספורט, מדבקות כתובת, תרגול כתיבה, תפזורת.
+- he: קבלות: מצלמים קבלה, הסכום התאריך והחנות נקראים לבד; רשימה עם סיכום וקובץ CSV לאקסל.
+- he: קוד QR בדף או כדף להדפסה; מילוי בקול בעורך; קריאה קלה עם אותיות גדולות ומשפט מודגש.
+
 ## 0.14.0
 
 _2026-12-17_
