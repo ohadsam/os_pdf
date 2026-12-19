@@ -1,5 +1,6 @@
 // PDF tools that rewrite a file into a new copy with pdf-lib: searchable scans (picture + invisible text), remove personal details, trim margins. Pure of the DOM.
 import { loadPdfLib, loadFontkit, fontBytes } from './vendor.js';
+import { toVisual } from './bidi.js';
 const MM = 72 / 25.4;
 /**
  * pages: [{bytes, type:'image/jpeg'|'image/png', w, h (pixels), page:[pointsW, pointsH], words:[{text,x0,y0,x1,y1}]}].
@@ -13,7 +14,7 @@ export async function searchablePdf(pages) {
     page.drawImage(img, { x: 0, y: 0, width: W, height: H });
     for (const w of p.words) {
       const size = Math.max(4, Math.min(72, (w.y1 - w.y0) * sy * 0.85)); let text = w.text; try { font.widthOfTextAtSize(text, size); } catch { text = text.replace(/[^ -~֐-׿]/g, ''); if (!text) continue; }
-      page.drawText(text, { x: w.x0 * sx, y: H - w.y1 * sy + (w.y1 - w.y0) * sy * 0.15, size, font, opacity: 0 });
+      page.drawText(toVisual(text), { x: w.x0 * sx, y: H - w.y1 * sy + (w.y1 - w.y0) * sy * 0.15, size, font, opacity: 0 });
     }
   }
   return doc.save();

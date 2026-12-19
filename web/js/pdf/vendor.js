@@ -8,7 +8,10 @@ export async function loadPdfLib() { return (lib ||= await import('../../vendor/
 export async function loadFontkit() {
   if (fk) return fk;
   await new Promise((res, rej) => { const s = document.createElement('script'); s.src = new URL('../../vendor/fontkit.umd.min.js', import.meta.url).href; s.onload = res; s.onerror = rej; document.head.append(s); });
-  return (fk = globalThis.fontkit);
+  fk = globalThis.fontkit;
+  // fontkit reverses Hebrew/Arabic runs by itself (it expects logical text). Our drawing code already hands over VISUAL order (pdf/bidi.js), so make fontkit lay every run out left to right - otherwise every Hebrew line comes out mirrored.
+  if (!fk.__ltr) { const create = fk.create; fk.create = (...a) => { const f = create.apply(fk, a), lay = f.layout; if (typeof lay === 'function') f.layout = function (str, feat, script, lang) { return lay.call(this, str, feat, script, lang, 'ltr'); }; return f; }; fk.__ltr = true; }
+  return fk;
 }
 export async function loadZip() { return (zip ||= await import('../../vendor/fflate.js')); }
 const fontCache = {};

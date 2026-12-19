@@ -84,3 +84,4 @@
 66. **Easier screens.** Home: "Customise the home screen" hides tiles; used ones move up. More has a search box, a Shortcuts group on a phone, and "Used lately". After a result opens, tap **Back to the old one** to undo. Settings -> Theme -> Warm (evening). About -> Diagnostics -> **Check this device**.
 67. **Make something.** Home tile **Make something** (also in Convert): picture book, collage/passport photos, writing practice, word search, labels, receipts, QR page. Editor: **QR code** and **Fill by voice**. More -> **Easy reading**.
 68. **Edit a picture.** Convert -> **Edit a picture**: tabs Crop, Turn, Adjust, Look, Size. Pick a shape and drag the frame, tap **Crop**; Size lets you set the biggest file size (e.g. 200 KB for a form). **Save a new picture** keeps the original.
+69. **Hebrew the right way round.** Converted presentations (and every PDF pdfOS draws) show Hebrew text in the correct direction.

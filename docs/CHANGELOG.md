@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.16.1
+
+_2026-12-17_
+
+- en: Fixed: Hebrew text in converted presentations (and every other PDF the app draws) came out mirrored. It now reads the right way round.
+- he: תוקן: טקסט בעברית במצגות שהומרו (ובכל PDF אחר שהאפליקציה מציירת) יצא הפוך כמו במראה. עכשיו הוא נקרא נכון.
+
 ## 0.16.0
 
 _2026-12-17_

@@ -33,6 +33,14 @@ async function step(name, fn) {
 const pdfText = async (page, bytes) => page.evaluate(async (arr) => { const { openPdf, textItems } = await import('./js/pdf/engine.js'); const d = await openPdf(new Uint8Array(arr)); const t = (await textItems(d)).map((i) => i.str).join(' '); const n = d.numPages; d.destroy(); return { t, n }; }, [...bytes]);
 
 const fontNames = (page, bytes) => page.evaluate(async (arr) => { const { PDFDocument, PDFName, PDFDict } = await import('./vendor/pdf-lib.esm.min.js'); const d = await PDFDocument.load(new Uint8Array(arr)), out = []; for (const [, o] of d.context.enumerateIndirectObjects()) if (o instanceof PDFDict && o.get(PDFName.of('BaseFont'))) out.push(String(o.get(PDFName.of('BaseFont')))); return out.join(' '); }, [...bytes]);
+await step('Hebrew is drawn the right way round: presentation text is stored the right way round (extracted back as typed, not mirrored by the font engine)', async () => {
+  const p = await newPage({ lang: 'en' });
+  const r = await p.evaluate(async () => { const { slidesToPdf } = await import('./js/pdf/build.js'); const { openPdf, textItems } = await import('./js/pdf/engine.js'); const text = 'סרנדה לאורית';
+    const bytes = await slidesToPdf({ w: 540, h: 200, slides: [{ shapes: [{ type: 'text', x: 10, y: 10, w: 500, h: 100, anchor: 't', paras: [{ text, size: 24, align: 'center', rtl: true }] }] }] });
+    const d = await openPdf(bytes), got = (await textItems(d)).map((i) => i.str).join('').trim(); d.destroy(); return { got, want: text }; });
+  if (r.got !== r.want) throw new Error(`Hebrew mirrored: "${r.got}" != "${r.want}"`);
+  await p.context().close();
+});
 await step('boot: Hebrew RTL home, no console errors, 320 px, axe he/en light/dark', async () => {
   for (const [lang, theme] of [['he', 'light'], ['en', 'dark']]) { const p = await newPage({ lang, theme, width: 320 }); if (lang === 'he' && (await p.evaluate(() => document.documentElement.dir)) !== 'rtl') throw new Error('not rtl'); await overflow(p, `home ${lang}`); await axe(p, `home ${lang} ${theme}`); await p.context().close(); }
 });
@@ -106,7 +114,7 @@ await step('convert to PDF: docx, doc, xlsx, xls, csv, png/jpg (merged) - each r
 });
 await step('convert to PDF: Hebrew paragraph survives docx->PDF (visual order drawn, text extractable)', async () => {
   const p = await newPage({ lang: 'en' }); await p.goto(`${BASE}#/convert`); await choose(p, p.getByRole('button', { name: 'Choose files' }), FX('sample.docx')); await p.getByText('Your file is ready').waitFor({ timeout: 25000 });
-  const r = await download(p, p.getByRole('button', { name: 'Download' })); const { t } = await pdfText(p, r.bytes); if (!/שלום עולם|םלוע םולש/.test(t)) throw new Error(`Hebrew missing: ${t.slice(0, 200)}`); // drawn in visual order: extractors may return it reversed (see docs/ROADMAP: ActualText) await p.context().close();
+  const r = await download(p, p.getByRole('button', { name: 'Download' })); const { t } = await pdfText(p, r.bytes); if (!/שלום עולם|עולם, שלום|םלוע םולש/.test(t)) throw new Error(`Hebrew missing: ${t.slice(0, 200)}`); // drawn in visual order: extractors may return it reversed (see docs/ROADMAP: ActualText) await p.context().close();
 });
 await step('html: HTML -> PDF drops scripts/remote content; PDF -> HTML is clean, script-free and keeps Hebrew', async () => {
   const p = await newPage({ lang: 'en' }); await p.goto(`${BASE}#/convert`); await p.waitForSelector('h1'); await choose(p, p.getByRole('button', { name: 'Choose files' }), FX('sample.html')); await p.getByText('Your file is ready').waitFor({ timeout: 25000 });
