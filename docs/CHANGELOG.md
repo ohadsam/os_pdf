@@ -2,6 +2,15 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.16.0
+
+_2026-12-17_
+
+- en: New picture editor (Convert -> Edit a picture): crop to a shape, turn, straighten, brightness, contrast, colour, warmth, sharpness, looks, size, a file-size limit, JPG / PNG / WebP, undo and redo.
+- en: The saved picture is redrawn, so its place and date are removed.
+- he: עורך תמונות חדש (המרה -> עריכת תמונה): חיתוך לצורה, סיבוב, יישור, בהירות, ניגודיות, צבע, חום, חדות, מראה, גודל, הגבלת גודל קובץ, JPG / PNG / WebP, ביטול וחזרה.
+- he: התמונה השמורה מצויירת מחדש, ולכן מיקום ותאריך הצילום לא נשמרים בה.
+
 ## 0.15.0
 
 _2026-12-17_

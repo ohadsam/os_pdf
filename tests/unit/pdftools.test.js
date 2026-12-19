@@ -257,3 +257,16 @@ test('voice fill: spoken keywords become detail kinds (Hebrew and English, spoke
   const en = parseVoice('name Dana Cohen phone zero five two one two three four five six seven id 123456782'); assert.equal(en.name, 'Dana Cohen'); assert.equal(en.phone, '0521234567'); assert.equal(en.id, '123456782');
   assert.deepEqual(parseVoice('hello there'), {});
 });
+
+import { adjustPixels, applyFilter, cropRect, clampRect, fitSize, nextTry } from '../../web/js/pdf/imgops.js';
+test('picture maths: adjustments, filters, crop and size helpers', () => {
+  const px = new Uint8ClampedArray([100, 150, 200, 255, 10, 20, 30, 255]);
+  assert.deepEqual([...adjustPixels(px, {})], [...px]); assert.ok(adjustPixels(px, { b: 50 })[0] > 100); assert.ok(adjustPixels(px, { b: -50 })[0] < 100);
+  const grey = adjustPixels(px, { s: -100 }); assert.ok(Math.abs(grey[0] - grey[1]) < 2 && Math.abs(grey[1] - grey[2]) < 2); assert.ok(adjustPixels(px, { w: 50 })[0] > 100 && adjustPixels(px, { w: 50 })[2] < 200);
+  const bw = applyFilter(px, 'bw'); assert.ok(bw[0] === bw[1] && bw[1] === bw[2]); assert.equal(applyFilter(px, 'none'), px); assert.equal(applyFilter(px, 'nope'), px); assert.equal(applyFilter(px, 'sepia')[3], 255);
+  const paper = new Uint8ClampedArray(400).fill(0); for (let i = 0; i < 400; i += 4) { paper[i] = paper[i + 1] = paper[i + 2] = i < 40 ? 40 : 205; paper[i + 3] = 255; } const doc = applyFilter(paper, 'doc'); assert.equal(doc[200], 255); assert.ok(doc[0] < 120);
+  const sharp = adjustPixels(new Uint8ClampedArray(16 * 4).fill(128), { sh: 80 }, 4, 4); assert.equal(sharp[20], 128);
+  assert.deepEqual(cropRect(1, 400, 300), { x: 0.125, y: 0, w: 0.75, h: 1 }); assert.deepEqual(cropRect(0, 400, 300), { x: 0, y: 0, w: 1, h: 1 });
+  assert.deepEqual(clampRect({ x: 0.9, y: -1, w: 0.5, h: 0.01 }), { w: 0.5, h: 0.05, x: 0.5, y: 0 }); assert.deepEqual(fitSize(4000, 3000, 1280), { w: 1280, h: 960 }); assert.deepEqual(fitSize(100, 50, 1280), { w: 100, h: 50 });
+  assert.deepEqual(nextTry(0.9, 1), { q: 0.78, k: 1 }); assert.equal(nextTry(0.4, 0.2), null); assert.ok(nextTry(0.4, 1).k < 1);
+});

@@ -38,6 +38,7 @@ async function runFeature(f) {
   if (f.act === 'receipts') { const m = await import('./receipts.js'); setTimeout(m.receiptsSheet, 350); }
   if (f.act === 'qrpage') { const m = await import('./qrpage.js'); setTimeout(m.qrOnPageFlow, 350); }
   if (f.act === 'readmode') { const m = await import('./readmode.js'); setTimeout(() => m.readingMode(1), 350); }
+  if (f.act === 'imgedit') { const m = await import('./imgedit.js'); setTimeout(() => m.pictureEditFlow(), 350); }
   if (f.act === 'summary') { const { summarySheet } = await import('./smart.js'); setTimeout(summarySheet, 350); }
   if (f.act === 'sensitive') { const { sensitiveFlow } = await import('./smart.js'); setTimeout(sensitiveFlow, 350); }
   if (f.act === 'orient') { const { orientFlow } = await import('./smart.js'); setTimeout(orientFlow, 350); }

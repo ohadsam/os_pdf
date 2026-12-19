@@ -59,6 +59,7 @@ export const FEATURES = [
   { id: 'qrpage', ic: 'scan', to: '/convert', act: 'qrpage', kw: 'קוד qr לקישור דף עם ברקוד קישור qr code page barcode link' },
   { id: 'voicefill', ic: 'sound', to: '/edit', doc: true, kw: 'מילוי טופס בקול הכתבה שם טלפון מייל fill form by voice dictate speak details' },
   { id: 'readmode', ic: 'fView', to: '/view', doc: true, act: 'readmode', kw: 'קריאה קלה אותיות גדולות ניגודיות קריאה לילדים ולקשישים easy reading big letters large text accessibility' },
+  { id: 'imgedit', ic: 'image', to: '/convert', act: 'imgedit', kw: 'עריכת תמונה חיתוך סיבוב בהירות ניגודיות פילטר שחור לבן גודל תמונה הקטנת תמונה edit picture photo crop rotate brightness filter resize shrink image' },
   { id: 'redact', ic: 'shield', to: '/edit', doc: true, kw: 'השחרה הסתרה מידע רגיש צנזור redact black out hide sensitive censor' },
   { id: 'scan', ic: 'scan', to: '/scan', kw: 'סריקה סורק מצלמה צילום מסמך נייר יישור צללים סורק מסמכים scan scanner camera photo paper document straighten shadow png' },
   { id: 'polish', ic: 'sparkle', to: '/', kw: 'שיפור מסמך חידוד ליטוש צבעים חיתוך התאמה לעמוד גודל עמוד polish enhance sharpen crop colours colors fit page size a4 letter' },

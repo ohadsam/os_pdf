@@ -1,6 +1,6 @@
 {
   "name": "pdfos",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "private": true,
   "type": "module",
   "description": "pdfOS - a fast, private PDF viewer, editor and converter (PWA + Android app)",
