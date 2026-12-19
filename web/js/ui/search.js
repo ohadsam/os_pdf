@@ -32,6 +32,14 @@ export async function runFeature(f) {
   if (f.act === 'flatform') { const { flattenFlow } = await import('./filedata.js'); setTimeout(flattenFlow, 350); }
   if (f.act === 'imgredact') { const { imageRedactFlow } = await import('./imgredact.js'); setTimeout(imageRedactFlow, 350); }
   if (f.act === 'imgmark') { const { imageRedactFlow } = await import('./imgredact.js'); setTimeout(() => imageRedactFlow(true), 350); }
+  if (f.act === 'pdfimages') { const m = await import('./pdfextra.js'); setTimeout(m.imagesSheet, 350); }
+  if (f.act === 'autocrop') { const m = await import('./pdfextra.js'); setTimeout(m.autoCropSheet, 350); }
+  if (f.act === 'links') { const m = await import('./pdfextra2.js'); setTimeout(m.linksSheet, 350); }
+  if (f.act === 'linenum') { const m = await import('./pdfextra2.js'); setTimeout(m.lineNumbersSheet, 350); }
+  if (f.act === 'quote') { const m = await import('./pdfextra2.js'); setTimeout(m.quoteFlow, 350); }
+  if (f.act === 'edithistory') { const m = await import('./pdfextra2.js'); setTimeout(m.historySheet, 350); }
+  if (f.act === 'deskew') { const m = await import('./pdfextra.js'); setTimeout(m.deskewFlow, 350); }
+  if (f.act === 'interleave') { const m = await import('./pdfextra.js'); setTimeout(m.interleaveFlow, 350); }
   if (f.act === 'coloring') { const { coloringFlow } = await import('./coloring.js'); setTimeout(() => coloringFlow('picture'), 350); }
   const MK = { mkbook: 'bookFlow', mkcollage: 'collageFlow', mkpractice: 'practiceFlow', mkws: 'wordSearchFlow', mklabels: 'labelsFlow' };
   if (MK[f.act]) { const m = await import('./make.js'); setTimeout(m[MK[f.act]], 350); }

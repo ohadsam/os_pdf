@@ -278,3 +278,62 @@ test('my shortcuts: only known ids, no repeats, at most 12, moving keeps the res
   assert.equal(cleanQuick(Array.from({ length: 30 }, (_, i) => `k${i}`), Array.from({ length: 30 }, (_, i) => `k${i}`)).length, QUICK_MAX);
   assert.deepEqual(moveItem(['a', 'b', 'c'], 0, 1), ['b', 'a', 'c']); assert.deepEqual(moveItem(['a', 'b'], 0, -1), ['a', 'b']);
 });
+
+test('picture retouching: blur/mosaic only inside the mask, fill from surroundings, plain background cut out', async () => {
+  const fx = await import('../../web/js/pdf/imgfx.js'), w = 40, h = 30, d = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, v = (x + y) % 2 ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  const m = fx.shapeMask(w, h, 10, 5, 30, 25, true); assert.ok(fx.maskCount(m) > 0 && fx.maskCount(m) < 20 * 20 && m[0] === 0);
+  const b = fx.hideArea(d, w, h, m, 'blur', 5), at = (a, x, y) => a[(y * w + x) * 4]; assert.equal(at(b, 0, 0), at(d, 0, 0)); assert.ok(Math.abs(at(b, 20, 15) - 127) < 40 && at(b, 20, 15) !== at(d, 20, 15));
+  const mo = fx.hideArea(d, w, h, m, 'mosaic', 3); assert.equal(at(mo, 0, 1), at(d, 0, 1));
+  // fill: a black dot on a grey field disappears
+  const g = new Uint8ClampedArray(w * h * 4).fill(150); for (let i = 3; i < g.length; i += 4) g[i] = 255; const dot = fx.brushMask(w, h, [[20, 15]], 3); for (let p = 0; p < dot.length; p++) if (dot[p]) g[p * 4] = g[p * 4 + 1] = g[p * 4 + 2] = 0;
+  const f = fx.fillFromSurroundings(g, w, h, dot); assert.ok(Math.abs(at(f, 20, 15) - 150) < 3);
+  // cut out: red square on white
+  const c = new Uint8ClampedArray(w * h * 4).fill(255); for (let y = 10; y < 20; y++) for (let x = 15; x < 25; x++) { const i = (y * w + x) * 4; c[i] = 200; c[i + 1] = 20; c[i + 2] = 20; }
+  const r = fx.cutOutBackground(c, w, h, 40); assert.equal(r.data[3], 0); assert.equal(r.data[(15 * w + 20) * 4 + 3], 255); assert.ok(r.share > 0.7 && r.share < 0.95);
+});
+
+test('split helpers: bookmark starts, blank separators, front/back interleave', async () => {
+  const s = await import('../../web/js/pdf/splitby.js');
+  assert.equal(s.startsToRanges(10, [1, 4, 8, 99, 4]), '1-3, 4-7, 8-10'); assert.equal(s.startsToRanges(5, []), '');
+  assert.deepEqual(s.bookmarkStarts([{ level: 0, page: 1 }, { level: 1, page: 3 }, { level: 0, page: 5 }, { level: 0, page: 0 }], 0), [1, 5]);
+  assert.equal(s.rangesBetweenBlanks(8, [2, 5]), '1-2, 4-5, 7-8'); assert.equal(s.rangesBetweenBlanks(4, []), '');
+  const a = s.interleavePlan(3, 3, true).entries.map((e) => `${e.src}${e.n}`).join(' '); assert.equal(a, '01 13 02 12 03 11');
+  const m = s.interleavePlan(3, 2, false); assert.ok(m.mismatch && m.entries.length === 5);
+});
+test('deskew: finds the small turn of crooked text lines', async () => {
+  const { skewAngle } = await import('../../web/js/pdf/deskew.js'), w = 400, h = 300, deg = 3, a = (deg * Math.PI) / 180, g = new Uint8Array(w * h).fill(255);
+  for (let line = 0; line < 8; line++) for (let x = 20; x < 380; x++) for (let t = 0; t < 3; t++) { const y = Math.round(40 + line * 28 + t + (x - w / 2) * Math.tan(a)); if (y >= 0 && y < h) g[y * w + x] = 0; }
+  const r = skewAngle(g, w, h); assert.ok(Math.abs(Math.abs(r.angle) - 3) <= 0.7, `angle ${r.angle}`); assert.ok(r.gain > 1.5);
+  assert.equal(skewAngle(new Uint8Array(w * h).fill(255), w, h).angle, 0);
+});
+test('pictures in a PDF: list, take out, replace', async () => {
+  const lib = await import('../../web/vendor/pdf-lib.esm.min.js'), { listImages, replaceImage } = await import('../../web/js/pdf/images.js'), { unzlibSync } = await import('../../web/vendor/fflate.js');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFUlEQVR4nGP4z8Dwn4GB4T8DA8N/AA0JA/1iJbCPAAAAAElFTkSuQmCC', 'base64');
+  const doc = await lib.PDFDocument.create(), im = await doc.embedPng(png); doc.addPage([200, 200]).drawImage(im, { x: 10, y: 10, width: 100, height: 100 }); const bytes = await doc.save();
+  const r = await listImages(lib, bytes, unzlibSync); assert.equal(r.items.length + r.skipped, 1);
+  if (r.items.length) { assert.equal(r.items[0].w, 2); assert.equal(r.items[0].page, 1); }
+  if (r.items.length) { const out = await replaceImage(lib, bytes, 1, r.items[0].name, png, 'image/png'); const r2 = await listImages(lib, out, unzlibSync); assert.equal(r2.items.length + r2.skipped, 1); await assert.rejects(() => replaceImage(lib, bytes, 1, 'Nope', png, 'image/png')); }
+});
+
+test('auto trim: finds the ink, adds a border, shared cut never loses content', async () => {
+  const { contentMargins, withBorder, sharedMargins } = await import('../../web/js/pdf/autocrop.js'), w = 100, h = 100, mk = (x0, y0, x1, y1) => { const d = new Uint8ClampedArray(w * h * 4).fill(255); for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * w + x) * 4; d[i] = d[i + 1] = d[i + 2] = 0; } return d; };
+  const a = contentMargins(mk(20, 10, 80, 60), w, h), b = contentMargins(mk(10, 30, 90, 90), w, h); assert.ok(Math.abs(a.l - 0.2) < 0.02 && Math.abs(a.t - 0.1) < 0.02 && Math.abs(a.r - 0.2) < 0.02 && Math.abs(a.b - 0.4) < 0.02);
+  assert.equal(contentMargins(new Uint8ClampedArray(w * h * 4).fill(255), w, h), null);
+  const s = sharedMargins([withBorder(a), withBorder(b), null]); assert.ok(s.l <= withBorder(b).l && s.b <= withBorder(a).b && s.l < 0.1); assert.ok(withBorder({ l: 0.9, t: 0, r: 0, b: 0 }).l <= 0.4);
+});
+
+test('quote maths, line numbers and link helpers', async () => {
+  const { quoteTotals, quoteMarkdown } = await import('../../web/js/pdf/quote.js'), q = quoteTotals([{ desc: 'Work', qty: 2, price: 100.5 }, { desc: '', qty: 0, price: 0 }, { desc: 'Parts', qty: 3, price: 9.99 }], 17);
+  assert.equal(q.lines.length, 2); assert.equal(q.sub, 230.97); assert.equal(q.vat, 39.26); assert.equal(q.total, 270.23);
+  const md = quoteMarkdown({ title: 'Quote', number: '7', rows: [{ desc: 'A | b', qty: 1, price: 5 }], vat: 0, cur: 'NIS' }, { item: 'Item', qty: 'Qty', price: 'Price', total: 'Total', sub: 'Subtotal', vat: 'VAT', grand: 'Grand total', from: 'From', to: 'To', date: 'Date' });
+  assert.ok(md.includes('# Quote 7') && md.includes('| A b | 1 | 5.00 NIS | 5.00 NIS |') && md.includes('## Grand total: 5.00 NIS') && !md.includes('VAT'));
+  const { pageLines, numberPlan } = await import('../../web/js/pdf/linenum.js'), items = [{ str: 'a', x: 50, y: 100, h: 10, page: 1 }, { str: 'b', x: 80, y: 101, h: 10, page: 1 }, { str: 'c', x: 40, y: 120, h: 10, page: 1 }, { str: 'd', x: 60, y: 100, h: 10, page: 2 }];
+  const l1 = pageLines(items, 1); assert.equal(l1.length, 2); assert.equal(l1[0].x, 50); const plan = numberPlan([l1, pageLines(items, 2)], { every: 2, restart: false }); assert.deepEqual(plan.map((p) => `${p.page}:${p.n}`), ['1:2']);
+  const { safeUri, findSpots } = await import('../../web/js/pdf/links.js'); assert.equal(safeUri('https://example.org/a'), 'https://example.org/a'); assert.equal(safeUri('javascript:alert(1)'), ''); assert.equal(safeUri('tel:+972 50-123'), 'tel:+972 50-123'); assert.equal(findSpots(items, 'A').length, 1);
+  const lib = await import('../../web/vendor/pdf-lib.esm.min.js'), { listLinks, addLinks, removeLink } = await import('../../web/js/pdf/links.js'), { drawNumbers } = await import('../../web/js/pdf/linenum.js');
+  const doc = await lib.PDFDocument.create(); doc.addPage([300, 300]); doc.addPage([300, 300]); const b0 = await doc.save();
+  const b1 = await addLinks(lib, b0, [{ page: 1, x: 20, y: 50, w: 60, h: 10 }], { uri: 'https://example.org' }), b2 = await addLinks(lib, b1, [{ page: 1, x: 20, y: 90, w: 60, h: 10 }], { toPage: 2 });
+  const ls = await listLinks(lib, b2); assert.equal(ls.length, 2); assert.equal(ls[0].uri, 'https://example.org'); assert.equal(ls[1].toPage, 2);
+  const b3 = await removeLink(lib, b2, 1, 0); assert.equal((await listLinks(lib, b3)).length, 1); assert.ok((await drawNumbers(lib, b3, [{ page: 1, n: 1, x: 30, y: 60 }])).length > b3.length - 50);
+});

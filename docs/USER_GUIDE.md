@@ -87,3 +87,6 @@
 69. **Hebrew the right way round.** Converted presentations (and every PDF pdfOS draws) show Hebrew text in the correct direction.
 70. **Black-out shapes.** In Mark up -> **Black out** (and in Hide sensitive details -> By hand) pick a rectangle, rounded rectangle or ellipse and a colour such as white. Tap a placed shape to change its shape or colour, and drag the corner to resize it.
 71. **My shortcuts.** On the home screen: **Customise shortcuts** lets you add, remove and reorder small buttons for what you use most. **Hide this box** hides it; **Show my shortcuts** brings it back.
+72. **More picture editing.** Convert -> **Edit a picture** has new tabs: **Blur** (blur or pixelate a part), **Text** (text and stickers), **Fix** (remove a small object, cut out a plain background, flatten a photographed page). In the page editor, **Picture** asks if you want to edit it first.
+73. **More for PDFs.** In search or More: **Pictures in this file** (save or replace), **Straighten a crooked scan**, **Trim margins automatically**, **Interleave fronts and backs** (Search), and in Split: **At the bookmarks** / **At blank pages**.
+74. **Links, line numbers, quotes.** Search for **Links in this file**, **Line numbers**, **Quote / invoice** (rows and VAT, total worked out) and **Recent edits**. In **Highlights** you can **Save as a file**.

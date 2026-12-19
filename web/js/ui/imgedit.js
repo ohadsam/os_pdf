@@ -5,6 +5,7 @@ import { icon } from '../icons.js';
 import { pickFiles } from '../doc.js';
 import { openSheet } from './sheet.js';
 import { resultSheet } from './shareSheet.js';
+import { retouch, RETOUCH_TABS } from './imgtools.js';
 import { adjustPixels, applyFilter, FILTERS, ASPECTS, cropRect, clampRect, fitSize, SIZES, nextTry } from '../pdf/imgops.js';
 const MAXSIDE = 3000, MAXPIX = 40e6, HISTORY = 5;
 const copyOf = (c) => { const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); return k; };
@@ -16,7 +17,7 @@ export async function loadPicture(file) {
   const k = Math.min(1, MAXSIDE / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.(); return c;
 }
-export async function pictureEditFlow(file = null) {
+export async function pictureEditFlow(file = null, { onDone = null } = {}) {
   const f = file || (await pickFiles({ accept: 'image/*' }))[0]; if (!f) return;
   let base; try { base = await loadPicture(f); } catch (e) { toast(t(e.message === 'big' ? 'err.tooBig' : 'ie.formatErr')); return; }
   const name = baseName(f.name), hist = [], redo = [], st = { b: 0, c: 0, s: 0, w: 0, sh: 0, filter: 'none', tab: 'crop', aspect: 'free', rect: { x: 0, y: 0, w: 1, h: 1 }, size: 'original', kb: 0, fmt: 'jpg' };
@@ -48,16 +49,19 @@ export async function pictureEditFlow(file = null) {
     size: () => [segBtns('ie.size', [['ie.s.original', 'original'], ['ie.s.large', 'large'], ['ie.s.medium', 'medium'], ['ie.s.small', 'small']], () => st.size, (v) => { st.size = v; }), segBtns('ie.format', [['JPG', 'jpg'], ['PNG', 'png'], ['WebP', 'webp']], () => st.fmt, (v) => { st.fmt = v; }),
       h('label', { class: 'f', for: 'ie-kb' }, t('ie.kb'), h('input', { type: 'number', id: 'ie-kb', min: 0, max: 20000, step: 50, value: st.kb || '', placeholder: t('ie.kbAny'), oninput: (e) => { st.kb = Math.max(0, +e.target.value || 0); } })), h('p', { class: 'muted' }, t('ie.exif'))],
   };
+  let rt = null; const again = () => { drawPanel(); rt?.sync(); };
+  rt = retouch({ st, wrap, view, base: () => base, commit: (fn) => { commit(fn); rt.sync(); }, again }); Object.assign(PANELS, rt.panels);
   const tabs = h('div', { class: 'seg', role: 'tablist', 'aria-label': t('ie.title') });
   const drawPanel = () => { while (panel.firstChild) panel.firstChild.remove(); for (const n of PANELS[st.tab]()) panel.append(n); tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === st.tab))); };
-  for (const k of ['crop', 'turn', 'adjust', 'filter', 'size']) tabs.append(h('button', { class: 'btn btn-ghost', type: 'button', role: 'tab', 'data-tab': k, id: `ie-tab-${k}`, onclick: () => { st.tab = k; drawPanel(); placeCrop(); } }, t(`ie.t.${k}`)));
+  for (const k of ['crop', 'turn', 'adjust', 'filter', ...RETOUCH_TABS, 'size']) tabs.append(h('button', { class: 'btn btn-ghost', type: 'button', role: 'tab', 'data-tab': k, id: `ie-tab-${k}`, onclick: () => { st.tab = k; drawPanel(); placeCrop(); rt.sync(); } }, t(`ie.t.${k}`)));
   const undo = () => { const p = hist.pop(); if (!p) return; redo.push(copyOf(base)); base = p; st.rect = { x: 0, y: 0, w: 1, h: 1 }; render(); }, redoIt = () => { const p = redo.pop(); if (!p) return; hist.push(copyOf(base)); base = p; render(); };
   const save = async (close) => {
+    if (onDone && st.fmt === 'webp') st.fmt = 'jpg'; // the page editor takes JPG / PNG pictures
     const dims = SIZES[st.size] ? fitSize(base.width, base.height, SIZES[st.size]) : { w: base.width, h: base.height }, type = st.fmt === 'png' ? 'image/png' : st.fmt === 'webp' ? 'image/webp' : 'image/jpeg';
-    const make = async (k, q) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(dims.w * k)); c.height = Math.max(1, Math.round(dims.h * k)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(base, 0, 0, c.width, c.height); const id = g.getImageData(0, 0, c.width, c.height); g.putImageData(new ImageData(applyFilter(adjustPixels(id.data, st, c.width, c.height), st.filter), c.width, c.height), 0, 0); const blob = await new Promise((r) => c.toBlob(r, type, q)); c.width = c.height = 1; return blob; };
+    const make = async (k, q) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(dims.w * k)); c.height = Math.max(1, Math.round(dims.h * k)); const g = c.getContext('2d'); if (type === 'image/jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); } g.drawImage(base, 0, 0, c.width, c.height); const id = g.getImageData(0, 0, c.width, c.height); g.putImageData(new ImageData(applyFilter(adjustPixels(id.data, st, c.width, c.height), st.filter), c.width, c.height), 0, 0); const blob = await new Promise((r) => c.toBlob(r, type, q)); c.width = c.height = 1; return blob; };
     let q = 0.92, k = 1, blob = await make(k, q);
     if (st.kb && type !== 'image/png') { let n = nextTry(q, k); while (blob.size > st.kb * 1024 && n) { q = n.q; k = n.k; blob = await make(k, q); n = nextTry(q, k); } if (blob.size > st.kb * 1024) toast(t('ie.kbMiss')); }
-    close(); resultSheet({ bytes: new Uint8Array(await blob.arrayBuffer()), name: `${name}-edited.${st.fmt}`, mime: type }, { title: t('ie.ready') });
+    close(); const out = { bytes: new Uint8Array(await blob.arrayBuffer()), name: `${name}-edited.${st.fmt}`, mime: type }; if (onDone) onDone(out); else resultSheet(out, { title: t('ie.ready') });
   };
   openSheet((close) => [h('h2', null, t('ie.title')), wrap, tabs, panel, h('div', { class: 'actions' }, h('button', { class: 'icon-btn', type: 'button', id: 'ie-undo', 'aria-label': t('e.undo'), onclick: undo }, icon('undo')), h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('e.redo'), onclick: redoIt }, icon('redo')),
     h('button', { class: 'btn btn-primary', type: 'button', id: 'ie-save', onclick: () => save(close) }, icon('save'), t('ie.save')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close')))], { label: t('ie.title') });

@@ -94,7 +94,8 @@ export function splitSheet() {
       return { bytes: zipSync(files), name: `${baseName(cur.name)}-parts.zip`, mime: 'application/zip' };
     }, true); };
     return [h('h2', null, t('sp.title')), h('p', { class: 'muted' }, t('sp.lead', { n: cur.sizes.length })), h('label', { class: 'f', for: 'sp-n' }, t('sp.every'), every), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go({ every: every.value }) }, t('sp.goEvery')),
-      h('label', { class: 'f', for: 'sp-r' }, t('sp.ranges'), ranges), h('p', { class: 'muted' }, t('sp.rangesHint')), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go({ ranges: ranges.value }) }, t('sp.goRanges')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('cancel'))];
+      h('label', { class: 'f', for: 'sp-r' }, t('sp.ranges'), ranges), h('p', { class: 'muted' }, t('sp.rangesHint')), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go({ ranges: ranges.value }) }, t('sp.goRanges')),
+      h('h3', null, t('sp.smart')), h('button', { class: 'btn btn-ghost', type: 'button', id: 'sp-bm', onclick: async () => { const m = await import('./pdfextra.js'), r = await m.rangesAtBookmarks().catch(() => ''); if (!r) { toast(t('sp.noBm')); return; } go({ ranges: r }); } }, t('sp.byBm')), h('button', { class: 'btn btn-ghost', type: 'button', id: 'sp-bl', onclick: async () => { const m = await import('./pdfextra.js'), r = await m.rangesAtBlanks().catch(() => ''); if (!r) { toast(t('sp.noBl')); return; } go({ ranges: r }); } }, t('sp.byBl')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('cancel'))];
   }, { label: t('sp.title') });
 }
 /** Pages as pictures (PNG or JPEG), one file or a .zip. */

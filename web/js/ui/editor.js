@@ -31,6 +31,7 @@ import { safeCopy } from '../convert/fromPdf.js';
 import { go } from '../router.js';
 import { baseName } from '../util.js';
 import { noteColorSheet, notesSheet } from './notes.js';
+import { recordEdit } from '../edithistory.js';
 import { markSheet, attachMarks, renderMark, COVER_SHAPES, COVER_COLORS } from './marks.js';
 import { flattenPages } from '../pdf/redact.js';
 import { groupLines, sampleColors, replacementItem } from '../pdf/textedit.js';
@@ -198,7 +199,10 @@ async function fillWith(prof) {
 }
 async function addHand() { const d = await padSheet('handwriting'); if (d) addItem({ ...imageItem(d, center(0.4, 0.15), 0.4), sig: true }); }
 async function addPrint() { const d = await padSheet('fingerprint'); if (d) addItem({ ...imageItem(d, center(0.1, 0.1), 0.1), sig: true }); }
-async function addImage() { const [f] = await pickFiles({ accept: 'image/png,image/jpeg' }); if (!f) return; try { addItem(imageItem(await fileToDataUrl(f, 900), center(0.35, 0.2), 0.35)); } catch { toast(t('err.image')); } }
+async function addImage() {
+  const [f] = await pickFiles({ accept: 'image/png,image/jpeg' }); if (!f) return; const put = async (file) => { try { addItem(imageItem(await fileToDataUrl(file, 900), center(0.35, 0.2), 0.35)); } catch { toast(t('err.image')); } };
+  if (await confirmSheet({ title: t('e.editFirst'), text: t('e.editFirstText'), ok: t('e.editFirstGo'), cancel: t('e.editFirstNo') })) { const { pictureEditFlow } = await import('./imgedit.js'); await pictureEditFlow(f, { onDone: (o) => put(new File([o.bytes], o.name, { type: o.mime })) }); } else await put(f);
+}
 function addTemplateItem() {
   const list = inProfile();
   openSheet((close) => [h('h2', null, t('e.tpl')), !list.length ? h('p', { class: 'note' }, t('tpl.none')) : h('ul', { class: 'list' }, ...list.map((x) => h('li', null, h('button', { class: 'item', type: 'button', onclick: () => { close(); useTemplate(x); } },
@@ -278,6 +282,7 @@ async function save() {
     const items = cur.items.map((i) => ({ ...i })), base = hasForm ? await fillForm(cur.bytes, cur.form) : cur.bytes; // real form fields first, then the person's own additions on top
     let bytes = base; if (items.length) { try { bytes = await applyItems(base, items); } catch { if (hasForm) throw new Error('broken'); const safe = await safeCopy(cur.pdf, cur.name); bytes = await applyItems(safe.bytes, items); } } // encrypted/odd files: fall back to a rebuilt copy
     const burn = new Set(items.filter((i) => i.kind === 'mark' && (i.mark === 'redact' || i.mark === 'rpen')).map((i) => i.page)); if (flat) origPages.forEach((n) => burn.add(n)); if (burn.size) bytes = await flattenPages(bytes, burn);
+    recordEdit(cur.name, items);
     return { bytes, name: outName(cur.name, items, hasForm), mime: 'application/pdf' };
   };
   await run(t('e.saving'), job, true);

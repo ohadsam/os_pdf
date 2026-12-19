@@ -254,3 +254,7 @@ input[type=search].mf{inline-size:100%;min-block-size:var(--tap);padding:8px 14p
 .qchip{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:8px 14px;border-radius:24px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;font:inherit;cursor:pointer}
 .qchip svg{inline-size:20px;block-size:20px;flex:none}
 .qchip:active{transform:scale(.97)}
+.ie-ov{position:absolute;inset:0;inline-size:100%;block-size:100%;touch-action:none}.ie-ov[hidden]{display:none}
+.ie-pts{position:absolute;inset:0;pointer-events:none}.ie-pts[hidden]{display:none}
+.ie-pt{position:absolute;inline-size:28px;block-size:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--brand);border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.4);pointer-events:auto;touch-action:none;cursor:grab}
+.qt-row{display:grid;grid-template-columns:3fr 1fr 1.2fr;gap:6px;margin-block:4px}.qt-row input{min-inline-size:0;inline-size:100%}

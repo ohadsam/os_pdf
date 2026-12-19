@@ -2,6 +2,19 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.18.0
+
+_2026-12-17_
+
+- en: Picture editor: blur or pixelate a part, add text and stickers, remove a small object, cut out a plain background (saved as PNG) and flatten a photographed page.
+- en: Adding a picture in the page editor now offers to edit it first.
+- en: PDF: take pictures out of a file or replace one, straighten crooked scans, trim margins by itself, interleave front and back scans, split at bookmarks or blank pages.
+- en: More: links editor, line numbers, quote / invoice maker with the total, recent-edits list, save highlights as a file.
+- he: עורך התמונות: טשטוש או פיקסול של חלק, הוספת טקסט ומדבקות, הסרת פריט קטן, הסרת רקע אחיד (נשמר כ-PNG) ויישור דף שצולם.
+- he: הוספת תמונה בעורך העמודים מציעה עכשיו לערוך אותה קודם.
+- he: PDF: הוצאת תמונות מקובץ או החלפת תמונה, יישור סריקות עקומות, חיתוך שוליים אוטומטי, שילוב חזית וגב, וחלוקה לפי סימניות או עמודים ריקים.
+- he: עוד: עריכת קישורים, מספור שורות, הצעת מחיר/חשבונית עם סכום, רשימת עריכות אחרונות, ושמירת הדגשות כקובץ.
+
 ## 0.17.0
 
 _2026-12-17_
