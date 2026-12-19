@@ -2,6 +2,15 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.16.2
+
+_2026-12-17_
+
+- en: Black-out now has shapes: rectangle, rounded rectangle or ellipse, in black, white, grey or a colour - on PDFs and on pictures.
+- en: After placing a cover-up you can change its shape and colour and drag its corner to resize it.
+- he: בהשחרה יש עכשיו צורות: מלבן, מלבן מעוגל או אליפסה, בשחור, לבן, אפור או צבע - גם ב-PDF וגם בתמונות.
+- he: אחרי שמניחים כיסוי אפשר לשנות את הצורה והצבע שלו ולגרור את הפינה כדי לשנות גודל.
+
 ## 0.16.1
 
 _2026-12-17_

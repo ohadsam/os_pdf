@@ -31,7 +31,7 @@ import { safeCopy } from '../convert/fromPdf.js';
 import { go } from '../router.js';
 import { baseName } from '../util.js';
 import { noteColorSheet, notesSheet } from './notes.js';
-import { markSheet, attachMarks, renderMark } from './marks.js';
+import { markSheet, attachMarks, renderMark, COVER_SHAPES, COVER_COLORS } from './marks.js';
 import { flattenPages } from '../pdf/redact.js';
 import { groupLines, sampleColors, replacementItem } from '../pdf/textedit.js';
 const FIELDS = [...FIELD_KINDS.filter((k) => k !== 'signature' && k !== 'fingerprint'), 'other'];
@@ -98,10 +98,11 @@ function floatBar() {
 function select(id, formatting = false) {
   sel = id; els.forEach((el, k) => { el.classList.toggle('sel', k === id); el.querySelector('.grip')?.remove(); }); bar?.remove(); bar = null; if (!id) return;
   const it = item(id), b = (ic, label, fn) => h('button', { class: 'tb', type: 'button', onclick: fn, 'aria-label': label }, icon(ic), h('span', null, label)), txt = it.kind === 'text', mk = it.kind === 'mark', fl = it.kind === 'field';
-  if (!mk) addGrip(it, els.get(id));
+  if (!mk) addGrip(it, els.get(id)); else if (it.mark === 'redact') addGrip2(it, els.get(id));
   bar = formatting ? formatPanel(it, (patch) => { snap(); Object.assign(it, patch); place(it); }, () => select(id))
     : h('div', { class: 'itbar', role: 'toolbar', 'aria-label': t('e.selected') }, txt && b('edit', t('e.editText'), editText), txt && b('style', t('e.format'), () => select(id, true)), !txt && !mk && b('minus', t('e.smaller'), () => resize(-1)), !txt && !mk && b('plus', t('e.bigger'), () => resize(1)),
       mk && it.sw && b('plus', t('e.thicker'), () => { snap(); it.sw = Math.min(12, (it.sw || 1.8) * 1.5); place(it); }), mk && it.sw && b('minus', t('e.thinner'), () => { snap(); it.sw = Math.max(0.8, (it.sw || 1.8) / 1.5); place(it); }),
+      mk && it.mark === 'redact' && b('circle', t('e.shape'), () => cycleCover(it, 'shape')), mk && it.mark === 'redact' && b('style', t('e.coverColor'), () => cycleCover(it, 'color')),
       !txt && !mk && !fl && b('pages', t('e.allPages'), () => repeatOnPages(it)), b('file', t('e.copy'), copy), !mk && !fl && b('bookmark', t('e.saveTpl'), saveTemplate), b('trash', t('e.delete'), remove), b('check', t('e.done'), () => select(null)));
   $('#app').append(bar); if (!formatting) { bar.classList.add('float'); floatBar(); }
 }
@@ -128,6 +129,18 @@ function addGrip(it, el) {
   g.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); snap(); m = { left: el.getBoundingClientRect().left, pw: overlays.get(it.page).getBoundingClientRect().width }; g.setPointerCapture(e.pointerId); });
   g.addEventListener('pointermove', (e) => { if (!m) return; it.w = Math.min(Math.max(0.04, 0.98 - it.x), Math.max(it.kind === 'text' ? 0.08 : 0.04, (e.clientX - m.left) / m.pw)); place(it); });
   const end = () => { m = null; }; g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+}
+/** Corner handle of a cover-up shape: drag to change its width and height. */
+function addGrip2(it, el) {
+  const g = h('span', { class: 'grip', 'aria-hidden': 'true' }); el.append(g); let m = null;
+  g.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); snap(); const r = overlays.get(it.page).getBoundingClientRect(), q = el.getBoundingClientRect(); m = { left: q.left, top: q.top, pw: r.width, ph: r.height }; g.setPointerCapture(e.pointerId); });
+  g.addEventListener('pointermove', (e) => { if (!m) return; it.w = Math.min(0.99 - it.x, Math.max(0.02, (e.clientX - m.left) / m.pw)); it.h = Math.min(0.99 - it.y, Math.max(0.02, (e.clientY - m.top) / m.ph)); place(it); });
+  const end = () => { m = null; }; g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+}
+/** Next shape (rectangle, rounded, ellipse) or next fill colour for a cover-up. */
+function cycleCover(it, what) {
+  snap(); if (what === 'shape') { const ids = COVER_SHAPES.map((x) => x[0]), i = ids.indexOf(it.shape || 'rect'); it.shape = ids[(i + 1) % ids.length]; } else { const ids = COVER_COLORS.map((x) => x[0]), i = ids.indexOf(it.color || '#000000'); it.color = ids[(i + 1) % ids.length]; }
+  place(it);
 }
 function resize(d) { const it = item(sel); if (!it) return; snap(); if (it.kind === 'text') it.size = Math.min(96, Math.max(6, Math.round(it.size * (d > 0 ? 1.15 : 0.87)))); else it.w = Math.min(0.95, Math.max(0.04, it.w * (d > 0 ? 1.15 : 0.87))); place(it); }
 function remove() { const it = item(sel); if (!it) return; snap(); cur.items = cur.items.filter((i) => i !== it); els.get(it.id)?.remove(); els.delete(it.id); select(null); announce(t('e.deleted')); }

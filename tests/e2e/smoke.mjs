@@ -408,6 +408,31 @@ await step('black marker: paint over a PDF (text really gone) and over a picture
   const frac = await p.evaluate(async (a) => { const b = await createImageBitmap(new Blob([new Uint8Array(a)])), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const g = c.getContext('2d'); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, b.width, b.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 40) n++; return n / (d.length / 4); }, [...out.bytes]);
   if (!(frac > 0.02)) throw new Error(`marker not burned into the picture: ${frac}`); await p.context().close();
 });
+await step('cover-up shapes: rectangle / rounded / ellipse in a chosen colour on a PDF and on a picture, resize', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pdfos-cs-')); let p = await newPage({ lang: 'en', width: 800 }); await openPdf(p);
+  await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: 'Mark up' }).click();
+  await p.locator('#m-shape-ell').click(); await p.locator('#m-cover-white').click(); await p.locator('[role=dialog]').locator('button.item', { hasText: 'Black out' }).click();
+  const r = await p.locator('.ovl').first().boundingBox(); await p.mouse.move(r.x + r.width * 0.1, r.y + r.height * 0.05); await p.mouse.down(); await p.mouse.move(r.x + r.width * 0.6, r.y + r.height * 0.15, { steps: 8 }); await p.mouse.up();
+  const m = p.locator('.it.mark[data-mark=redact]').first(); await m.waitFor(); const st = await m.evaluate((el) => [getComputedStyle(el).borderRadius, getComputedStyle(el).backgroundColor]);
+  if (!/50%|\d+px/.test(st[0]) || st[0] === '0px' || !/255, 255, 255/.test(st[1])) throw new Error(`cover-up not an ellipse / white: ${st}`);
+  await axe(p, 'cover-up shapes');
+  await p.getByRole('button', { name: 'Mark up' }).click(); await p.locator('[role=dialog]').getByRole('button', { name: /^Stop/ }).click(); await m.click(); await p.getByRole('button', { name: 'Shape' }).click(); const br2 = await m.evaluate((el) => el.style.borderRadius); if (br2 !== '0px' && br2 !== '0') throw new Error(`shape button did not cycle to a rectangle: ${br2}`);
+  await p.getByRole('button', { name: 'Colour' }).click(); const bg2 = await m.evaluate((el) => getComputedStyle(el).backgroundColor); if (/255, 255, 255/.test(bg2)) throw new Error('colour button did not change the fill');
+  const w0 = (await m.boundingBox()).width; const gb = await m.locator('.grip').boundingBox(); await p.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2); await p.mouse.down(); await p.mouse.move(gb.x + gb.width / 2 + 80, gb.y + gb.height / 2 + 40, { steps: 6 }); await p.mouse.up(); if (!((await m.boundingBox()).width > w0 + 40)) throw new Error('corner handle did not resize the cover-up');
+  await p.getByRole('button', { name: 'Save', exact: true }).last().click(); await p.getByText('Your file is ready').waitFor({ timeout: 30000 }); const f = await download(p, p.getByRole('button', { name: 'Download' })); if (f.bytes.subarray(0, 4).toString() !== '%PDF') throw new Error('not a pdf'); await p.context().close();
+  p = await newPage({ lang: 'en', width: 900 }); await p.goto(BASE + '#/convert'); await p.waitForSelector('h1');
+  const png = Buffer.from(await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 800; c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#777'; g.fillRect(0, 0, 800, 400); const b = await new Promise((x) => c.toBlob(x, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; })); const img = join(dir, 'grey.png'); writeFileSync(img, png);
+  const white = (out) => p.evaluate(async (a) => { const b = await createImageBitmap(new Blob([new Uint8Array(a)])), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const g = c.getContext('2d'); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, b.width, b.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 240) n++; return n / (d.length / 4); }, [...out.bytes]);
+  const run = async (enlarge) => {
+    await p.reload(); await p.waitForSelector('h1'); const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.locator('#c-imgmark').click()]); await fc.setFiles(img); await p.locator('.ir-view').waitFor({ timeout: 20000 }); if (!enlarge) await axe(p, 'picture cover shapes');
+    await p.locator('#ir-mode-ell').click(); await p.locator('#ir-col-white').click(); const q = await p.locator('.ir-view').boundingBox();
+    await p.mouse.move(q.x + q.width * 0.1, q.y + q.height * 0.2); await p.mouse.down(); await p.mouse.move(q.x + q.width * 0.4, q.y + q.height * 0.5, { steps: 10 }); await p.mouse.up();
+    if (enlarge) { await p.mouse.move(q.x + q.width * 0.4, q.y + q.height * 0.5); await p.mouse.down(); await p.mouse.move(q.x + q.width * 0.9, q.y + q.height * 0.85, { steps: 12 }); await p.mouse.up(); }
+    await p.locator('#ir-save').click(); await p.getByText('hidden-details picture is ready').waitFor({ timeout: 30000 }); return white(await download(p, p.getByRole('button', { name: 'Download' })));
+  };
+  const small = await run(false), big = await run(true);
+  if (!(small > 0.05 && small < 0.2)) throw new Error(`small white ellipse expected, got ${small}`); if (!(big > small * 2)) throw new Error(`resize did not enlarge: ${small} -> ${big}`); await p.context().close();
+});
 await step('handwriting pad and fingerprint: draw, place, keep as template, reuse, templates screen', async () => {
   let p = await newPage({ lang: 'en', width: 900 }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
   await p.getByRole('button', { name: 'Handwriting', exact: true }).click(); const c = p.locator('.sign-canvas'); await c.waitFor(); await axe(p, 'handwriting pad'); let q = await c.boundingBox();

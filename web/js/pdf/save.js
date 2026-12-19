@@ -35,7 +35,12 @@ export async function applyItems(bytes, items) {
       const [r, g, b] = rgbOf(it.color), color = rgb(r, g, b), pw = it.w * sw, ph = it.h * sh;
       const rect = (ax, ay, aw, ah, opts) => { const [x1, y1] = map(vx + ax, vy + ay), [x2, y2] = map(vx + ax + aw, vy + ay + ah); pg.drawRectangle({ x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1), ...opts }); };
       if (it.mark === 'hl') rect(0, 0, pw, ph, { color, opacity: 0.4, borderWidth: 0 });
-      else if (it.mark === 'redact') rect(0, 0, pw, ph, { color: rgb(0, 0, 0), opacity: 1, borderWidth: 0 });
+      else if (it.mark === 'redact') { // a cover-up: rectangle, rounded rectangle or ellipse, in the chosen colour
+        const fill = { color, opacity: 1, borderWidth: 0 };
+        if (it.shape === 'ell') { const [x1, y1] = map(vx, vy), [x2, y2] = map(vx + pw, vy + ph); pg.drawEllipse({ x: (x1 + x2) / 2, y: (y1 + y2) / 2, xScale: Math.abs(x2 - x1) / 2, yScale: Math.abs(y2 - y1) / 2, ...fill }); }
+        else if (it.shape === 'round') { const rr = Math.min(pw, ph) * 0.18; rect(rr, 0, pw - 2 * rr, ph, fill); rect(0, rr, pw, ph - 2 * rr, fill); for (const [cx, cy] of [[rr, rr], [pw - rr, rr], [rr, ph - rr], [pw - rr, ph - rr]]) { const [qx, qy] = map(vx + cx, vy + cy), [ex] = map(vx + cx + rr, vy + cy), [, ey] = map(vx + cx, vy + cy + rr); pg.drawEllipse({ x: qx, y: qy, xScale: Math.abs(ex - qx), yScale: Math.abs(ey - qy), ...fill }); } }
+        else rect(0, 0, pw, ph, fill);
+      }
       else if (it.mark === 'ul') rect(0, ph - 1.4, pw, 1.4, { color, borderWidth: 0 });
       else if (it.mark === 'st') rect(0, ph / 2 - 0.7, pw, 1.4, { color, borderWidth: 0 });
       else if (['pen', 'rpen', 'rect', 'ell', 'arrow'].includes(it.mark)) { // strokes made of short straight pieces; points are fractions of the mark's own box
