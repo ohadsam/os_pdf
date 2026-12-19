@@ -408,6 +408,15 @@ await step('black marker: paint over a PDF (text really gone) and over a picture
   const frac = await p.evaluate(async (a) => { const b = await createImageBitmap(new Blob([new Uint8Array(a)])), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const g = c.getContext('2d'); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, b.width, b.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 40) n++; return n / (d.length / 4); }, [...out.bytes]);
   if (!(frac > 0.02)) throw new Error(`marker not burned into the picture: ${frac}`); await p.context().close();
 });
+await step('my shortcuts: home box with small buttons, add / remove / reorder, saved, hide and show again', async () => {
+  const p = await newPage({ lang: 'en', width: 320 }); await p.locator('.quick').waitFor(); const n0 = await p.locator('.qchip').count(); if (n0 < 3) throw new Error(`default shortcuts: ${n0}`);
+  await overflow(p, 'home shortcuts'); await axe(p, 'home shortcuts');
+  await p.locator('#q-edit').click(); await p.locator('[role=dialog]').waitFor(); await p.getByRole('button', { name: /^Remove: / }).first().click(); await p.locator('#q-find').fill('merge'); await p.locator('[data-add]').first().click(); await axe(p, 'shortcuts sheet');
+  await p.getByRole('button', { name: /^Move down: / }).first().click(); await p.locator('#q-done').click(); const n1 = await p.locator('.qchip').count(); if (n1 !== n0) throw new Error(`count after remove+add: ${n0} -> ${n1}`);
+  await p.reload(); await p.locator('.quick').waitFor(); if ((await p.locator('.qchip').count()) !== n1) throw new Error('shortcuts not saved');
+  await p.locator('.qchip').first().click(); await p.waitForTimeout(600); await p.goto(BASE); await p.waitForSelector('h1');
+  await p.locator('#q-hide').click(); if (await p.locator('.quick').count()) throw new Error('box still shown'); await p.reload(); await p.locator('#q-show').waitFor(); await p.locator('#q-show').click(); await p.locator('.quick').waitFor(); await p.context().close();
+});
 await step('cover-up shapes: rectangle / rounded / ellipse in a chosen colour on a PDF and on a picture, resize', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'pdfos-cs-')); let p = await newPage({ lang: 'en', width: 800 }); await openPdf(p);
   await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: 'Mark up' }).click();

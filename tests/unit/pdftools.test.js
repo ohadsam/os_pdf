@@ -270,3 +270,11 @@ test('picture maths: adjustments, filters, crop and size helpers', () => {
   assert.deepEqual(clampRect({ x: 0.9, y: -1, w: 0.5, h: 0.01 }), { w: 0.5, h: 0.05, x: 0.5, y: 0 }); assert.deepEqual(fitSize(4000, 3000, 1280), { w: 1280, h: 960 }); assert.deepEqual(fitSize(100, 50, 1280), { w: 100, h: 50 });
   assert.deepEqual(nextTry(0.9, 1), { q: 0.78, k: 1 }); assert.equal(nextTry(0.4, 0.2), null); assert.ok(nextTry(0.4, 1).k < 1);
 });
+
+test('my shortcuts: only known ids, no repeats, at most 12, moving keeps the rest', async () => {
+  const { cleanQuick, moveItem, QUICK_MAX } = await import('../../web/js/quick.js');
+  assert.deepEqual(cleanQuick(['a', 'x', 'a', 'b', 5, null], ['a', 'b', 'c']), ['a', 'b']);
+  assert.deepEqual(cleanQuick('nope', ['a']), []);
+  assert.equal(cleanQuick(Array.from({ length: 30 }, (_, i) => `k${i}`), Array.from({ length: 30 }, (_, i) => `k${i}`)).length, QUICK_MAX);
+  assert.deepEqual(moveItem(['a', 'b', 'c'], 0, 1), ['b', 'a', 'c']); assert.deepEqual(moveItem(['a', 'b'], 0, -1), ['a', 'b']);
+});

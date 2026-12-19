@@ -14,7 +14,7 @@ const cache = new WeakMap(); // open document -> its text items (read once)
 const features = () => FEATURES.map((f) => ({ ...f, title: t(`s.${f.id}`), hint: t(`s.${f.id}.h`) }));
 const guideSteps = () => GUIDE.map(([id, to]) => ({ id: `g-${id}`, ic: 'book', to, title: t(`g.${id}.t`), hint: t(`g.${id}.x`), kw: 'guide מדריך', guide: true }));
 async function fileText() { if (!cur.pdf) return []; if (!cache.has(cur.pdf)) cache.set(cur.pdf, textItems(cur.pdf, [...Array(Math.min(cur.pdf.numPages, 400)).keys()].map((i) => i + 1))); return cache.get(cur.pdf); }
-async function runFeature(f) {
+export async function runFeature(f) {
   if (f.doc && !cur.pdf) { toast(t('s.needDoc')); go('/'); return; }
   go(f.to);
   if (f.act === 'print') { const { printSheet } = await import('./print.js'); setTimeout(printSheet, 350); }

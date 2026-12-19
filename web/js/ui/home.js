@@ -10,6 +10,7 @@ import { detectKind, convertToPdf } from '../convert/toPdf.js';
 import { openSheet } from './sheet.js';
 import { updateBanner } from './updateUi.js';
 import { run } from './viewer.js';
+import { quickBlock } from './quick.js';
 import { getMeta, setMeta, view, matchPages, TAGS } from '../recentmeta.js';
 import { getSafeOpen, getRecent, getRecentDays, getSimple } from '../store.js';
 import { recentList, recentLoad, recentClear } from '../recent.js';
@@ -124,6 +125,7 @@ export function homePage(main, update) {
     h('div', { class: 'hero' }, brandArt('hero', 'home-hero', 'hero-art'), h('h1', null, t('home.title')), h('p', { class: 'lead' }, t('home.lead')), h('div', { class: 'hero-actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: choose }, icon('open'), t('home.open')), h('button', { class: 'btn btn-primary', type: 'button', onclick: openPrivately }, icon('lock'), t('home.private')), h('button', { class: 'btn btn-primary scan-cta', type: 'button', onclick: () => go('/scan') }, icon('scan'), t('home.scan'))),
       cur.pdf && h('button', { class: 'btn btn-primary', type: 'button', onclick: () => go('/view') }, icon('fView'), t('home.continue', { name: shortName(cur.name) }))),
     pendingBlock(),
+    quickBlock(),
     tilesBlock(tile),
     recentBlock(), matchMedia('(pointer:fine)').matches && drop, h('p', { class: 'muted' }, icon('lock'), ' ', t('home.privacy'))));
 }

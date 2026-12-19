@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.17.0
+
+_2026-12-17_
+
+- en: New "My shortcuts" box on the home screen: small buttons for the actions you pick. Add, remove and reorder them, and hide or show the box.
+- he: תיבת "הקיצורים שלי" חדשה במסך הבית: לחצנים קטנים לפעולות שבחרתם. אפשר להוסיף, להסיר ולסדר מחדש, ולהסתיר או להציג את התיבה.
+
 ## 0.16.2
 
 _2026-12-17_

@@ -86,3 +86,4 @@
 68. **Edit a picture.** Convert -> **Edit a picture**: tabs Crop, Turn, Adjust, Look, Size. Pick a shape and drag the frame, tap **Crop**; Size lets you set the biggest file size (e.g. 200 KB for a form). **Save a new picture** keeps the original.
 69. **Hebrew the right way round.** Converted presentations (and every PDF pdfOS draws) show Hebrew text in the correct direction.
 70. **Black-out shapes.** In Mark up -> **Black out** (and in Hide sensitive details -> By hand) pick a rectangle, rounded rectangle or ellipse and a colour such as white. Tap a placed shape to change its shape or colour, and drag the corner to resize it.
+71. **My shortcuts.** On the home screen: **Customise shortcuts** lets you add, remove and reorder small buttons for what you use most. **Hide this box** hides it; **Show my shortcuts** brings it back.

@@ -1,5 +1,15 @@
 [
   {
+    "v": "0.17.0",
+    "date": "2026-12-17",
+    "en": [
+      "New \"My shortcuts\" box on the home screen: small buttons for the actions you pick. Add, remove and reorder them, and hide or show the box."
+    ],
+    "he": [
+      "תיבת \"הקיצורים שלי\" חדשה במסך הבית: לחצנים קטנים לפעולות שבחרתם. אפשר להוסיף, להסיר ולסדר מחדש, ולהסתיר או להציג את התיבה."
+    ]
+  },
+  {
     "v": "0.16.2",
     "date": "2026-12-17",
     "en": [
