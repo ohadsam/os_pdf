@@ -38,6 +38,7 @@ export async function runFeature(f) {
   if (f.act === 'linenum') { const m = await import('./pdfextra2.js'); setTimeout(m.lineNumbersSheet, 350); }
   if (f.act === 'quote') { const m = await import('./pdfextra2.js'); setTimeout(m.quoteFlow, 350); }
   if (f.act === 'edithistory') { const m = await import('./pdfextra2.js'); setTimeout(m.historySheet, 350); }
+  if (f.act === 'mosaic') { const m = await import('./mosaic.js'); setTimeout(m.mosaicFlow, 350); }
   if (f.act === 'deskew') { const m = await import('./pdfextra.js'); setTimeout(m.deskewFlow, 350); }
   if (f.act === 'interleave') { const m = await import('./pdfextra.js'); setTimeout(m.interleaveFlow, 350); }
   if (f.act === 'coloring') { const { coloringFlow } = await import('./coloring.js'); setTimeout(() => coloringFlow('picture'), 350); }
@@ -47,6 +48,7 @@ export async function runFeature(f) {
   if (f.act === 'qrpage') { const m = await import('./qrpage.js'); setTimeout(m.qrOnPageFlow, 350); }
   if (f.act === 'readmode') { const m = await import('./readmode.js'); setTimeout(() => m.readingMode(1), 350); }
   if (f.act === 'imgedit') { const m = await import('./imgedit.js'); setTimeout(() => m.pictureEditFlow(), 350); }
+  if (f.act === 'imgdraw') { const m = await import('./imgedit.js'); setTimeout(() => m.pictureEditFlow(null, { tab: 'draw' }), 350); }
   if (f.act === 'summary') { const { summarySheet } = await import('./smart.js'); setTimeout(summarySheet, 350); }
   if (f.act === 'sensitive') { const { sensitiveFlow } = await import('./smart.js'); setTimeout(sensitiveFlow, 350); }
   if (f.act === 'orient') { const { orientFlow } = await import('./smart.js'); setTimeout(orientFlow, 350); }

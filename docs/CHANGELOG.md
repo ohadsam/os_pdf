@@ -2,6 +2,17 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.19.0
+
+_2026-12-17_
+
+- en: Picture editor: new Draw tab (pen, marker, line, arrow, rectangle, ellipse) and tidier tabs. Text and blur are next to it.
+- en: New Photo mosaic: one background picture built from many small pictures, with colour matching, variety and a clear preview; save as a picture or a print PDF.
+- en: The Convert screen now has a Pictures section with all picture tools.
+- he: עורך התמונות: לשונית שרטוט חדשה (עט, מרקר, קו, חץ, מלבן, אליפסה) ולשוניות מסודרות. טקסט וטשטוש לידה.
+- he: מוזאיק תמונות חדש: תמונת רקע אחת מורכבת מהרבה תמונות קטנות, עם התאמת צבע, גיוון ותצוגה ברורה. שמירה כתמונה או כ-PDF להדפסה.
+- he: במסך ההמרה יש עכשיו אזור תמונות עם כל כלי התמונות.
+
 ## 0.18.0
 
 _2026-12-17_

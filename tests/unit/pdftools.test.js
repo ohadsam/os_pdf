@@ -337,3 +337,11 @@ test('quote maths, line numbers and link helpers', async () => {
   const ls = await listLinks(lib, b2); assert.equal(ls.length, 2); assert.equal(ls[0].uri, 'https://example.org'); assert.equal(ls[1].toPage, 2);
   const b3 = await removeLink(lib, b2, 1, 0); assert.equal((await listLinks(lib, b3)).length, 1); assert.ok((await drawNumbers(lib, b3, [{ page: 1, n: 1, x: 30, y: 60 }])).length > b3.length - 50);
 });
+
+test('photo mosaic: cell colours, nearest tile with variety, never the same tile side by side', async () => {
+  const m = await import('../../web/js/pdf/mosaic.js'), w = 4, h = 2, d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; d[i] = x < 2 ? 255 : 0; d[i + 1] = 0; d[i + 2] = x < 2 ? 0 : 255; d[i + 3] = 255; }
+  const cells = m.cellColors(d, w, h, 2, 1); assert.equal(cells.length, 2); assert.ok(cells[0][0] > 250 && cells[1][2] > 250);
+  const tiles = [[250, 10, 10], [10, 10, 250], [128, 128, 128]]; assert.deepEqual(m.assignTiles(cells, tiles, 2, 0), [0, 1]);
+  const many = Array.from({ length: 40 }, () => [250, 10, 10]), a = m.assignTiles(many, tiles, 8, 0); for (let i = 1; i < a.length; i++) if (i % 8) assert.notEqual(a[i], a[i - 1]); for (let i = 8; i < a.length; i++) assert.notEqual(a[i], a[i - 8]);
+  const v = m.assignTiles(many, tiles, 8, 10); assert.ok(new Set(v).size >= 2); assert.equal(m.rowsFor(40, 4000, 3000), 30); assert.deepEqual(m.assignTiles([[1, 1, 1]], [], 1), [-1]);
+});

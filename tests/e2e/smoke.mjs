@@ -479,6 +479,23 @@ await step('pdf extras 2: add a link to some text, number the lines, quote / inv
   await p.goto(BASE); await p.waitForSelector('h1'); await p.evaluate(async () => { (await import('./js/edithistory.js')).recordEdit('report.pdf', [{ kind: 'text' }, { kind: 'mark', mark: 'hl' }]); (await import('./js/ui/pdfextra2.js')).historySheet(); }); await p.getByText('report.pdf').waitFor(); await axe(p, 'history sheet');
   await p.context().close();
 });
+await step('draw on a picture and photo mosaic: shapes + arrow on a picture, background + small pictures, clear preview, save picture and print PDF', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pdfos-mo-')), p = await newPage({ lang: 'en', width: 900, height: 1000 }); await p.goto(BASE + '#/convert'); await p.waitForSelector('h1');
+  const mk = async (name, col, col2) => { const arr = await p.evaluate(async ([a, b]) => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; const g = c.getContext('2d'); g.fillStyle = a; g.fillRect(0, 0, b ? 200 : 400, 300); if (b) { g.fillStyle = b; g.fillRect(200, 0, 200, 300); } const bl = await new Promise((r) => c.toBlob(r, 'image/png')); return [...new Uint8Array(await bl.arrayBuffer())]; }, [col, col2]); const f = join(dir, name); writeFileSync(f, Buffer.from(arr)); return f; };
+  const white = await mk('w.png', '#ffffff'), bg = await mk('bg.png', '#e02020', '#2020e0'), t1 = await mk('t1.png', '#d03030'), t2 = await mk('t2.png', '#3030d0'), t3 = await mk('t3.png', '#30d030');
+  // draw
+  const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.locator('#c-imgdraw').click()]); await fc.setFiles(white); await p.locator('.ie-view').waitFor({ timeout: 20000 }); await p.locator('#ie-dtool-rect').click(); await p.locator('#ie-ink-red').click(); await axe(p, 'draw tab'); await overflow(p, 'draw tab');
+  const q = await p.locator('.ie-ov').boundingBox(); await p.mouse.move(q.x + q.width * 0.2, q.y + q.height * 0.2); await p.mouse.down(); await p.mouse.move(q.x + q.width * 0.6, q.y + q.height * 0.6, { steps: 8 }); await p.mouse.up();
+  await p.locator('#ie-dtool-arrow').click(); await p.mouse.move(q.x + q.width * 0.1, q.y + q.height * 0.9); await p.mouse.down(); await p.mouse.move(q.x + q.width * 0.5, q.y + q.height * 0.8, { steps: 8 }); await p.mouse.up();
+  const red = await p.evaluate(() => { const v = document.querySelector('.ie-view'), d = v.getContext('2d').getImageData(0, 0, v.width, v.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i + 1] < 90 && d[i + 2] < 90) n++; return n; }); if (red < 400) throw new Error(`drawing missing: ${red}`);
+  await p.goto(BASE + '#/convert'); await p.reload(); await p.waitForSelector('h1');
+  // mosaic
+  await p.locator('#c-mosaic').click(); await p.locator('#mo-bg').waitFor(); const [f1] = await Promise.all([p.waitForEvent('filechooser'), p.locator('#mo-bg').click()]); await f1.setFiles(bg); const [f2] = await Promise.all([p.waitForEvent('filechooser'), p.locator('#mo-tiles').click()]); await f2.setFiles([t1, t2, t3]);
+  await p.getByText(/3 small pictures/).waitFor({ timeout: 20000 }); await p.waitForTimeout(300); await axe(p, 'mosaic'); await overflow(p, 'mosaic');
+  const cols = await p.evaluate(() => { const v = document.querySelector('.mo-view'), g = v.getContext('2d'), a = g.getImageData(Math.round(v.width * 0.2), Math.round(v.height * 0.5), 1, 1).data, b = g.getImageData(Math.round(v.width * 0.8), Math.round(v.height * 0.5), 1, 1).data; return [[...a], [...b]]; }); if (!(cols[0][0] > cols[0][2] + 40 && cols[1][2] > cols[1][0] + 40)) throw new Error(`mosaic colours wrong: ${JSON.stringify(cols)}`);
+  await p.locator('#mo-save').click(); await p.getByText('Your mosaic is ready').waitFor({ timeout: 30000 }); const png = await download(p, p.getByRole('button', { name: 'Download' })); if (!/-mosaic\.png$/.test(png.name) || png.bytes.length < 2000) throw new Error(`mosaic png ${png.name}`);
+  await p.getByRole('button', { name: 'Close' }).last().click(); await p.locator('#mo-pdf').click(); await p.getByText('Your mosaic is ready').waitFor({ timeout: 30000 }); const pdf = await download(p, p.getByRole('button', { name: 'Download' })); if (pdf.bytes.subarray(0, 4).toString() !== '%PDF') throw new Error('mosaic pdf'); await p.context().close();
+});
 await step('cover-up shapes: rectangle / rounded / ellipse in a chosen colour on a PDF and on a picture, resize', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'pdfos-cs-')); let p = await newPage({ lang: 'en', width: 800 }); await openPdf(p);
   await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: 'Mark up' }).click();

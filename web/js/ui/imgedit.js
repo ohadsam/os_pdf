@@ -17,10 +17,10 @@ export async function loadPicture(file) {
   const k = Math.min(1, MAXSIDE / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.(); return c;
 }
-export async function pictureEditFlow(file = null, { onDone = null } = {}) {
+export async function pictureEditFlow(file = null, { onDone = null, tab = 'crop' } = {}) {
   const f = file || (await pickFiles({ accept: 'image/*' }))[0]; if (!f) return;
   let base; try { base = await loadPicture(f); } catch (e) { toast(t(e.message === 'big' ? 'err.tooBig' : 'ie.formatErr')); return; }
-  const name = baseName(f.name), hist = [], redo = [], st = { b: 0, c: 0, s: 0, w: 0, sh: 0, filter: 'none', tab: 'crop', aspect: 'free', rect: { x: 0, y: 0, w: 1, h: 1 }, size: 'original', kb: 0, fmt: 'jpg' };
+  const name = baseName(f.name), hist = [], redo = [], st = { b: 0, c: 0, s: 0, w: 0, sh: 0, filter: 'none', tab, aspect: 'free', rect: { x: 0, y: 0, w: 1, h: 1 }, size: 'original', kb: 0, fmt: 'jpg' };
   const view = document.createElement('canvas'); view.className = 'ie-view'; view.setAttribute('role', 'img'); view.setAttribute('aria-label', t('ie.title'));
   const crop = h('div', { class: 'ie-crop', 'aria-hidden': 'true' }), wrap = h('div', { class: 'ie-wrap' }, view, crop), panel = h('div', { class: 'ie-panel' });
   const render = () => { const sm = fitSize(base.width, base.height, 900); view.width = sm.w; view.height = sm.h; const g = view.getContext('2d'); g.drawImage(base, 0, 0, sm.w, sm.h); const id = g.getImageData(0, 0, sm.w, sm.h); g.putImageData(new ImageData(applyFilter(adjustPixels(id.data, st, sm.w, sm.h), st.filter), sm.w, sm.h), 0, 0); placeCrop(); };
@@ -51,7 +51,7 @@ export async function pictureEditFlow(file = null, { onDone = null } = {}) {
   };
   let rt = null; const again = () => { drawPanel(); rt?.sync(); };
   rt = retouch({ st, wrap, view, base: () => base, commit: (fn) => { commit(fn); rt.sync(); }, again }); Object.assign(PANELS, rt.panels);
-  const tabs = h('div', { class: 'seg', role: 'tablist', 'aria-label': t('ie.title') });
+  const tabs = h('div', { class: 'seg ie-tabs', role: 'tablist', 'aria-label': t('ie.title') });
   const drawPanel = () => { while (panel.firstChild) panel.firstChild.remove(); for (const n of PANELS[st.tab]()) panel.append(n); tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === st.tab))); };
   for (const k of ['crop', 'turn', 'adjust', 'filter', ...RETOUCH_TABS, 'size']) tabs.append(h('button', { class: 'btn btn-ghost', type: 'button', role: 'tab', 'data-tab': k, id: `ie-tab-${k}`, onclick: () => { st.tab = k; drawPanel(); placeCrop(); rt.sync(); } }, t(`ie.t.${k}`)));
   const undo = () => { const p = hist.pop(); if (!p) return; redo.push(copyOf(base)); base = p; st.rect = { x: 0, y: 0, w: 1, h: 1 }; render(); }, redoIt = () => { const p = redo.pop(); if (!p) return; hist.push(copyOf(base)); base = p; render(); };
@@ -65,5 +65,5 @@ export async function pictureEditFlow(file = null, { onDone = null } = {}) {
   };
   openSheet((close) => [h('h2', null, t('ie.title')), wrap, tabs, panel, h('div', { class: 'actions' }, h('button', { class: 'icon-btn', type: 'button', id: 'ie-undo', 'aria-label': t('e.undo'), onclick: undo }, icon('undo')), h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('e.redo'), onclick: redoIt }, icon('redo')),
     h('button', { class: 'btn btn-primary', type: 'button', id: 'ie-save', onclick: () => save(close) }, icon('save'), t('ie.save')), h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close')))], { label: t('ie.title') });
-  drawPanel(); render();
+  drawPanel(); render(); rt.sync(); placeCrop();
 }

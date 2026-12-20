@@ -1,5 +1,19 @@
 [
   {
+    "v": "0.19.0",
+    "date": "2026-12-17",
+    "en": [
+      "Picture editor: new Draw tab (pen, marker, line, arrow, rectangle, ellipse) and tidier tabs. Text and blur are next to it.",
+      "New Photo mosaic: one background picture built from many small pictures, with colour matching, variety and a clear preview; save as a picture or a print PDF.",
+      "The Convert screen now has a Pictures section with all picture tools."
+    ],
+    "he": [
+      "עורך התמונות: לשונית שרטוט חדשה (עט, מרקר, קו, חץ, מלבן, אליפסה) ולשוניות מסודרות. טקסט וטשטוש לידה.",
+      "מוזאיק תמונות חדש: תמונת רקע אחת מורכבת מהרבה תמונות קטנות, עם התאמת צבע, גיוון ותצוגה ברורה. שמירה כתמונה או כ-PDF להדפסה.",
+      "במסך ההמרה יש עכשיו אזור תמונות עם כל כלי התמונות."
+    ]
+  },
+  {
     "v": "0.18.0",
     "date": "2026-12-17",
     "en": [

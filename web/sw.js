@@ -1,5 +1,5 @@
 // Offline-first service worker. VERSION equals version.json (scripts/bump-version.mjs + a unit test enforce it); SHELL is written by scripts/update-shell.mjs.
-const VERSION = '0.18.0';
+const VERSION = '0.19.0';
 const CACHE = `pdfos-${VERSION}`;
 // SHELL:begin
 const SHELL = [
@@ -98,6 +98,7 @@ const SHELL = [
   'js/pdf/layouts.js',
   'js/pdf/linenum.js',
   'js/pdf/links.js',
+  'js/pdf/mosaic.js',
   'js/pdf/names.js',
   'js/pdf/organize.js',
   'js/pdf/orient.js',
@@ -157,6 +158,7 @@ const SHELL = [
   'js/ui/hits.js',
   'js/ui/home.js',
   'js/ui/imageTools.js',
+  'js/ui/imgdraw.js',
   'js/ui/imgedit.js',
   'js/ui/imgredact.js',
   'js/ui/imgtools.js',
@@ -165,6 +167,7 @@ const SHELL = [
   'js/ui/marks.js',
   'js/ui/mdPreview.js',
   'js/ui/mdTemplates.js',
+  'js/ui/mosaic.js',
   'js/ui/notes.js',
   'js/ui/ocr.js',
   'js/ui/organize.js',

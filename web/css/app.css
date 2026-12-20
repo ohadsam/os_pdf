@@ -246,6 +246,7 @@ input[type=search].mf{inline-size:100%;min-block-size:var(--tap);padding:8px 14p
 .rp-text,#mk-text,#vf-text,#qrp-text{inline-size:100%}
 .ie-wrap{position:relative;inline-size:100%;max-inline-size:640px;margin-inline:auto;line-height:0;touch-action:none;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px}.ie-view{inline-size:100%;block-size:auto;max-block-size:46vh;object-fit:contain}
 .ie-crop{position:absolute;border:2px solid var(--brand);box-shadow:0 0 0 9999px rgba(0,0,0,.45);cursor:move;touch-action:none}.ie-crop[hidden]{display:none}.ie-h{position:absolute;inset-inline-end:-12px;inset-block-end:-12px;inline-size:28px;block-size:28px;background:var(--brand);border:3px solid #fff;border-radius:6px;cursor:nwse-resize}
+.ie-tabs{display:flex;flex-wrap:wrap}.ie-tabs button{flex:1 1 30%;min-block-size:44px}
 .ie-panel{display:flex;flex-direction:column;gap:10px;margin-block:10px}.ie-panel input[type=range]{inline-size:100%}
 /* home "My shortcuts" box */
 .quick{border:1px solid var(--line,#ddd);border-radius:16px;padding:12px;margin-block:12px;background:var(--card,transparent)}
@@ -258,3 +259,5 @@ input[type=search].mf{inline-size:100%;min-block-size:var(--tap);padding:8px 14p
 .ie-pts{position:absolute;inset:0;pointer-events:none}.ie-pts[hidden]{display:none}
 .ie-pt{position:absolute;inline-size:28px;block-size:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--brand);border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.4);pointer-events:auto;touch-action:none;cursor:grab}
 .qt-row{display:grid;grid-template-columns:3fr 1fr 1.2fr;gap:6px;margin-block:4px}.qt-row input{min-inline-size:0;inline-size:100%}
+.mo-view{inline-size:100%;max-inline-size:640px;block-size:auto;display:block;margin-inline:auto;border-radius:8px;background:#eee}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}.cgrid .btn{justify-content:flex-start;min-block-size:48px;text-align:start}
