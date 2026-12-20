@@ -2,6 +2,17 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.20.0
+
+_2026-12-17_
+
+- en: New Design studio: build cards, posters and stories from layers (pictures, text, shapes, stickers) with see-through, blend modes, order, lock and hide.
+- en: Start from a template or a blank page; undo; save as picture or PDF, or save the project and open it later.
+- en: Found in Convert -> Pictures and in search.
+- he: סטודיו עיצוב חדש: כרטיסים, כרזות וסטורי משכבות (תמונות, טקסט, צורות, מדבקות) עם שקיפות, מיזוג, סדר, נעילה והסתרה.
+- he: מתחילים מתבנית או מדף ריק; ביטול פעולה; שמירה כתמונה או PDF, או שמירת פרויקט ופתיחה מאוחר יותר.
+- he: נמצא ב'המרה' ← תמונות וגם בחיפוש.
+
 ## 0.19.0
 
 _2026-12-17_

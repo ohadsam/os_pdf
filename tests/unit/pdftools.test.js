@@ -345,3 +345,16 @@ test('photo mosaic: cell colours, nearest tile with variety, never the same tile
   const many = Array.from({ length: 40 }, () => [250, 10, 10]), a = m.assignTiles(many, tiles, 8, 0); for (let i = 1; i < a.length; i++) if (i % 8) assert.notEqual(a[i], a[i - 1]); for (let i = 8; i < a.length; i++) assert.notEqual(a[i], a[i - 8]);
   const v = m.assignTiles(many, tiles, 8, 10); assert.ok(new Set(v).size >= 2); assert.equal(m.rowsFor(40, 4000, 3000), 30); assert.deepEqual(m.assignTiles([[1, 1, 1]], [], 1), [-1]);
 });
+
+test('design layers: clean, order, hit test with rotation, templates, save and load a project', async () => {
+  const L = await import('../../web/js/pdf/layers.js'), { zipSync, unzipSync } = await import('../../web/vendor/fflate.js'), p = L.createProject(1000, 500);
+  const a = L.addLayer(p, { type: 'shape', x: 0, y: 0, w: 1, h: 1, blend: 'nope', opacity: 9 }), b = L.addLayer(p, { type: 'text', text: 'Hi', x: 0.4, y: 0.4, w: 0.2, h: 0.2, color: 'red' });
+  assert.equal(a.blend, 'normal'); assert.equal(a.opacity, 1); assert.equal(b.color, '#111111'); assert.equal(L.addLayer(p, { type: 'evil' }), null);
+  assert.equal(L.hitLayer(p, 0.5, 0.5).id, b.id); assert.equal(L.hitLayer(p, 0.1, 0.1).id, a.id); b.locked = true; assert.equal(L.hitLayer(p, 0.5, 0.5).id, a.id); b.locked = false;
+  assert.ok(L.stepLayer(p, b.id, -1) && p.layers[0].id === b.id); assert.equal(L.stepLayer(p, b.id, -1), false);
+  const d = L.duplicateLayer(p, a.id); assert.ok(d && d.id !== a.id && p.layers.length === 3); assert.ok(L.removeLayer(p, d.id));
+  const r = L.addLayer(p, { type: 'shape', x: 0.4, y: 0.45, w: 0.2, h: 0.1, rot: 90 }); assert.ok(L.hitLayer(p, 0.5, 0.5)); assert.ok(L.TEMPLATES.length >= 5);
+  const bytes = L.packProject(zipSync, p, { a1: new Uint8Array([1, 2, 3]) }), back = L.unpackProject(unzipSync, bytes); assert.equal(back.project.layers.length, p.layers.length); assert.deepEqual([...back.assets.a1], [1, 2, 3]);
+  assert.throws(() => L.unpackProject(unzipSync, zipSync({ 'x.txt': new Uint8Array([1]) })));
+  const big = L.createProject(); for (let i = 0; i < 80; i++) L.addLayer(big, { type: 'sticker' }); assert.equal(big.layers.length, L.MAX_LAYERS); void r;
+});

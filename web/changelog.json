@@ -1,5 +1,19 @@
 [
   {
+    "v": "0.20.0",
+    "date": "2026-12-17",
+    "en": [
+      "New Design studio: build cards, posters and stories from layers (pictures, text, shapes, stickers) with see-through, blend modes, order, lock and hide.",
+      "Start from a template or a blank page; undo; save as picture or PDF, or save the project and open it later.",
+      "Found in Convert -> Pictures and in search."
+    ],
+    "he": [
+      "סטודיו עיצוב חדש: כרטיסים, כרזות וסטורי משכבות (תמונות, טקסט, צורות, מדבקות) עם שקיפות, מיזוג, סדר, נעילה והסתרה.",
+      "מתחילים מתבנית או מדף ריק; ביטול פעולה; שמירה כתמונה או PDF, או שמירת פרויקט ופתיחה מאוחר יותר.",
+      "נמצא ב'המרה' ← תמונות וגם בחיפוש."
+    ]
+  },
+  {
     "v": "0.19.0",
     "date": "2026-12-17",
     "en": [

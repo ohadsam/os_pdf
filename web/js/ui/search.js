@@ -38,6 +38,7 @@ export async function runFeature(f) {
   if (f.act === 'linenum') { const m = await import('./pdfextra2.js'); setTimeout(m.lineNumbersSheet, 350); }
   if (f.act === 'quote') { const m = await import('./pdfextra2.js'); setTimeout(m.quoteFlow, 350); }
   if (f.act === 'edithistory') { const m = await import('./pdfextra2.js'); setTimeout(m.historySheet, 350); }
+  if (f.act === 'studio') { const m = await import('./studio.js'); setTimeout(m.studioFlow, 350); }
   if (f.act === 'mosaic') { const m = await import('./mosaic.js'); setTimeout(m.mosaicFlow, 350); }
   if (f.act === 'deskew') { const m = await import('./pdfextra.js'); setTimeout(m.deskewFlow, 350); }
   if (f.act === 'interleave') { const m = await import('./pdfextra.js'); setTimeout(m.interleaveFlow, 350); }

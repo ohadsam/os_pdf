@@ -1,5 +1,5 @@
 // Offline-first service worker. VERSION equals version.json (scripts/bump-version.mjs + a unit test enforce it); SHELL is written by scripts/update-shell.mjs.
-const VERSION = '0.19.0';
+const VERSION = '0.20.0';
 const CACHE = `pdfos-${VERSION}`;
 // SHELL:begin
 const SHELL = [
@@ -94,6 +94,7 @@ const SHELL = [
   'js/pdf/imgops.js',
   'js/pdf/imgredact.js',
   'js/pdf/inkclean.js',
+  'js/pdf/layers.js',
   'js/pdf/layout.js',
   'js/pdf/layouts.js',
   'js/pdf/linenum.js',
@@ -193,6 +194,7 @@ const SHELL = [
   'js/ui/signpad.js',
   'js/ui/slideshow.js',
   'js/ui/smart.js',
+  'js/ui/studio.js',
   'js/ui/templates.js',
   'js/ui/tour.js',
   'js/ui/updateUi.js',
