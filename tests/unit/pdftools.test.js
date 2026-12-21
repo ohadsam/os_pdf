@@ -378,3 +378,14 @@ test('batch convert: one PDF per file, bad files listed, names unique', async ()
   assert.equal(r.ok, 2); assert.deepEqual(r.bad, [{ name: 'bad.x', why: 'unsupported' }]); assert.deepEqual(Object.keys(unzipSync(r.zip)).sort(), ['doc (2).pdf', 'doc.pdf']);
   assert.equal((await convertEach([{ name: 'bad.x', bytes: Uint8Array.of(2) }], conv, zipSync)).zip, null);
 });
+
+test('picture levels, shadows, hue and auto levels', async () => {
+  const { adjustPixels, autoLevels } = await import('../../web/js/pdf/imgops.js'), px = (r, g, b) => Uint8ClampedArray.of(r, g, b, 255);
+  assert.deepEqual([...adjustPixels(px(10, 120, 250))], [10, 120, 250, 255]);
+  assert.ok(adjustPixels(px(100, 100, 100), { lw: 50 })[0] > 190, 'lower white point brightens'); assert.ok(adjustPixels(px(40, 40, 40), { lb: 30 })[0] < 5, 'higher black point darkens');
+  assert.ok(adjustPixels(px(60, 60, 60), { sd: 100 })[0] > 100); assert.ok(adjustPixels(px(220, 220, 220), { hl: -100 })[0] < 200);
+  const red = adjustPixels(px(255, 0, 0), { hu: 180 }); assert.ok(red[0] < 100 && red[1] + red[2] > 200, 'red turns cyan');
+  const grey = adjustPixels(px(128, 128, 128), { hu: 90 }); assert.ok(Math.abs(grey[0] - 128) < 4 && Math.abs(grey[2] - 128) < 4, 'grey stays grey');
+  const d = new Uint8ClampedArray(400 * 4); for (let i = 0; i < 400; i++) { d.set([80 + (i % 40), 80 + (i % 40), 80 + (i % 40), 255], i * 4); }
+  const a = autoLevels(d); assert.ok(a.lb >= 28 && a.lw <= 50 && a.lw > a.lb, `auto levels ${JSON.stringify(a)}`); assert.deepEqual(autoLevels(new Uint8ClampedArray([5, 5, 5, 255, 9, 9, 9, 255])), { lb: 0, lw: 100 });
+});

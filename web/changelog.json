@@ -1,5 +1,15 @@
 [
   {
+    "v": "0.22.0",
+    "date": "2026-12-17",
+    "en": [
+      "Picture editor: Auto improve button and an advanced Levels and colours part (black/white point, midtones, shadows, highlights, hue)."
+    ],
+    "he": [
+      "עורך התמונות: כפתור שיפור אוטומטי וחלק מתקדם של רמות וצבעים (נקודת שחור/לבן, גוונים בינוניים, צללים, אורות, גוון)."
+    ]
+  },
+  {
     "v": "0.21.0",
     "date": "2026-12-17",
     "en": [

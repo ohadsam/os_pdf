@@ -526,6 +526,15 @@ await step('conversions: PDF table to a real .xlsx, RTF to PDF, convert many fil
   await p.getByRole('button', { name: 'Close' }).last().click(); const [fc2] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.card').first().getByRole('button', { name: /Choose/ }).click()]); await fc2.setFiles(rtf); await p.getByRole('button', { name: 'Download' }).waitFor({ timeout: 30000 });
   const one = await download(p, p.getByRole('button', { name: 'Download' })); if (one.bytes.subarray(0, 4).toString() !== '%PDF' || !/\.pdf$/.test(one.name)) throw new Error('rtf not a pdf'); await p.context().close();
 });
+await step('picture levels: auto improve stretches a dull picture, advanced sliders, fits 320 px', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pdfos-lv-')), p = await newPage({ lang: 'en', width: 900, height: 1000 }); await p.goto(BASE + '#/convert'); await p.waitForSelector('h1');
+  const arr = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; const g = c.getContext('2d'); for (let x = 0; x < 300; x++) { const v = 90 + Math.round((x / 300) * 60); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, 0, 1, 200); } const b = await new Promise((r) => c.toBlob(r, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
+  const f = join(dir, 'dull.png'); writeFileSync(f, Buffer.from(arr));
+  const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.locator('#c-imgedit').click()]); await fc.setFiles(f); await p.locator('.ie-view').waitFor({ timeout: 20000 });
+  await p.locator('#ie-tab-adjust').click(); await p.locator('#ie-auto').click(); const lw = +(await p.locator('#ie-lw').inputValue()), lb = +(await p.locator('#ie-lb').inputValue()); if (!(lw < 80 && lb > 20)) throw new Error(`auto levels not set: ${lb}/${lw}`);
+  const spread = await p.evaluate(() => { const v = document.querySelector('.ie-view'), g = v.getContext('2d'), a = g.getImageData(2, 5, 1, 1).data[0], b = g.getImageData(v.width - 3, 5, 1, 1).data[0]; return b - a; }); if (spread < 150) throw new Error(`picture not stretched: ${spread}`);
+  await p.locator('summary', { hasText: 'Levels and colours' }).click(); await p.locator('#ie-hu').waitFor(); await axe(p, 'picture levels'); await overflow(p, 'picture levels'); await p.setViewportSize({ width: 320, height: 800 }); await overflow(p, 'picture levels 320'); await p.context().close();
+});
 await step('cover-up shapes: rectangle / rounded / ellipse in a chosen colour on a PDF and on a picture, resize', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'pdfos-cs-')); let p = await newPage({ lang: 'en', width: 800 }); await openPdf(p);
   await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: 'Mark up' }).click();

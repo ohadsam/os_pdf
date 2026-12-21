@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.22.0
+
+_2026-12-17_
+
+- en: Picture editor: Auto improve button and an advanced Levels and colours part (black/white point, midtones, shadows, highlights, hue).
+- he: עורך התמונות: כפתור שיפור אוטומטי וחלק מתקדם של רמות וצבעים (נקודת שחור/לבן, גוונים בינוניים, צללים, אורות, גוון).
+
 ## 0.21.0
 
 _2026-12-17_
