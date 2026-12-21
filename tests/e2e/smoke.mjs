@@ -555,6 +555,19 @@ await step('clone stamp: pick a source, paint over another place, the picture ta
   const px = (fx) => p.evaluate((a) => { const v = document.querySelector('.ie-view'), d = v.getContext('2d').getImageData(Math.round(v.width * a), Math.round(v.height * 0.5), 1, 1).data; return [d[0], d[1], d[2]]; }, fx);
   const a1 = await px(0.25), a2 = await px(0.05); if (!(a1[0] > 150 && a1[1] < 90)) throw new Error(`not cloned: ${a1}`); if (!(a2[1] > 120 && a2[0] < 90)) throw new Error(`area outside the brush changed: ${a2}`); await p.context().close();
 });
+await step('tone curve and heal brush: curve sliders brighten, heal removes a dark spot using nearby pixels', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pdfos-hc-')), p = await newPage({ lang: 'en', width: 900, height: 1000 }); await p.goto(BASE + '#/convert'); await p.waitForSelector('h1');
+  const arr = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 400; c.height = 200; const g = c.getContext('2d'); for (let x = 0; x < 400; x++) { const v = 60 + Math.round(x / 4); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, 0, 1, 200); } g.fillStyle = '#000'; g.fillRect(190, 90, 20, 20); const b = await new Promise((r) => c.toBlob(r, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
+  const f = join(dir, 'spot.png'); writeFileSync(f, Buffer.from(arr)); const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.locator('#c-imgedit').click()]); await fc.setFiles(f); await p.locator('.ie-view').waitFor({ timeout: 20000 });
+  const px = (fx, fy) => p.evaluate(([a, b]) => { const v = document.querySelector('.ie-view'), d = v.getContext('2d').getImageData(Math.round(v.width * a), Math.round(v.height * b), 1, 1).data; return d[0]; }, [fx, fy]);
+  await p.locator('#ie-tab-adjust').click(); const before = await px(0.1, 0.2); await p.locator('summary', { hasText: 'Levels and colours' }).click(); await p.locator('#ie-cv1').fill('60'); await p.locator('#ie-cv2').fill('75'); const after = await px(0.1, 0.2); if (!(after > before + 15)) throw new Error(`curve did not brighten: ${before} -> ${after}`);
+  await axe(p, 'tone curve'); await overflow(p, 'tone curve'); await p.setViewportSize({ width: 320, height: 800 }); await overflow(p, 'tone curve 320'); await p.setViewportSize({ width: 900, height: 1000 });
+  await p.locator('#ie-cv1').fill('25'); await p.locator('#ie-cv2').fill('50'); await p.getByRole('button', { name: 'Reset' }).click();
+  await p.locator('#ie-tab-fix').click(); await p.locator('#ie-ftool-heal').click(); await axe(p, 'heal brush'); const q = await p.locator('.ie-ov').boundingBox();
+  const dark = await px(0.5, 0.5); if (dark > 20) throw new Error(`test spot not dark: ${dark}`);
+  await p.mouse.move(q.x + q.width * 0.46, q.y + q.height * 0.5); await p.mouse.down(); await p.mouse.move(q.x + q.width * 0.54, q.y + q.height * 0.5, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(400);
+  const healed = await px(0.5, 0.5); if (!(healed > 95)) throw new Error(`spot not healed: ${healed} row ${JSON.stringify(await Promise.all([0.4,0.44,0.47,0.5,0.53,0.56,0.6].map((x) => px(x, 0.5))))}`); await p.context().close();
+});
 await step('cover-up shapes: rectangle / rounded / ellipse in a chosen colour on a PDF and on a picture, resize', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'pdfos-cs-')); let p = await newPage({ lang: 'en', width: 800 }); await openPdf(p);
   await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: 'Mark up' }).click();

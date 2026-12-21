@@ -3,7 +3,7 @@
 import { h, toast, setChildren } from '../util.js';
 import { t } from '../i18n.js';
 import { drawStroke, DRAW_TOOLS } from './imgdraw.js';
-import { shapeMask, brushMask, hideArea, fillFromSurroundings, cutOutBackground, maskCount, cloneStamp} from '../pdf/imgfx.js';
+import { shapeMask, brushMask, hideArea, fillFromSurroundings, cutOutBackground, maskCount, cloneStamp, healSpot} from '../pdf/imgfx.js';
 import { warp, outputSize, orderCorners, detectQuad } from '../convert/docscan.js';
 export const RETOUCH_TABS = ['draw', 'text', 'hide', 'fix'];
 const STICKERS = ['✔', '✖', '★', '♥', '➜', '❗', '☺', '☎'], INKS = [['#000000', 'black'], ['#ffffff', 'white'], ['#b00020', 'red'], ['#ffd400', 'yellow'], ['#1b3fa0', 'blue']];
@@ -48,6 +48,7 @@ export function retouch(ctx) {
     const b = ctx.base(), w = b.width, hh = b.height, last = l.pts[l.pts.length - 1];
     const brush = st.tab === 'fix' || st.hshape === 'brush'; const m = brush ? brushMask(w, hh, l.pts, brushR()) : (() => { const s = shapeOf(l.a, last, st.hshape); return shapeMask(w, hh, s.x0, s.y0, s.x1, s.y1, s.ell); })();
     const n = maskCount(m); if (n < 20) return;
+    if (st.tab === 'fix' && st.ftool === 'heal') { if (n > w * hh * 0.1) { toast(t('ie.tooBig')); return; } edit((d) => healSpot(d, w, hh, m)); return; }
     if (st.tab === 'fix' && st.ftool === 'clone') { const dx = st.csrc[0] - l.a[0], dy = st.csrc[1] - l.a[1]; edit((d) => cloneStamp(d, w, hh, l.pts, brushR(), dx, dy)); return; }
     if (st.tab === 'fix') { if (n > w * hh * 0.1) { toast(t('ie.tooBig')); return; } edit((d) => fillFromSurroundings(d, w, hh, m)); } else edit((d) => hideArea(d, w, hh, m, st.hmode, st.hstr));
   };
@@ -69,14 +70,15 @@ export function retouch(ctx) {
     text: () => [h('label', { class: 'f', for: 'ie-txt' }, t('ie.text'), h('input', { type: 'text', id: 'ie-txt', maxlength: 60, value: st.text, oninput: (e) => { st.text = e.target.value; st.pick = ''; pickBox.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false')); } })),
       pickBox = h('div', { class: 'seg', role: 'group', 'aria-label': t('ie.stickers') }, ...STICKERS.map((s) => { const b = h('button', { class: 'btn btn-ghost', type: 'button', 'aria-label': `${t('ie.sticker')} ${s}`, 'aria-pressed': String(st.pick === s), onclick: () => { st.pick = st.pick === s ? '' : s; pressed(pickBox, st.pick ? b : null); } }, s); return b; })),
       ink(), slider('ie-fs', 'ie.fsize', 'fsize', 2, 30), h('p', { class: 'muted' }, t('ie.tapPlace'))],
-    fix: () => [seg('ie.ftool', [['ie.eraseT', 'erase'], ['ie.cloneT', 'clone'], ['ie.cutT', 'cut'], ['ie.flatT', 'flat']], 'ftool', () => { ctx.again(); }),
+    fix: () => [seg('ie.ftool', [['ie.eraseT', 'erase'], ['ie.healT', 'heal'], ['ie.cloneT', 'clone'], ['ie.cutT', 'cut'], ['ie.flatT', 'flat']], 'ftool', () => { ctx.again(); }),
       ...(st.ftool === 'erase' ? [h('p', { class: 'muted' }, t('ie.eraseHint')), slider('ie-eb', 'ie.brushSize', 'hbr', 1, 10)]
+        : st.ftool === 'heal' ? [h('p', { class: 'muted' }, t('ie.healHint')), slider('ie-hlb', 'ie.brushSize', 'hbr', 1, 10)]
         : st.ftool === 'clone' ? [h('p', { class: 'muted' }, t('ie.cloneHint')), slider('ie-cb', 'ie.brushSize', 'hbr', 1, 10), h('button', { class: 'btn btn-ghost', type: 'button', id: 'ie-cnew', onclick: () => { st.csrc = null; toast(t('ie.cloneNew')); } }, t('ie.cloneNewB'))]
         : st.ftool === 'cut' ? [h('p', { class: 'muted' }, t('ie.cutHint')), slider('ie-tol', 'ie.tol', 'tol', 10, 120), h('button', { class: 'btn btn-ghost', type: 'button', id: 'ie-cut', onclick: cutOut }, t('ie.cut'))]
         : [h('p', { class: 'muted' }, t('ie.flatHint')), h('div', { class: 'seg' }, h('button', { class: 'btn btn-ghost', type: 'button', id: 'ie-find', onclick: autoQuad }, t('ie.find')), h('button', { class: 'btn btn-ghost', type: 'button', id: 'ie-flat', onclick: flatten }, t('ie.flat')))])],
   };
   let pickBox;
   /** Called by the editor whenever the tab or the picture changes. */
-  const sync = () => { const on = st.tab === 'hide' || st.tab === 'draw' || st.tab === 'text' || (st.tab === 'fix' && (st.ftool === 'erase' || st.ftool === 'clone')); ov.hidden = !on; ov.style.cursor = st.tab === 'text' ? 'text' : 'crosshair'; pts.hidden = !(st.tab === 'fix' && st.ftool === 'flat'); if (!pts.hidden) paintPts(); if (on) sizeOv(); };
+  const sync = () => { const on = st.tab === 'hide' || st.tab === 'draw' || st.tab === 'text' || (st.tab === 'fix' && (st.ftool === 'erase' || st.ftool === 'clone' || st.ftool === 'heal')); ov.hidden = !on; ov.style.cursor = st.tab === 'text' ? 'text' : 'crosshair'; pts.hidden = !(st.tab === 'fix' && st.ftool === 'flat'); if (!pts.hidden) paintPts(); if (on) sizeOv(); };
   return { panels, sync };
 }

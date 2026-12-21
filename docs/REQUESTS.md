@@ -87,3 +87,5 @@
 79. (2026-12-21) Round 6, **Stage 9 (0.23.0)**: editor: **Line up** button for the selected text / signature / picture (left, right, top, bottom, centre across, centre down; also in search). Honest note: full paragraph-block editing, an edit-as-document view, a layers tree and a font manager are NOT built; Edit original text (line by line) and the earlier editor tools remain.
 
 80. (2026-12-21) Round 6 follow-up, **Stage 10 (0.24.0)**: picture editor, Fix tab: **Clone** brush (tap a source point, paint where you want to cover; soft edge). Honest note: still not built: curves, automatic heal brush, smarter background removal; moving pages between two open files by dragging (Insert pages and Extract pages cover it).
+
+81. (2026-12-21) Round 7, **Stage 11 (0.25.0)**: picture editor: **Tone curve** (5 sliders with a live curve picture, in Adjust -> Levels and colours) and **Heal** brush (Fix tab: paint over a spot; the app finds a similar nearby area, copies it and matches the colour). Both in search.

@@ -403,3 +403,15 @@ test('clone stamp copies from the source and leaves the rest alone', async () =>
   assert.ok(at(3, 5)[1] < 30, 'centre copied red'); assert.deepEqual(at(10, 5), [255, 255, 255]); assert.equal(d[(5 * w + 3) * 4 + 1], 255, 'input untouched');
   assert.deepEqual([...cloneStamp(d, w, h, [[3, 5]], 3, 500, 0)], [...d], 'source outside the picture changes nothing');
 });
+
+test('tone curve and auto heal', async () => {
+  const { curveLut, isFlatCurve, adjustPixels } = await import('../../web/js/pdf/imgops.js'), { healSpot } = await import('../../web/js/pdf/imgfx.js');
+  const id = curveLut([0, 0.25, 0.5, 0.75, 1]); assert.ok(Math.abs(id[128] - 128) < 3 && id[0] === 0 && id[255] === 255); assert.ok(isFlatCurve([0, 0.25, 0.5, 0.75, 1]) && !isFlatCurve([0, 0.4, 0.5, 0.75, 1]));
+  const up = curveLut([0, 0.4, 0.62, 0.8, 1]); assert.ok(up[64] > 90 && up[128] > 150); for (let i = 1; i < 256; i++) assert.ok(up[i] >= up[i - 1], 'never goes backwards');
+  const S = curveLut([0, 0.1, 0.5, 0.9, 1]); assert.ok(S[64] < 40 && S[192] > 215, 's-curve adds contrast');
+  assert.ok(adjustPixels(Uint8ClampedArray.of(64, 64, 64, 255), { cv: [0, 0.4, 0.62, 0.8, 1] })[0] > 90);
+  const w = 60, h = 40, d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, v = 100 + x; d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255; }
+  const mask = new Uint8Array(w * h), orig = []; for (let y = 18; y < 24; y++) for (let x = 28; x < 34; x++) { mask[y * w + x] = 1; const i = (y * w + x) * 4; orig.push(d[i]); d[i] = 0; d[i + 1] = 0; d[i + 2] = 0; }
+  const o = healSpot(d, w, h, mask), c = (21 * w + 31) * 4; assert.ok(Math.abs(o[c] - (100 + 31)) < 14, `healed ${o[c]}`); assert.equal(o[(5 * w + 5) * 4], d[(5 * w + 5) * 4]);
+  assert.deepEqual([...healSpot(d, w, h, new Uint8Array(w * h))], [...d]);
+});

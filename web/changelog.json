@@ -1,5 +1,15 @@
 [
   {
+    "v": "0.25.0",
+    "date": "2026-12-17",
+    "en": [
+      "Picture editor: tone curve (five sliders and a live curve) and an automatic Heal brush that covers a spot with a matching nearby area."
+    ],
+    "he": [
+      "עורך התמונות: עקומת גוונים (חמישה סליידרים ועקומה חיה) ומברשת ריפוי אוטומטית שמכסה כתם באזור דומה מהסביבה."
+    ]
+  },
+  {
     "v": "0.24.0",
     "date": "2026-12-17",
     "en": [

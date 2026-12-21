@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.25.0
+
+_2026-12-17_
+
+- en: Picture editor: tone curve (five sliders and a live curve) and an automatic Heal brush that covers a spot with a matching nearby area.
+- he: עורך התמונות: עקומת גוונים (חמישה סליידרים ועקומה חיה) ומברשת ריפוי אוטומטית שמכסה כתם באזור דומה מהסביבה.
+
 ## 0.24.0
 
 _2026-12-17_

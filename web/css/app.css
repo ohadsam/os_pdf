@@ -270,3 +270,5 @@ input[type=search].mf{inline-size:100%;min-block-size:var(--tap);padding:8px 14p
 .st-list .item{display:flex;gap:4px;align-items:center}
 .swatch{inline-size:32px;block-size:32px;border-radius:50%;padding:0}
 .swatch[aria-pressed=true]{outline:3px solid #1b6ef3}
+.ie-curve{display:block;inline-size:120px;block-size:120px;border-radius:6px;margin-block:4px}
+.ie-cvbox{display:grid;gap:6px}

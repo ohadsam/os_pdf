@@ -96,3 +96,4 @@
 78. **Better pictures.** Picture editor -> Adjust -> **Auto improve** for dull pictures; open **Levels and colours** for shadows, highlights and hue.
 79. **Line up.** In Edit, tap an item, then **Line up** to put it at a side or the middle of the page.
 80. **Clone brush.** Picture editor -> Fix -> **Clone**: tap once on the place to copy from, then paint over what you want to cover.
+81. **Curve and Heal.** Picture editor -> Adjust -> Levels and colours -> tone curve. Fix -> **Heal**: paint over a spot or flaw.

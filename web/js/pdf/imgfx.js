@@ -80,3 +80,22 @@ export function cloneStamp(d, w, h, pts, r, dx, dy) {
   }
   return out;
 }
+/** Auto heal: finds, around the brushed spot, the nearby patch whose surroundings look most like the spot's surroundings, copies it in and matches its colour to the edge. Pure; returns a new array. */
+export function healSpot(d, w, h, mask) {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (mask[y * w + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return d.slice(); const bw = x1 - x0 + 1, bh = y1 - y0 + 1, R = 4;
+  const ring = []; for (let y = Math.max(0, y0 - R); y <= Math.min(h - 1, y1 + R); y++) for (let x = Math.max(0, x0 - R); x <= Math.min(w - 1, x1 + R); x++) { const k = y * w + x; if (mask[k]) continue; let near = false; for (let dy = -R; dy <= R && !near; dy += 2) for (let dx = -R; dx <= R; dx += 2) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h && mask[yy * w + xx]) { near = true; break; } } if (near) ring.push(k); }
+  if (!ring.length) return d.slice(); const step = Math.max(1, Math.floor(ring.length / 400)), sample = ring.filter((_, i) => i % step === 0);
+  const m = Math.max(bw, bh); let best = null;
+  for (const mult of [1.3, 2, 3]) for (let a = 0; a < 16; a++) {
+    const dx = Math.round(Math.cos((a * Math.PI) / 8) * m * mult), dy = Math.round(Math.sin((a * Math.PI) / 8) * m * mult); if (!dx && !dy) continue;
+    if (x0 - R + dx < 0 || y0 - R + dy < 0 || x1 + R + dx >= w || y1 + R + dy >= h) continue;
+    let bad = false, s = 0; for (const k of sample) { const px = k % w, py = (k - px) / w, sk = (py + dy) * w + px + dx; if (mask[sk]) { bad = true; break; } const i = k * 4, j = sk * 4; s += Math.abs(d[i] - d[j]) + Math.abs(d[i + 1] - d[j + 1]) + Math.abs(d[i + 2] - d[j + 2]); }
+    if (!bad && (!best || s < best.s)) best = { s, dx, dy };
+  }
+  if (!best) return d.slice();
+  const mean = [0, 0, 0], meanS = [0, 0, 0]; for (const k of sample) { const px = k % w, py = (k - px) / w, j = ((py + best.dy) * w + px + best.dx) * 4; for (let c = 0; c < 3; c++) { mean[c] += d[k * 4 + c]; meanS[c] += d[j + c]; } }
+  const adj = mean.map((v, c) => (v - meanS[c]) / sample.length), out = d.slice();
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = y * w + x; if (!mask[k]) continue; const j = ((y + best.dy) * w + x + best.dx) * 4; for (let c = 0; c < 3; c++) out[k * 4 + c] = Math.min(255, Math.max(0, d[j + c] + adj[c])); }
+  return out;
+}

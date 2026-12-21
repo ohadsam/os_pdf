@@ -2,10 +2,11 @@
 const clamp8 = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
 /** @param {{b?:number,c?:number,s?:number,w?:number,sh?:number}} o b brightness, c contrast, s saturation, w warmth (-100..100), sh sharpen (0..100) @returns {Uint8ClampedArray} a new array */
 export function adjustPixels(src, o = {}, width = 0, height = 0) {
-  const { b = 0, c = 0, s = 0, w = 0, sh = 0, lb = 0, lw = 100, lg = 0, sd = 0, hl = 0, hu = 0 } = o, out = new Uint8ClampedArray(src.length);
+  const { b = 0, c = 0, s = 0, w = 0, sh = 0, lb = 0, lw = 100, lg = 0, sd = 0, hl = 0, hu = 0, cv = null } = o, out = new Uint8ClampedArray(src.length);
   const f = (259 * (c + 255)) / (255 * (259 - c)), sat = 1 + s / 100, add = b * 2.55, warm = w * 0.6;
   const lvl = lb > 0 || lw < 100 || lg !== 0, lo = (lb / 100) * 255, span = Math.max(8, (lw / 100) * 255 - lo), ig = 1 / Math.pow(2, lg / 50), lut = new Uint8ClampedArray(256);
   for (let v = 0; v < 256; v++) lut[v] = lvl ? 255 * Math.pow(Math.min(1, Math.max(0, (v - lo) / span)), ig) : v;
+  const cl = cv && !isFlatCurve(cv) ? curveLut(cv) : null; if (cl) for (let v = 0; v < 256; v++) lut[v] = cl[Math.round(lut[v])];
   const tone = sd !== 0 || hl !== 0, ca = Math.cos((hu * Math.PI) / 180), sa = Math.sin((hu * Math.PI) / 180);
   for (let i = 0; i < src.length; i += 4) {
     let r = lut[src[i]], g = lut[src[i + 1]], bl = lut[src[i + 2]];
@@ -56,4 +57,14 @@ export function autoLevels(src) {
   const hist = new Uint32Array(256); let n = 0; for (let i = 0; i < src.length; i += 4) { hist[Math.round(0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2])]++; n++; }
   if (!n) return { lb: 0, lw: 100 }; let lo = 0, hi = 255, a = 0; for (; lo < 255; lo++) { a += hist[lo]; if (a > n * 0.01) break; } a = 0; for (; hi > 0; hi--) { a += hist[hi]; if (a > n * 0.01) break; }
   if (hi - lo < 32) return { lb: 0, lw: 100 }; return { lb: Math.round((lo / 255) * 100), lw: Math.round((hi / 255) * 100) };
+}
+export const CURVE_FLAT = [0, 0.25, 0.5, 0.75, 1];
+export const isFlatCurve = (p) => !Array.isArray(p) || p.length !== 5 || p.every((v, i) => Math.abs(v - CURVE_FLAT[i]) < 0.005);
+/** Tone curve through 5 points (inputs 0, 25, 50, 75, 100 %; outputs given, 0..1) -> 256-entry table. Smooth and never goes backwards (monotone cubic). */
+export function curveLut(p) {
+  const y = (Array.isArray(p) && p.length === 5 ? p : CURVE_FLAT).map((v) => Math.min(1, Math.max(0, Number(v) || 0))), n = 5, dx = 0.25, dl = [], m = [];
+  for (let i = 0; i < n - 1; i++) dl.push((y[i + 1] - y[i]) / dx); m[0] = dl[0]; m[n - 1] = dl[n - 2]; for (let i = 1; i < n - 1; i++) m[i] = dl[i - 1] * dl[i] <= 0 ? 0 : (dl[i - 1] + dl[i]) / 2;
+  for (let i = 0; i < n - 1; i++) { if (dl[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; } const a = m[i] / dl[i], b = m[i + 1] / dl[i], s = a * a + b * b; if (s > 9) { const k = 3 / Math.sqrt(s); m[i] = k * a * dl[i]; m[i + 1] = k * b * dl[i]; } }
+  const lut = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) { const x = v / 255, i = Math.min(n - 2, Math.floor(x / dx)), tt = (x - i * dx) / dx, t2 = tt * tt, t3 = t2 * tt; lut[v] = 255 * (((2 * t3 - 3 * t2 + 1) * y[i]) + ((t3 - 2 * t2 + tt) * dx * m[i]) + ((-2 * t3 + 3 * t2) * y[i + 1]) + ((t3 - t2) * dx * m[i + 1])); }
+  return lut;
 }

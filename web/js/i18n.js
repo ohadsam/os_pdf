@@ -156,6 +156,8 @@ const he = {
   'e.align': 'יישור בדף', 'e.al.left': 'לשמאל', 'e.al.hcenter': 'למרכז לרוחב', 'e.al.right': 'לימין', 'e.al.top': 'למעלה', 'e.al.vcenter': 'למרכז לגובה', 'e.al.bottom': 'למטה',
   's.align': 'יישור פריט בדף', 's.align.h': 'טקסט, חתימה או תמונה למרכז או לצד הדף',
   'ie.cloneT': 'שכפול', 'ie.cloneHint': 'לוחצים פעם אחת על אזור לשכפל ממנו, ואז מציירים במקום שרוצים לכסות. כל משיכה מתחילה מהנקודה שבחרתם.', 'ie.cloneSet': 'נקודת המקור נבחרה. עכשיו מציירים.', 'ie.cloneNew': 'לוחצים על נקודת מקור חדשה', 'ie.cloneNewB': 'בחירת מקור חדש',
+  'ie.healT': 'ריפוי', 'ie.healHint': 'מציירים על כתם או פגם. האפליקציה מוצאת לבד אזור דומה בסביבה, מעתיקה אותו ומתאימה את הצבע.', 'ie.curve': 'עקומת גוונים (גרור את הסליידרים)', 'ie.cv0': 'שחור', 'ie.cv1': 'צללים', 'ie.cv2': 'אמצע', 'ie.cv3': 'אורות', 'ie.cv4': 'לבן',
+  's.imgheal': 'ריפוי וטשטוש כתמים בתמונה', 's.imgheal.h': 'מברשת ריפוי אוטומטית ושכפול בעורך התמונות',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -313,6 +315,8 @@ const en = {
   'e.align': 'Line up', 'e.al.left': 'To the left', 'e.al.hcenter': 'Centre across', 'e.al.right': 'To the right', 'e.al.top': 'To the top', 'e.al.vcenter': 'Centre down', 'e.al.bottom': 'To the bottom',
   's.align': 'Line up an item on the page', 's.align.h': 'Put text, a signature or a picture in the middle or at a side',
   'ie.cloneT': 'Clone', 'ie.cloneHint': 'Tap once on the place to copy from, then paint where you want to cover. Each stroke starts again from that point.', 'ie.cloneSet': 'Source chosen. Now paint.', 'ie.cloneNew': 'Tap a new source point', 'ie.cloneNewB': 'Choose a new source',
+  'ie.healT': 'Heal', 'ie.healHint': 'Paint over a spot or flaw. The app finds a similar nearby area by itself, copies it and matches the colour.', 'ie.curve': 'Tone curve (move the sliders)', 'ie.cv0': 'Blacks', 'ie.cv1': 'Shadows', 'ie.cv2': 'Midtones', 'ie.cv3': 'Lights', 'ie.cv4': 'Whites',
+  's.imgheal': 'Heal and clone spots in a picture', 's.imgheal.h': 'Auto heal brush and clone in the picture editor',
 };
 export const STRINGS = { he, en };
 let lang = getLang();
