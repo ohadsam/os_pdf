@@ -155,6 +155,7 @@ const he = {
   's.imglevels': 'שיפור תמונה אוטומטי ורמות', 's.imglevels.h': 'רמות, צללים, אורות וגוון צבע בעורך התמונות',
   'e.align': 'יישור בדף', 'e.al.left': 'לשמאל', 'e.al.hcenter': 'למרכז לרוחב', 'e.al.right': 'לימין', 'e.al.top': 'למעלה', 'e.al.vcenter': 'למרכז לגובה', 'e.al.bottom': 'למטה',
   's.align': 'יישור פריט בדף', 's.align.h': 'טקסט, חתימה או תמונה למרכז או לצד הדף',
+  'ie.cloneT': 'שכפול', 'ie.cloneHint': 'לוחצים פעם אחת על אזור לשכפל ממנו, ואז מציירים במקום שרוצים לכסות. כל משיכה מתחילה מהנקודה שבחרתם.', 'ie.cloneSet': 'נקודת המקור נבחרה. עכשיו מציירים.', 'ie.cloneNew': 'לוחצים על נקודת מקור חדשה', 'ie.cloneNewB': 'בחירת מקור חדש',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -311,6 +312,7 @@ const en = {
   's.imglevels': 'Auto improve and levels', 's.imglevels.h': 'Levels, shadows, highlights and hue in the picture editor',
   'e.align': 'Line up', 'e.al.left': 'To the left', 'e.al.hcenter': 'Centre across', 'e.al.right': 'To the right', 'e.al.top': 'To the top', 'e.al.vcenter': 'Centre down', 'e.al.bottom': 'To the bottom',
   's.align': 'Line up an item on the page', 's.align.h': 'Put text, a signature or a picture in the middle or at a side',
+  'ie.cloneT': 'Clone', 'ie.cloneHint': 'Tap once on the place to copy from, then paint where you want to cover. Each stroke starts again from that point.', 'ie.cloneSet': 'Source chosen. Now paint.', 'ie.cloneNew': 'Tap a new source point', 'ie.cloneNewB': 'Choose a new source',
 };
 export const STRINGS = { he, en };
 let lang = getLang();

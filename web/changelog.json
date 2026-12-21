@@ -1,5 +1,15 @@
 [
   {
+    "v": "0.24.0",
+    "date": "2026-12-17",
+    "en": [
+      "Picture editor: new Clone brush in the Fix tab to cover a spot with a copy of another part of the picture."
+    ],
+    "he": [
+      "עורך התמונות: מברשת שכפול חדשה בלשונית תיקון, מכסה אזור בעותק של חלק אחר בתמונה."
+    ]
+  },
+  {
     "v": "0.23.0",
     "date": "2026-12-17",
     "en": [

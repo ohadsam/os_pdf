@@ -395,3 +395,11 @@ test('line up: positions for each side and the middle', async () => {
   assert.deepEqual(alignPatch('hcenter', 0.4, 0.1), { x: 0.3 }); assert.deepEqual(alignPatch('vcenter', 0.4, 0.2), { y: 0.4 }); assert.equal(alignPatch('left', 0.2, 0.2).x, 0.04);
   assert.ok(Math.abs(alignPatch('right', 0.3, 0.1).x - 0.66) < 1e-9); assert.ok(Math.abs(alignPatch('bottom', 0.3, 0.1).y - 0.86) < 1e-9); assert.deepEqual(alignPatch('nope', 1, 1), {}); assert.equal(alignPatch('right', 2, 2).x, 0);
 });
+
+test('clone stamp copies from the source and leaves the rest alone', async () => {
+  const { cloneStamp } = await import('../../web/js/pdf/imgfx.js'), w = 20, h = 10, d = new Uint8ClampedArray(w * h * 4).fill(255);
+  for (let y = 0; y < h; y++) for (let x = 15; x < 19; x++) { const i = (y * w + x) * 4; d[i] = 200; d[i + 1] = 0; d[i + 2] = 0; }
+  const o = cloneStamp(d, w, h, [[3, 5]], 3, 14, 0); const at = (x, y) => [...o.slice((y * w + x) * 4, (y * w + x) * 4 + 3)];
+  assert.ok(at(3, 5)[1] < 30, 'centre copied red'); assert.deepEqual(at(10, 5), [255, 255, 255]); assert.equal(d[(5 * w + 3) * 4 + 1], 255, 'input untouched');
+  assert.deepEqual([...cloneStamp(d, w, h, [[3, 5]], 3, 500, 0)], [...d], 'source outside the picture changes nothing');
+});

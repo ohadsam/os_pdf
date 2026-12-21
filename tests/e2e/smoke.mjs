@@ -545,6 +545,16 @@ await step('line up: a text on the page goes to the right, centre and bottom', a
   await go('bottom'); q = await pos(); if (!(q.b < 0.08 && q.t > 0.5)) throw new Error(`not at the bottom: ${JSON.stringify(q)}`);
   await go('left'); q = await pos(); if (!(q.l < 0.06)) throw new Error(`not at the left: ${JSON.stringify(q)}`); await p.context().close();
 });
+await step('clone stamp: pick a source, paint over another place, the picture takes the source colours', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pdfos-cl-')), p = await newPage({ lang: 'en', width: 900, height: 1000 }); await p.goto(BASE + '#/convert'); await p.waitForSelector('h1');
+  const arr = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 400; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#20a020'; g.fillRect(0, 0, 400, 200); g.fillStyle = '#e02020'; g.fillRect(200, 0, 200, 200); const b = await new Promise((r) => c.toBlob(r, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
+  const f = join(dir, 'two.png'); writeFileSync(f, Buffer.from(arr)); const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.locator('#c-imgedit').click()]); await fc.setFiles(f); await p.locator('.ie-view').waitFor({ timeout: 20000 });
+  await p.locator('#ie-tab-fix').click(); await p.locator('#ie-ftool-clone').click(); await axe(p, 'clone stamp'); await overflow(p, 'clone stamp'); const q = await p.locator('.ie-ov').boundingBox();
+  await p.mouse.click(q.x + q.width * 0.75, q.y + q.height * 0.5);
+  await p.mouse.move(q.x + q.width * 0.2, q.y + q.height * 0.5); await p.mouse.down(); await p.mouse.move(q.x + q.width * 0.3, q.y + q.height * 0.5, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(300);
+  const px = (fx) => p.evaluate((a) => { const v = document.querySelector('.ie-view'), d = v.getContext('2d').getImageData(Math.round(v.width * a), Math.round(v.height * 0.5), 1, 1).data; return [d[0], d[1], d[2]]; }, fx);
+  const a1 = await px(0.25), a2 = await px(0.05); if (!(a1[0] > 150 && a1[1] < 90)) throw new Error(`not cloned: ${a1}`); if (!(a2[1] > 120 && a2[0] < 90)) throw new Error(`area outside the brush changed: ${a2}`); await p.context().close();
+});
 await step('cover-up shapes: rectangle / rounded / ellipse in a chosen colour on a PDF and on a picture, resize', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'pdfos-cs-')); let p = await newPage({ lang: 'en', width: 800 }); await openPdf(p);
   await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: 'Mark up' }).click();

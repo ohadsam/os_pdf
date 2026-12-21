@@ -95,3 +95,4 @@
 77. **More conversions.** In a PDF: More -> **Table to an Excel file**. Convert accepts **RTF** and **ODT**. Convert -> **Convert many files at once** gives one PDF per file in a zip.
 78. **Better pictures.** Picture editor -> Adjust -> **Auto improve** for dull pictures; open **Levels and colours** for shadows, highlights and hue.
 79. **Line up.** In Edit, tap an item, then **Line up** to put it at a side or the middle of the page.
+80. **Clone brush.** Picture editor -> Fix -> **Clone**: tap once on the place to copy from, then paint over what you want to cover.

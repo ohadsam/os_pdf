@@ -67,3 +67,16 @@ export function cutOutBackground(d, w, h, tol = 40) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = y * w + x; if (gone[p]) continue; let near = false; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h && gone[yy * w + xx]) near = true; } if (near) { const k = clamp((dist(p * 4) - tol) / (tol * 0.6), 0, 1); out[p * 4 + 3] = Math.round(255 * Math.max(0.25, k)); } }
   return { data: out, share: n / (w * h) };
 }
+/** Clone stamp: copies the picture from (dx, dy) away onto a brush path, soft at the edge. Returns a new array. Pure. */
+export function cloneStamp(d, w, h, pts, r, dx, dy) {
+  const out = d.slice(), rr = Math.max(2, r); const done = new Float32Array(w * h);
+  for (const [px, py] of pts) {
+    const x0 = Math.max(0, Math.floor(px - rr)), x1 = Math.min(w - 1, Math.ceil(px + rr)), y0 = Math.max(0, Math.floor(py - rr)), y1 = Math.min(h - 1, Math.ceil(py + rr));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const dist = Math.hypot(x - px, y - py); if (dist > rr) continue; const sx = Math.round(x + dx), sy = Math.round(y + dy); if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue;
+      const a = Math.min(1, (1 - dist / rr) * 2.5), k = y * w + x; if (a <= done[k]) continue; const wgt = (a - done[k]) / (1 - done[k] || 1); done[k] = a; const i = k * 4, j = (sy * w + sx) * 4;
+      for (let c = 0; c < 3; c++) out[i + c] = out[i + c] + (d[j + c] - out[i + c]) * wgt;
+    }
+  }
+  return out;
+}

@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.24.0
+
+_2026-12-17_
+
+- en: Picture editor: new Clone brush in the Fix tab to cover a spot with a copy of another part of the picture.
+- he: עורך התמונות: מברשת שכפול חדשה בלשונית תיקון, מכסה אזור בעותק של חלק אחר בתמונה.
+
 ## 0.23.0
 
 _2026-12-17_
