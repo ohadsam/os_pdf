@@ -153,6 +153,8 @@ const he = {
   'ex.xlsxTitle': 'טבלה לקובץ Excel (xlsx)', 'ex.xlsxHint': 'מוצא טבלאות בקובץ ושומר גיליון לכל עמוד, מספרים נשארים מספרים', 'ex.page': 'עמוד', 'c.batchHint': 'בוחרים כמה קבצים, וכל אחד הופך ל-PDF משלו, הכול בקובץ zip אחד', 'c.batchName': 'קבצי PDF', 'c.batchDone': '{n} קבצים הומרו', 'c.batchBad': 'לא הומרו: {names}', 's.tablexlsx': 'PDF לאקסל (xlsx)', 's.tablexlsx.h': 'טבלאות מהקובץ לגיליון Excel אמיתי', 's.batch': 'המרת הרבה קבצים בבת אחת', 's.batch.h': 'כל קובץ ל-PDF משלו, בקובץ zip אחד',
   'ie.auto': 'שיפור אוטומטי', 'ie.levels': 'רמות וצבעים (מתקדם)', 'ie.lblack': 'נקודת שחור', 'ie.lwhite': 'נקודת לבן', 'ie.lgamma': 'גוונים בינוניים', 'ie.shadows': 'הארת צללים', 'ie.highlights': 'הפחתת אורות', 'ie.hue': 'גוון צבע',
   's.imglevels': 'שיפור תמונה אוטומטי ורמות', 's.imglevels.h': 'רמות, צללים, אורות וגוון צבע בעורך התמונות',
+  'e.align': 'יישור בדף', 'e.al.left': 'לשמאל', 'e.al.hcenter': 'למרכז לרוחב', 'e.al.right': 'לימין', 'e.al.top': 'למעלה', 'e.al.vcenter': 'למרכז לגובה', 'e.al.bottom': 'למטה',
+  's.align': 'יישור פריט בדף', 's.align.h': 'טקסט, חתימה או תמונה למרכז או לצד הדף',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -307,6 +309,8 @@ const en = {
   'ex.xlsxTitle': 'Table to an Excel file (xlsx)', 'ex.xlsxHint': 'Finds tables and saves one sheet per page; numbers stay numbers', 'ex.page': 'Page', 'c.batchHint': 'Pick several files; each becomes its own PDF, all in one zip', 'c.batchName': 'PDF files', 'c.batchDone': '{n} files converted', 'c.batchBad': 'Not converted: {names}', 's.tablexlsx': 'PDF to Excel (xlsx)', 's.tablexlsx.h': 'Tables from the file to a real Excel sheet', 's.batch': 'Convert many files at once', 's.batch.h': 'Each file to its own PDF, in one zip',
   'ie.auto': 'Auto improve', 'ie.levels': 'Levels and colours (advanced)', 'ie.lblack': 'Black point', 'ie.lwhite': 'White point', 'ie.lgamma': 'Midtones', 'ie.shadows': 'Lift shadows', 'ie.highlights': 'Tame highlights', 'ie.hue': 'Hue',
   's.imglevels': 'Auto improve and levels', 's.imglevels.h': 'Levels, shadows, highlights and hue in the picture editor',
+  'e.align': 'Line up', 'e.al.left': 'To the left', 'e.al.hcenter': 'Centre across', 'e.al.right': 'To the right', 'e.al.top': 'To the top', 'e.al.vcenter': 'Centre down', 'e.al.bottom': 'To the bottom',
+  's.align': 'Line up an item on the page', 's.align.h': 'Put text, a signature or a picture in the middle or at a side',
 };
 export const STRINGS = { he, en };
 let lang = getLang();

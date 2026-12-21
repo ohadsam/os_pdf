@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.23.0
+
+_2026-12-17_
+
+- en: Editor: new Line up button puts a text, signature or picture at a side or the middle of the page.
+- he: עורך: כפתור יישור בדף חדש מציב טקסט, חתימה או תמונה בצד או באמצע הדף.
+
 ## 0.22.0
 
 _2026-12-17_

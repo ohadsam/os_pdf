@@ -83,3 +83,5 @@
 77. (2026-12-21) Round 6, **Stage 7 (0.21.0)**: conversions. PDF table -> real Excel `.xlsx` (one sheet per page, numbers stay numbers, Hebrew sheets right-to-left; also in search); RTF and ODT files convert to PDF; convert many files at once (one PDF each, in one zip; files that cannot be read are named). Honest note: tables are found by position of words, so complex layouts may need a check.
 
 78. (2026-12-21) Round 6, **Stage 8 (0.22.0)**: picture editor, Adjust tab: **Auto improve** (stretches a dull picture), and an advanced part (black point, white point, midtones, lift shadows, tame highlights, hue); also in search. Honest note: curves, clone/heal brush and better background removal are not built; Erase and Remove background (plain backgrounds) remain.
+
+79. (2026-12-21) Round 6, **Stage 9 (0.23.0)**: editor: **Line up** button for the selected text / signature / picture (left, right, top, bottom, centre across, centre down; also in search). Honest note: full paragraph-block editing, an edit-as-document view, a layers tree and a font manager are NOT built; Edit original text (line by line) and the earlier editor tools remain.

@@ -389,3 +389,9 @@ test('picture levels, shadows, hue and auto levels', async () => {
   const d = new Uint8ClampedArray(400 * 4); for (let i = 0; i < 400; i++) { d.set([80 + (i % 40), 80 + (i % 40), 80 + (i % 40), 255], i * 4); }
   const a = autoLevels(d); assert.ok(a.lb >= 28 && a.lw <= 50 && a.lw > a.lb, `auto levels ${JSON.stringify(a)}`); assert.deepEqual(autoLevels(new Uint8ClampedArray([5, 5, 5, 255, 9, 9, 9, 255])), { lb: 0, lw: 100 });
 });
+
+test('line up: positions for each side and the middle', async () => {
+  const { alignPatch, ALIGN } = await import('../../web/js/pdf/align.js'); assert.equal(ALIGN.length, 6);
+  assert.deepEqual(alignPatch('hcenter', 0.4, 0.1), { x: 0.3 }); assert.deepEqual(alignPatch('vcenter', 0.4, 0.2), { y: 0.4 }); assert.equal(alignPatch('left', 0.2, 0.2).x, 0.04);
+  assert.ok(Math.abs(alignPatch('right', 0.3, 0.1).x - 0.66) < 1e-9); assert.ok(Math.abs(alignPatch('bottom', 0.3, 0.1).y - 0.86) < 1e-9); assert.deepEqual(alignPatch('nope', 1, 1), {}); assert.equal(alignPatch('right', 2, 2).x, 0);
+});

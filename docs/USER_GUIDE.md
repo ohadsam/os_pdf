@@ -94,3 +94,4 @@
 76. **Design studio.** Convert -> Pictures -> **Design studio**. Pick a template or a blank page, add pictures, text, shapes and stickers. Tap an item to change it; drag to move, corner square to resize. Each item has see-through, turn and blend settings. Save as picture or PDF, or **Save project** to continue later.
 77. **More conversions.** In a PDF: More -> **Table to an Excel file**. Convert accepts **RTF** and **ODT**. Convert -> **Convert many files at once** gives one PDF per file in a zip.
 78. **Better pictures.** Picture editor -> Adjust -> **Auto improve** for dull pictures; open **Levels and colours** for shadows, highlights and hue.
+79. **Line up.** In Edit, tap an item, then **Line up** to put it at a side or the middle of the page.

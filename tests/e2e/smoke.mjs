@@ -535,6 +535,16 @@ await step('picture levels: auto improve stretches a dull picture, advanced slid
   const spread = await p.evaluate(() => { const v = document.querySelector('.ie-view'), g = v.getContext('2d'), a = g.getImageData(2, 5, 1, 1).data[0], b = g.getImageData(v.width - 3, 5, 1, 1).data[0]; return b - a; }); if (spread < 150) throw new Error(`picture not stretched: ${spread}`);
   await p.locator('summary', { hasText: 'Levels and colours' }).click(); await p.locator('#ie-hu').waitFor(); await axe(p, 'picture levels'); await overflow(p, 'picture levels'); await p.setViewportSize({ width: 320, height: 800 }); await overflow(p, 'picture levels 320'); await p.context().close();
 });
+await step('line up: a text on the page goes to the right, centre and bottom', async () => {
+  const p = await newPage({ lang: 'en', width: 900 }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
+  await p.getByRole('button', { name: 'Text', exact: true }).click(); await p.locator('#txt-in').fill('Aligned'); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text');
+  const pos = () => p.evaluate(() => { const e = document.querySelector('.it.text').getBoundingClientRect(), o = document.querySelector('.ovl').getBoundingClientRect(); return { l: (e.left - o.left) / o.width, r: (o.right - e.right) / o.width, t: (e.top - o.top) / o.height, b: (o.bottom - e.bottom) / o.height }; });
+  const go = async (k) => { await p.getByRole('button', { name: 'Line up' }).click(); await axe(p, 'line up sheet'); await p.locator(`[data-align=${k}]`).click(); await p.waitForTimeout(150); };
+  await go('right'); let q = await pos(); if (!(q.r < 0.08 && q.l > 0.3)) throw new Error(`not at the right: ${JSON.stringify(q)}`);
+  await go('hcenter'); q = await pos(); if (Math.abs(q.l - q.r) > 0.03) throw new Error(`not centred: ${JSON.stringify(q)}`);
+  await go('bottom'); q = await pos(); if (!(q.b < 0.08 && q.t > 0.5)) throw new Error(`not at the bottom: ${JSON.stringify(q)}`);
+  await go('left'); q = await pos(); if (!(q.l < 0.06)) throw new Error(`not at the left: ${JSON.stringify(q)}`); await p.context().close();
+});
 await step('cover-up shapes: rectangle / rounded / ellipse in a chosen colour on a PDF and on a picture, resize', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'pdfos-cs-')); let p = await newPage({ lang: 'en', width: 800 }); await openPdf(p);
   await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: 'Mark up' }).click();

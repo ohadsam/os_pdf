@@ -1,5 +1,15 @@
 [
   {
+    "v": "0.23.0",
+    "date": "2026-12-17",
+    "en": [
+      "Editor: new Line up button puts a text, signature or picture at a side or the middle of the page."
+    ],
+    "he": [
+      "עורך: כפתור יישור בדף חדש מציב טקסט, חתימה או תמונה בצד או באמצע הדף."
+    ]
+  },
+  {
     "v": "0.22.0",
     "date": "2026-12-17",
     "en": [

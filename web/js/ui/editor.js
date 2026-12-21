@@ -30,6 +30,7 @@ import { applyItems } from '../pdf/save.js';
 import { safeCopy } from '../convert/fromPdf.js';
 import { go } from '../router.js';
 import { baseName } from '../util.js';
+import { ALIGN, alignPatch } from '../pdf/align.js';
 import { noteColorSheet, notesSheet } from './notes.js';
 import { recordEdit } from '../edithistory.js';
 import { markSheet, attachMarks, renderMark, COVER_SHAPES, COVER_COLORS } from './marks.js';
@@ -96,6 +97,11 @@ function floatBar() {
   let y = r.top - bh - 8; if (y < top0 + 4) y = r.bottom + 8; if (y + bh > vh - 4) y = Math.max(top0 + 4, vh - bh - 8); const x = Math.min(Math.max(8, r.left + r.width / 2 - bw / 2), Math.max(8, vw - bw - 8));
   bar.style.top = `${Math.round(y)}px`; bar.style.left = `${Math.round(x)}px`;
 }
+/** "Line up": put the selected item at a side or the middle of its page. */
+function alignSheet(it) {
+  const run1 = (how, close) => { const el = els.get(it.id), ov = overlays.get(it.page); if (!el || !ov) return; const a = el.getBoundingClientRect(), b = ov.getBoundingClientRect(); snap(); Object.assign(it, alignPatch(how, a.width / b.width, a.height / b.height)); place(it); close(); select(it.id); };
+  openSheet((close) => [h('h2', null, t('e.align')), h('div', { class: 'cgrid' }, ...ALIGN.map((k) => h('button', { class: 'btn btn-ghost', type: 'button', 'data-align': k, onclick: () => run1(k, close) }, t(`e.al.${k}`)))), h('button', { class: 'btn btn-ghost', type: 'button', onclick: close }, t('close'))], { label: t('e.align') });
+}
 function select(id, formatting = false) {
   sel = id; els.forEach((el, k) => { el.classList.toggle('sel', k === id); el.querySelector('.grip')?.remove(); }); bar?.remove(); bar = null; if (!id) return;
   const it = item(id), b = (ic, label, fn) => h('button', { class: 'tb', type: 'button', onclick: fn, 'aria-label': label }, icon(ic), h('span', null, label)), txt = it.kind === 'text', mk = it.kind === 'mark', fl = it.kind === 'field';
@@ -104,6 +110,7 @@ function select(id, formatting = false) {
     : h('div', { class: 'itbar', role: 'toolbar', 'aria-label': t('e.selected') }, txt && b('edit', t('e.editText'), editText), txt && b('style', t('e.format'), () => select(id, true)), !txt && !mk && b('minus', t('e.smaller'), () => resize(-1)), !txt && !mk && b('plus', t('e.bigger'), () => resize(1)),
       mk && it.sw && b('plus', t('e.thicker'), () => { snap(); it.sw = Math.min(12, (it.sw || 1.8) * 1.5); place(it); }), mk && it.sw && b('minus', t('e.thinner'), () => { snap(); it.sw = Math.max(0.8, (it.sw || 1.8) / 1.5); place(it); }),
       mk && it.mark === 'redact' && b('circle', t('e.shape'), () => cycleCover(it, 'shape')), mk && it.mark === 'redact' && b('style', t('e.coverColor'), () => cycleCover(it, 'color')),
+      !mk && b('alignC', t('e.align'), () => alignSheet(it)),
       !txt && !mk && !fl && b('pages', t('e.allPages'), () => repeatOnPages(it)), b('file', t('e.copy'), copy), !mk && !fl && b('bookmark', t('e.saveTpl'), saveTemplate), b('trash', t('e.delete'), remove), b('check', t('e.done'), () => select(null)));
   $('#app').append(bar); if (!formatting) { bar.classList.add('float'); floatBar(); }
 }

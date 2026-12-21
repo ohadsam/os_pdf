@@ -19,6 +19,7 @@ export const FEATURES = [
   { id: 'table', ic: 'convert', to: '/view', doc: true, act: 'table', kw: 'טבלה לאקסל csv חילוץ טבלה שורות עמודות table to excel csv extract rows columns spreadsheet' },
   { id: 'shrink', ic: 'download', to: '/view', doc: true, kw: 'דחיסה קובץ קטן יותר הקטנה חיסכון compress smaller file size reduce shrink' },
   { id: 'mark', ic: 'edit', to: '/edit', doc: true, kw: 'סימון מרקר קו תחתון קו חוצה עט ציור הדגשה highlight underline strike pen draw mark annotate' },
+  { id: 'align', ic: 'alignC', to: '/edit', doc: true, kw: 'יישור למרכז לימין לשמאל בדף מיקום טקסט חתימה תמונה line up align center right left bottom top position' },
   { id: 'notes', ic: 'note', to: '/edit', doc: true, kw: 'פתק פתקים הערה מדבקה צבעוני הקראת הערות sticky note notes comment read aloud paste picture clipboard הדבקת תמונה' },
   { id: 'shapes', ic: 'arrow', to: '/edit', doc: true, kw: 'חץ מלבן עיגול אליפסה צורות מחק עובי קו arrow rectangle ellipse circle shape eraser line width' },
   { id: 'pagetext', ic: 'fEdit', to: '/view', doc: true, act: 'pagetext', kw: 'טקסט עמוד לכתיבה העתקת טקסט page text to writer copy text' },
