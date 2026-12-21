@@ -89,3 +89,5 @@
 80. (2026-12-21) Round 6 follow-up, **Stage 10 (0.24.0)**: picture editor, Fix tab: **Clone** brush (tap a source point, paint where you want to cover; soft edge). Honest note: still not built: curves, automatic heal brush, smarter background removal; moving pages between two open files by dragging (Insert pages and Extract pages cover it).
 
 81. (2026-12-21) Round 7, **Stage 11 (0.25.0)**: picture editor: **Tone curve** (5 sliders with a live curve picture, in Adjust -> Levels and colours) and **Heal** brush (Fix tab: paint over a spot; the app finds a similar nearby area, copies it and matches the colour). Both in search.
+
+82. (2026-12-21) Round 7, **Stage 12 (0.26.0)**: PDF editing, Edit original text now works on a **whole paragraph**: neighbouring lines (same left edge, size and line gap; right edge for Hebrew) become one box, the new text wraps inside the same width with the same line spacing, and the old lines are fully covered. Also in search. Honest note: tables, columns and text in odd layouts stay line by line; an edit-as-document view, layers tree and font manager are not built.

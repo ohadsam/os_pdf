@@ -1,5 +1,5 @@
 // Offline-first service worker. VERSION equals version.json (scripts/bump-version.mjs + a unit test enforce it); SHELL is written by scripts/update-shell.mjs.
-const VERSION = '0.25.0';
+const VERSION = '0.26.0';
 const CACHE = `pdfos-${VERSION}`;
 // SHELL:begin
 const SHELL = [
@@ -109,6 +109,7 @@ const SHELL = [
   'js/pdf/orient.js',
   'js/pdf/outline.js',
   'js/pdf/outlinewrite.js',
+  'js/pdf/paragraphs.js',
   'js/pdf/print.js',
   'js/pdf/printplan.js',
   'js/pdf/quote.js',

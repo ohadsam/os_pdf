@@ -2,6 +2,15 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.26.0
+
+_2026-12-17_
+
+- en: Edit original text now edits a whole paragraph: the lines become one box, the new text wraps in the same width and the old lines are covered.
+- en: Edit original text is now in search.
+- he: עריכת טקסט מקורי עובדת עכשיו על פסקה שלמה: השורות הופכות לתיבה אחת, הטקסט החדש עוטף באותו רוחב והשורות הישנות מכוסות.
+- he: עריכת טקסט מקורי נמצאת עכשיו גם בחיפוש.
+
 ## 0.25.0
 
 _2026-12-17_

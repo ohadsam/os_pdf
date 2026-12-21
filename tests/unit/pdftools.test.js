@@ -415,3 +415,12 @@ test('tone curve and auto heal', async () => {
   const o = healSpot(d, w, h, mask), c = (21 * w + 31) * 4; assert.ok(Math.abs(o[c] - (100 + 31)) < 14, `healed ${o[c]}`); assert.equal(o[(5 * w + 5) * 4], d[(5 * w + 5) * 4]);
   assert.deepEqual([...healSpot(d, w, h, new Uint8Array(w * h))], [...d]);
 });
+
+test('paragraphs: lines of one paragraph merge, a gap or an indent starts a new one, Hebrew uses the right edge', async () => {
+  const { mergeParagraphs } = await import('../../web/js/pdf/paragraphs.js'), L = (str, x, base, w = 400, rtl = false) => ({ str, x, w, h: 12, base, y: base - 11, rtl, page: 1 });
+  const p = mergeParagraphs([L('one two', 50, 100), L('three four', 50, 115), L('five', 50, 130, 120), L('next para', 50, 175), L('another', 50, 190, 100)]);
+  assert.equal(p.length, 2); assert.equal(p[0].str, 'one two three four five'); assert.equal(p[0].n, 3); assert.ok(p[0].bottom > 130); assert.ok(Math.abs(p[0].pitch - 15) < 0.01); assert.equal(p[1].n, 2);
+  assert.equal(mergeParagraphs([L('a', 50, 100), L('b', 120, 115)]).length, 2, 'different left edge');
+  const he = mergeParagraphs([L('שלום עולם', 150, 100, 300, true), L('מה נשמע', 200, 115, 250, true)]); assert.equal(he.length, 1);
+  assert.equal(mergeParagraphs([]).length, 0);
+});

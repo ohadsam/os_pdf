@@ -69,6 +69,7 @@ export const FEATURES = [
   { id: 'quote', ic: 'note', to: '/convert', act: 'quote', kw: 'הצעת מחיר חשבונית קבלה טופס סכום מעמ מחשבון quote invoice receipt estimate total vat maker' },
   { id: 'edithistory', ic: 'calendar', to: '/', act: 'edithistory', kw: 'היסטוריית עריכות מה שינית לאחרונה עריכות אחרונות edit history recent edits changes log' },
   { id: 'studio', ic: 'image', to: '/convert', act: 'studio', kw: 'סטודיו עיצוב שכבות כרטיס ברכה כרזה הזמנה סטורי כרטיס ביקור קולאז קנבה פוטושופ שקיפות מיזוג מדבקה design studio layers card poster invitation canva photoshop blend opacity sticker' },
+  { id: 'origtext', ic: 'edit', to: '/edit', doc: true, act: 'origtext', kw: 'עריכת טקסט מקורי פסקה שינוי טקסט בקובץ שורה פסקה עריכה מלאה edit original text paragraph change text in pdf full edit rewrite' },
   { id: 'imgheal', ic: 'image', to: '/convert', act: 'imgheal', kw: 'ריפוי כתם פגם שכפול מחיקת אובייקט הסרת פצעים לכלוך תמונה heal clone stamp remove spot blemish dust retouch' },
   { id: 'imglevels', ic: 'image', to: '/convert', act: 'imglevels', kw: 'שיפור אוטומטי תמונה רמות צללים אורות גוון צבע חשוך בהיר עקומות עקומת גוונים פוטושופ auto improve levels shadows highlights hue curves tone curve brighten dark photo' },
   { id: 'mosaic', ic: 'image', to: '/convert', act: 'mosaic', kw: 'מוזאיק תמונות קולאז תמונה מתמונות קטנות פסיפס הדפסה פוטו מוזאיק photo mosaic collage many small pictures big picture print poster' },

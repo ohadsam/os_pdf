@@ -1,5 +1,17 @@
 [
   {
+    "v": "0.26.0",
+    "date": "2026-12-17",
+    "en": [
+      "Edit original text now edits a whole paragraph: the lines become one box, the new text wraps in the same width and the old lines are covered.",
+      "Edit original text is now in search."
+    ],
+    "he": [
+      "עריכת טקסט מקורי עובדת עכשיו על פסקה שלמה: השורות הופכות לתיבה אחת, הטקסט החדש עוטף באותו רוחב והשורות הישנות מכוסות.",
+      "עריכת טקסט מקורי נמצאת עכשיו גם בחיפוש."
+    ]
+  },
+  {
     "v": "0.25.0",
     "date": "2026-12-17",
     "en": [

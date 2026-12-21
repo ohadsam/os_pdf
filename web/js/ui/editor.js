@@ -31,6 +31,7 @@ import { safeCopy } from '../convert/fromPdf.js';
 import { go } from '../router.js';
 import { baseName } from '../util.js';
 import { ALIGN, alignPatch } from '../pdf/align.js';
+import { mergeParagraphs } from '../pdf/paragraphs.js';
 import { noteColorSheet, notesSheet } from './notes.js';
 import { recordEdit } from '../edithistory.js';
 import { markSheet, attachMarks, renderMark, COVER_SHAPES, COVER_COLORS } from './marks.js';
@@ -86,7 +87,7 @@ function place(it) {
   if (it.kind === 'field') { el.style.width = `${it.w * 100}%`; el.style.aspectRatio = String(it.ar || 5); el.classList.add('fld'); el.dataset.f = it.fkind; el.setAttribute('aria-label', t(it.fkind === 'check' ? 'fld.check' : 'fld.text')); if (!el.firstChild || el.firstChild.nodeType !== 3) el.prepend(document.createTextNode(it.fkind === 'check' ? '' : t('fld.text'))); return; }
   if (it.kind === 'text') {
     const tx = el.querySelector('.tx') || el.insertBefore(h('div', { class: 'tx' }), el.firstChild);
-    el.style.fontSize = `${(it.size / s.w) * 100}cqw`; el.style.color = it.color; el.style.fontWeight = it.bold ? '700' : '400'; el.style.fontStyle = it.italic ? 'italic' : 'normal'; el.style.textAlign = it.align && it.align !== 'auto' ? it.align : 'start'; el.style.inlineSize = it.w > 0 ? `${it.w * 100}%` : 'max-content'; el.style.background = it.bg || ''; el.style.textDecoration = [it.underline && 'underline', it.strike && 'line-through'].filter(Boolean).join(' ') || 'none';
+    el.style.fontSize = `${(it.size / s.w) * 100}cqw`; el.style.color = it.color; el.style.fontWeight = it.bold ? '700' : '400'; el.style.fontStyle = it.italic ? 'italic' : 'normal'; el.style.textAlign = it.align && it.align !== 'auto' ? it.align : 'start'; el.style.inlineSize = it.w > 0 ? `${it.w * 100}%` : 'max-content'; el.style.background = it.bg || ''; el.style.lineHeight = it.lh > 0 ? String(Math.min(2.2, Math.max(1, it.lh))) : ''; el.style.minBlockSize = it.minH ? `${it.minH * 100}%` : ''; el.style.textDecoration = [it.underline && 'underline', it.strike && 'line-through'].filter(Boolean).join(' ') || 'none';
     if (el._txt !== it.text) { el._txt = it.text; tx.replaceChildren(...String(it.text).split('\n').map((l) => h('div', { dir: 'auto' }, l || '​'))); } // each line picks its own direction: Hebrew lines start on the right
     el.setAttribute('aria-label', `${t('e.text')}: ${it.text}`);
   } else { el.style.width = `${it.w * 100}%`; if (!el.querySelector('img')) el.prepend(h('img', { src: it.src, alt: t('e.image') })); }
@@ -123,12 +124,12 @@ async function showBoxes(n) {
   const ov = overlays.get(n); if (!ov || ov.querySelector('.tbox')) return; let ls = origLines.get(n);
   if (!ls) { try { ls = groupLines(await textItems(cur.pdf, [n])); } catch { ls = []; } origLines.set(n, ls); }
   if (!origOn || !ov.isConnected || ov.querySelector('.tbox')) return; const s = sizeOf(n);
-  for (const l of ls) { const b = h('button', { class: 'tbox', type: 'button', 'aria-label': `${t('e.editThis')}: ${l.str.slice(0, 60)}` }); b.style.left = `${(l.x / s.w) * 100}%`; b.style.top = `${(l.y / s.h) * 100}%`; b.style.width = `${(l.w / s.w) * 100}%`; b.style.height = `${((l.h * 1.25) / s.h) * 100}%`; b.addEventListener('click', (e) => { e.stopPropagation(); editOrig(l, ov); }); ov.append(b); }
+  for (const l of mergeParagraphs(ls)) { const b = h('button', { class: 'tbox', type: 'button', 'data-lines': String(l.n), 'aria-label': `${t(l.n > 1 ? 'e.editPara' : 'e.editThis')}: ${l.str.slice(0, 60)}` }); b.style.left = `${(l.x / s.w) * 100}%`; b.style.top = `${(l.y / s.h) * 100}%`; b.style.width = `${(l.w / s.w) * 100}%`; b.style.height = `${(Math.max(l.h * 1.25, l.bottom - l.y) / s.h) * 100}%`; b.addEventListener('click', (e) => { e.stopPropagation(); editOrig(l, ov); }); ov.append(b); }
   if (!ls.length && n === visible) toast(t('e.origNone'));
 }
 async function editOrig(l, ov) {
   const s = sizeOf(l.page), cv = ov.parentElement?.querySelector('canvas'); let colors = { bg: '#ffffff', fg: '#111111' };
-  if (cv && cv.width) { const k = cv.width / s.w, x0 = Math.max(0, Math.floor((l.x - 2) * k)), y0 = Math.max(0, Math.floor((l.y - 1) * k)), w = Math.min(cv.width - x0, Math.ceil((l.w + 4) * k)), hh = Math.min(cv.height - y0, Math.ceil(l.h * 1.3 * k)); if (w > 0 && hh > 0) try { colors = sampleColors(cv.getContext('2d').getImageData(x0, y0, w, hh).data, w, hh); } catch { /* keep the defaults */ } }
+  if (cv && cv.width) { const k = cv.width / s.w, x0 = Math.max(0, Math.floor((l.x - 2) * k)), y0 = Math.max(0, Math.floor((l.y - 1) * k)), w = Math.min(cv.width - x0, Math.ceil((l.w + 4) * k)), hh = Math.min(cv.height - y0, Math.ceil(Math.max(l.h * 1.3, (l.bottom || 0) - l.y) * k)); if (w > 0 && hh > 0) try { colors = sampleColors(cv.getContext('2d').getImageData(x0, y0, w, hh).data, w, hh); } catch { /* keep the defaults */ } }
   const v = await textSheet(l.str); if (v == null) return; addItem(replacementItem(l, v, s, colors, uid));
 }
 /** The round handle at the bottom corner: drag to change the width (a picture keeps its shape; a text box wraps inside it). */

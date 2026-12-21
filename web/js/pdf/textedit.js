@@ -32,6 +32,7 @@ export function sampleColors(data, w, h) {
 /** A replacement for one line as an editor text item (fractions of the page). The patch keeps the line's right edge (Hebrew) or left edge (English) and may grow a little. */
 export function replacementItem(line, text, page, colors, mkId) {
   const W = page.w, H = page.h, bx = line.x / W, bw = line.w / W, size = Math.max(6, Math.min(96, Math.round(line.h * 10) / 10));
+  if (line.n > 1) { const lh = Math.min(2.2, Math.max(1, line.pitch / size)); return { id: mkId(), kind: 'text', page: line.page, text, size, color: colors.fg, bg: colors.bg, bold: false, italic: false, align: line.rtl ? 'right' : 'left', w: Math.min(1 - bx, bw + 0.004), x: bx, y: Math.max(0, line.y / H), orig: true, lh, minH: Math.max(0, (line.bottom - line.y) / H) }; }
   const grow = Math.max(bw * 1.4, bw + 0.08), w = line.rtl ? Math.min(bx + bw - 0.02, grow) : Math.min(0.98 - bx, grow), x = line.rtl ? bx + bw - w : bx;
   return { id: mkId(), kind: 'text', page: line.page, text, size, color: colors.fg, bg: colors.bg, bold: false, italic: false, align: line.rtl ? 'right' : 'left', w: Math.max(0.04, w), x: Math.max(0, x), y: Math.max(0, line.y / H), orig: true };
 }
