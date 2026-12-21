@@ -358,3 +358,23 @@ test('design layers: clean, order, hit test with rotation, templates, save and l
   assert.throws(() => L.unpackProject(unzipSync, zipSync({ 'x.txt': new Uint8Array([1]) })));
   const big = L.createProject(); for (let i = 0; i < 80; i++) L.addLayer(big, { type: 'sticker' }); assert.equal(big.layers.length, L.MAX_LAYERS); void r;
 });
+
+test('conversions: rtf and odt readers, real xlsx writer round-trips through the xlsx reader', async () => {
+  const { rtfToParagraphs } = await import('../../web/js/convert/rtf.js'), { odtToParagraphs } = await import('../../web/js/convert/odt.js'), { buildXlsx, colName, isNum } = await import('../../web/js/pdf/xlsxwrite.js'), { zipSync, unzipSync } = await import('../../web/vendor/fflate.js'), { readXlsx } = await import('../../web/js/convert/xlsx.js');
+  const rtf = rtfToParagraphs("{\\rtf1\\ansi\\ansicpg1255{\\fonttbl{\\f0 Arial;}}{\\*\\generator x;}\\f0 Hello \\b world\\b0\\par \\'f9\\'ec\\'e5\\'ed\\par caf\\u233? \\u1513?\\par}");
+  assert.equal(rtf[0], 'Hello world'); assert.equal(rtf[1], 'שלום'); assert.ok(rtf[2].startsWith('café ש'));
+  assert.throws(() => rtfToParagraphs('hello'));
+  const odt = odtToParagraphs('<office:document-content xmlns:office="o" xmlns:text="t" xmlns:table="b"><office:body><office:text><text:h>Title</text:h><text:p>One<text:s text:c="2"/>two<text:line-break/>three</text:p><text:list><text:list-item><text:p>item</text:p></text:list-item></text:list><table:table><table:table-row><table:table-cell><text:p>a</text:p></table:table-cell><table:table-cell><text:p>b</text:p></table:table-cell></table:table-row></table:table></office:text></office:body></office:document-content>');
+  assert.equal(odt[0], 'Title'); assert.ok(odt.includes('One  two')); assert.ok(odt.includes('three')); assert.ok(odt.includes('• item')); assert.ok(odt.includes('a\tb'));
+  assert.equal(colName(0), 'A'); assert.equal(colName(26), 'AA'); assert.ok(isNum('12.5') && !isNum('007') && !isNum('=1+1'));
+  const x = buildXlsx(zipSync, [{ name: 'T:1', rows: [['שם', 'סכום'], ['=cmd()', '12.5'], ['a & <b>', '007']] }]), sh = readXlsx(unzipSync(x));
+  assert.equal(sh[0].rows[0][0], 'שם'); assert.equal(String(sh[0].rows[1][1]), '12.5'); assert.equal(sh[0].rows[1][0], '=cmd()'); assert.equal(sh[0].rows[2][0], 'a & <b>'); assert.equal(String(sh[0].rows[2][1]), '007');
+});
+
+test('batch convert: one PDF per file, bad files listed, names unique', async () => {
+  const { convertEach } = await import('../../web/js/convert/batch.js'), { zipSync, unzipSync } = await import('../../web/vendor/fflate.js');
+  const conv = async ([f]) => { if (f.name === 'bad.x') throw new Error('unsupported'); return { name: 'doc.pdf', bytes: new Uint8Array([37, 80, 68, 70, f.bytes[0]]) }; };
+  const r = await convertEach([{ name: 'a.txt', bytes: Uint8Array.of(1) }, { name: 'bad.x', bytes: Uint8Array.of(2) }, { name: 'b.txt', bytes: Uint8Array.of(3) }], conv, zipSync);
+  assert.equal(r.ok, 2); assert.deepEqual(r.bad, [{ name: 'bad.x', why: 'unsupported' }]); assert.deepEqual(Object.keys(unzipSync(r.zip)).sort(), ['doc (2).pdf', 'doc.pdf']);
+  assert.equal((await convertEach([{ name: 'bad.x', bytes: Uint8Array.of(2) }], conv, zipSync)).zip, null);
+});

@@ -63,6 +63,7 @@ export async function viewerPage(main) {
         row('fEdit', t('v.pageToWriter'), t('v.pageToWriterHint'), async () => { close(); const { pageText } = await import('../pdf/engine.js'), tx = (await pageText(cur.pdf, shown).catch(() => '')).trim(); if (!tx) { toast(t('ocr.none')); return; } const { setDraft, getDraft } = await import('./compose.js'), d = getDraft(); setDraft({ name: d.name || baseName(cur.name), text: d.text ? `${d.text}\n\n${tx}` : tx, images: d.images }); go('/write'); toast(t('v.pageToWriterDone', { n: shown })); }),
         row('wand', t('hl.title'), t('hl.hint'), async () => { close(); (await import('./highlights.js')).highlightsSheet(); }),
         row('file', t('ex.nameTitle'), t('ex.nameHint'), async () => { close(); (await import('./extract.js')).suggestName(); }),
+        row('convert', t('ex.xlsxTitle'), t('ex.xlsxHint'), async () => { close(); (await import('./extract.js')).tableToXlsx(); }),
         row('convert', t('ex.tableTitle'), t('ex.tableHint'), async () => { close(); (await import('./extract.js')).tableToCsv(); }),
         row('text', t('ocr.title'), t('ocr.hint'), () => { close(); ocrFlow(cur.name, async () => (await pagesToBlobs(cur.pdf, { width: 1800, only: Array.from({ length: Math.min(cur.sizes.length, 30) }, (_, k) => k + 1) })).map((x) => x.blob)); }))),
       h('section', { class: 'mgrp' }, h('h3', { class: 'mh' }, t('g.pages')), h('div', { class: 'list' },

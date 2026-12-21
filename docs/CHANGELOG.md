@@ -2,6 +2,17 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.21.0
+
+_2026-12-17_
+
+- en: PDF table to a real Excel file (.xlsx): one sheet per page, numbers stay numbers.
+- en: Convert now reads RTF and ODT files, and can convert many files at once (one PDF each, in one zip).
+- en: All new tools are in search.
+- he: טבלה מ-PDF לקובץ Excel אמיתי (xlsx): גיליון לכל עמוד, מספרים נשארים מספרים.
+- he: ההמרה קוראת עכשיו גם קבצי RTF ו-ODT, ואפשר להמיר הרבה קבצים בבת אחת (PDF לכל קובץ, בקובץ zip אחד).
+- he: כל הכלים החדשים בחיפוש.
+
 ## 0.20.0
 
 _2026-12-17_

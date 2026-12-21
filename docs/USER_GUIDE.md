@@ -92,3 +92,4 @@
 74. **Links, line numbers, quotes.** Search for **Links in this file**, **Line numbers**, **Quote / invoice** (rows and VAT, total worked out) and **Recent edits**. In **Highlights** you can **Save as a file**.
 75. **Draw on a picture, photo mosaic.** Convert -> Pictures -> **Draw and write on a picture** (pen, marker, arrow, shapes, text). **Photo mosaic**: pick a background, then many small pictures, tune the sliders, save as a picture or a PDF to print.
 76. **Design studio.** Convert -> Pictures -> **Design studio**. Pick a template or a blank page, add pictures, text, shapes and stickers. Tap an item to change it; drag to move, corner square to resize. Each item has see-through, turn and blend settings. Save as picture or PDF, or **Save project** to continue later.
+77. **More conversions.** In a PDF: More -> **Table to an Excel file**. Convert accepts **RTF** and **ODT**. Convert -> **Convert many files at once** gives one PDF per file in a zip.

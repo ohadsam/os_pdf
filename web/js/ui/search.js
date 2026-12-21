@@ -55,6 +55,8 @@ export async function runFeature(f) {
   if (f.act === 'orient') { const { orientFlow } = await import('./smart.js'); setTimeout(orientFlow, 350); }
   if (f.act === 'pagetext') { setTimeout(() => [...document.querySelectorAll('.tb')].find((b) => b.getAttribute('aria-label') === t('v.more'))?.click(), 350); }
   if (f.act === 'sugname') { const { suggestName } = await import('./extract.js'); setTimeout(suggestName, 350); }
+  if (f.act === 'tablexlsx') { const { tableToXlsx } = await import('./extract.js'); setTimeout(tableToXlsx, 350); }
+  if (f.act === 'batch') { const m = await import('./convert.js'); setTimeout(m.batchConvert, 350); }
   if (f.act === 'table') { const { tableToCsv } = await import('./extract.js'); setTimeout(tableToCsv, 350); }
   if (f.act === 'whatsnew') { const { whatsNewSheet } = await import('./whatsnew.js'); setTimeout(() => whatsNewSheet(), 350); }
 }

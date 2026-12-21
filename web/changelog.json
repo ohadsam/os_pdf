@@ -1,5 +1,19 @@
 [
   {
+    "v": "0.21.0",
+    "date": "2026-12-17",
+    "en": [
+      "PDF table to a real Excel file (.xlsx): one sheet per page, numbers stay numbers.",
+      "Convert now reads RTF and ODT files, and can convert many files at once (one PDF each, in one zip).",
+      "All new tools are in search."
+    ],
+    "he": [
+      "טבלה מ-PDF לקובץ Excel אמיתי (xlsx): גיליון לכל עמוד, מספרים נשארים מספרים.",
+      "ההמרה קוראת עכשיו גם קבצי RTF ו-ODT, ואפשר להמיר הרבה קבצים בבת אחת (PDF לכל קובץ, בקובץ zip אחד).",
+      "כל הכלים החדשים בחיפוש."
+    ]
+  },
+  {
     "v": "0.20.0",
     "date": "2026-12-17",
     "en": [

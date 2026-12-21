@@ -515,6 +515,17 @@ await step('design studio: template, add text/shape/picture, blend + opacity, dr
   if ((await p.locator('[data-layer]').count()) !== n1) throw new Error('reopened project lost layers'); const top2 = await px(0.02, 0.02); if (!(top2[0] > 150 && top2[1] < 60)) throw new Error('reopened project looks different');
   await p.context().close();
 });
+await step('conversions: PDF table to a real .xlsx, RTF to PDF, convert many files at once (one PDF each, zip)', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pdfos-cv-')); let p = await newPage({ lang: 'en', width: 900 }); await openPdf(p, 'sample.pdf');
+  await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Table to an Excel file/ }).click(); await p.getByText(/tables? found/).waitFor({ timeout: 30000 });
+  const x = await download(p, p.getByRole('button', { name: 'Download' })); if (!/\.xlsx$/.test(x.name) || x.bytes.subarray(0, 2).toString() !== 'PK' || !x.bytes.includes('xl/workbook.xml')) throw new Error(`not an xlsx: ${x.name}`);
+  p = await newPage({ lang: 'en', width: 900 }); await p.goto(BASE + '#/convert'); await p.waitForSelector('h1'); await axe(p, 'convert screen with batch'); await overflow(p, 'convert screen with batch');
+  const rtf = join(dir, 'letter.rtf'), md = join(dir, 'notes.md'), bad = join(dir, 'weird.xyz'); writeFileSync(rtf, "{\\rtf1\\ansi\\ansicpg1255{\\fonttbl{\\f0 Arial;}}\\f0 Hello RTF\\par \\'f9\\'ec\\'e5\\'ed\\par}"); writeFileSync(md, '# Notes\n\nSome text'); writeFileSync(bad, 'zzz');
+  const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.locator('#c-batch').click()]); await fc.setFiles([rtf, md, bad]); await p.getByText('2 files converted').waitFor({ timeout: 30000 });
+  const z = await download(p, p.getByRole('button', { name: 'Download' })); const n = z.bytes.toString('latin1').split('%PDF').length - 1; if (!/\.zip$/.test(z.name) || n !== 2 || !z.bytes.includes('letter.pdf') || !z.bytes.includes('notes.pdf')) throw new Error(`batch zip wrong: ${z.name} pdfs=${n}`);
+  await p.getByRole('button', { name: 'Close' }).last().click(); const [fc2] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.card').first().getByRole('button', { name: /Choose/ }).click()]); await fc2.setFiles(rtf); await p.getByRole('button', { name: 'Download' }).waitFor({ timeout: 30000 });
+  const one = await download(p, p.getByRole('button', { name: 'Download' })); if (one.bytes.subarray(0, 4).toString() !== '%PDF' || !/\.pdf$/.test(one.name)) throw new Error('rtf not a pdf'); await p.context().close();
+});
 await step('cover-up shapes: rectangle / rounded / ellipse in a chosen colour on a PDF and on a picture, resize', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'pdfos-cs-')); let p = await newPage({ lang: 'en', width: 800 }); await openPdf(p);
   await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: 'Mark up' }).click();

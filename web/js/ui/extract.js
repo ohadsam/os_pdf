@@ -11,6 +11,8 @@ import { textItems, pagesToBlobs } from '../pdf/engine.js';
 import { groupLines } from '../pdf/textedit.js';
 import { docInfo } from '../pdf/docname.js';
 import { wordsToTable, toCsv } from '../pdf/tables.js';
+import { buildXlsx } from '../pdf/xlsxwrite.js';
+import { loadZip } from '../pdf/vendor.js';
 const MAX_PAGES = 30;
 /** Words (with boxes) of the given pages: the PDF's own text, or OCR when it has none and the person agrees. */
 async function wordsOf(pages) {
@@ -34,4 +36,9 @@ export async function tableToCsv() {
   const pages = Array.from({ length: Math.min(cur.pdf.numPages, MAX_PAGES) }, (_, i) => i + 1); let per = await wordsOf(pages); if (!per) return;
   const tables = per.map(wordsToTable).filter(Boolean); if (!tables.length) { toast(t('ex.noTable')); return; }
   resultSheet({ bytes: new TextEncoder().encode(toCsv(tables.flatMap((tb, i) => (i ? [[''], ...tb] : tb)))), name: `${baseName(cur.name)}.csv`, mime: 'text/csv' }, { title: t('ex.tableDone', { n: tables.length }) });
+}
+export async function tableToXlsx() {
+  const pages = Array.from({ length: Math.min(cur.pdf.numPages, MAX_PAGES) }, (_, i) => i + 1), per = await wordsOf(pages); if (!per) return;
+  const sheets = per.map((w, i) => ({ name: `${t('ex.page')} ${pages[i]}`, rows: wordsToTable(w) })).filter((s) => s.rows); if (!sheets.length) { toast(t('ex.noTable')); return; }
+  const { zipSync } = await loadZip(); resultSheet({ bytes: buildXlsx(zipSync, sheets), name: `${baseName(cur.name)}.xlsx`, mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }, { title: t('ex.tableDone', { n: sheets.length }) });
 }
