@@ -424,3 +424,9 @@ test('paragraphs: lines of one paragraph merge, a gap or an indent starts a new 
   const he = mergeParagraphs([L('שלום עולם', 150, 100, 300, true), L('מה נשמע', 200, 115, 250, true)]); assert.equal(he.length, 1);
   assert.equal(mergeParagraphs([]).length, 0);
 });
+
+test('paragraphs: table cells stay separate', async () => {
+  const { mergeParagraphs } = await import('../../web/js/pdf/paragraphs.js'), L = (str, x, base) => ({ str, x, w: 60, h: 12, base, y: base - 11, rtl: false, page: 1 });
+  const r = mergeParagraphs([L('Name', 50, 100), L('Qty', 200, 100), L('Apple', 50, 115), L('3', 200, 115), L('Pear', 50, 130), L('5', 200, 130)]);
+  assert.equal(r.length, 6); assert.ok(r.every((x) => x.n === 1 && x.cell));
+});

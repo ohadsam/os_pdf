@@ -593,6 +593,14 @@ await step('edit as a document: all text as paragraphs in a list, changed ones l
   await first.fill('DOC VIEW CHANGED 42'); await p.locator('#dv-apply').click(); await p.getByText('1 paragraphs changed').waitFor({ timeout: 10000 }); await p.locator('.ovl .it.text').first().waitFor();
   const txt = await p.locator('.ovl .it.text').first().textContent(); if (!txt.includes('DOC VIEW CHANGED 42')) throw new Error(`not applied: ${txt}`); await p.context().close();
 });
+await step('table cells: each cell of a table is its own edit box, changing one keeps the rest', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pdfos-tb-')), lib = await import('../../web/vendor/pdf-lib.esm.min.js'), d = await lib.PDFDocument.create(), f = await d.embedFont(lib.StandardFonts.Helvetica), pg = d.addPage([400, 500]);
+  [['Name', 'Qty', 'Price'], ['Apple', '3', '10'], ['Pear', '5', '12']].forEach((r, i) => r.forEach((c, j) => pg.drawText(c, { x: 50 + j * 110, y: 420 - i * 17, size: 13, font: f })));
+  const file = join(dir, 'table.pdf'); writeFileSync(file, await d.save({ useObjectStreams: false })); const p = await newPage({ lang: 'en', width: 900 }); await p.goto(BASE); await p.waitForSelector('h1'); await choose(p, p.getByRole('button', { name: /Open a file/ }), file); await p.waitForURL(/#\/view/); await p.waitForTimeout(600);
+  await p.getByRole('button', { name: 'More' }).click(); await p.getByRole('button', { name: /Edit original text/ }).click(); await p.waitForURL(/#\/edit/); await p.locator('.tbox').first().waitFor({ timeout: 30000 });
+  const lines = await p.locator('.tbox').evaluateAll((els) => els.map((e) => e.dataset.lines)); if (lines.length !== 9 || lines.some((x) => x !== '1')) throw new Error(`table cells merged: ${lines}`);
+  await p.locator('.tbox', { hasText: '' }).nth(4).click(); await p.locator('#txt-in').fill('Mango'); await p.getByRole('button', { name: 'OK', exact: true }).click(); await p.locator('.it.text').first().waitFor(); await p.context().close();
+});
 await step('cover-up shapes: rectangle / rounded / ellipse in a chosen colour on a PDF and on a picture, resize', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'pdfos-cs-')); let p = await newPage({ lang: 'en', width: 800 }); await openPdf(p);
   await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: 'Mark up' }).click();

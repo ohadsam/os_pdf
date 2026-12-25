@@ -101,3 +101,4 @@
 83. **Items list.** In Edit, tap **Items** to see everything you added, change which is on top, delete, or jump to one.
 84. **Fonts.** In Edit, tap a text, then **Style** -> Plain, Serif or Typewriter.
 85. **Edit as a document.** In Edit, tap **Edit as a document**, change the paragraphs you want, then **Apply the changes**.
+86. **Tables.** In Edit original text each cell of a table is a separate box, so changing one cell leaves the others alone.

@@ -1,5 +1,15 @@
 [
   {
+    "v": "0.29.1",
+    "date": "2026-12-17",
+    "en": [
+      "Editing text in a table: every cell is its own box, so changing one cell keeps the rest."
+    ],
+    "he": [
+      "עריכת טקסט בטבלה: כל תא הוא תיבה נפרדת, כך ששינוי תא אחד משאיר את השאר."
+    ]
+  },
+  {
     "v": "0.29.0",
     "date": "2026-12-17",
     "en": [

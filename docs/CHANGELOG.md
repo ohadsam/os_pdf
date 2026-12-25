@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.29.1
+
+_2026-12-17_
+
+- en: Editing text in a table: every cell is its own box, so changing one cell keeps the rest.
+- he: עריכת טקסט בטבלה: כל תא הוא תיבה נפרדת, כך ששינוי תא אחד משאיר את השאר.
+
 ## 0.29.0
 
 _2026-12-17_
