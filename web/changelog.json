@@ -1,5 +1,15 @@
 [
   {
+    "v": "0.28.0",
+    "date": "2026-12-17",
+    "en": [
+      "Editor: choose a font for your text (Plain, Serif or Typewriter); Hebrew works in all of them."
+    ],
+    "he": [
+      "עורך: בחירת גופן לטקסט (רגיל, עם שוליים או מכונת כתיבה); עברית עובדת בכולם."
+    ]
+  },
+  {
     "v": "0.27.0",
     "date": "2026-12-17",
     "en": [

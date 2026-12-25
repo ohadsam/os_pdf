@@ -161,6 +161,7 @@ const he = {
   'e.editPara': 'עריכת הפסקה',
   's.origtext': 'עריכת הטקסט שבקובץ (שורה או פסקה)', 's.origtext.h': 'לוחצים על שורה או פסקה וכותבים אותה מחדש',
   'li.btn': 'רשימת פריטים', 'li.title': 'הפריטים שהוספתם', 'li.hint': 'האחרון ברשימה מונח למעלה. אפשר להקדים, להחזיר או למחוק.', 'li.none': 'עוד לא הוספתם פריטים', 'li.page': 'עמוד {n}', 'li.up': 'קדימה', 'li.down': 'אחורה', 's.items': 'רשימת פריטים ושכבות בעורך', 's.items.h': 'כל מה שהוספתם: סדר, מחיקה ומעבר מהיר',
+  'e.font': 'גופן', 'e.fSans': 'רגיל', 'e.fSerif': 'עם שוליים', 'e.fMono': 'מכונת כתיבה',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -323,6 +324,7 @@ const en = {
   'e.editPara': 'Edit this paragraph',
   's.origtext': 'Edit the text in the file (line or paragraph)', 's.origtext.h': 'Tap a line or a paragraph and write it again',
   'li.btn': 'Items', 'li.title': 'Items you added', 'li.hint': 'The first in the list is on top. Bring forward, send back or delete.', 'li.none': 'No items yet', 'li.page': 'page {n}', 'li.up': 'Bring forward', 'li.down': 'Send back', 's.items': 'Items and layers list in the editor', 's.items.h': 'Everything you added: order, delete, quick jump',
+  'e.font': 'Font', 'e.fSans': 'Plain', 'e.fSerif': 'Serif', 'e.fMono': 'Typewriter',
 };
 export const STRINGS = { he, en };
 let lang = getLang();

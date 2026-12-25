@@ -578,6 +578,14 @@ await step('items list: stacking order, bring forward / send back, jump to, dele
   await p.getByRole('button', { name: /^Delete: .*First one/ }).click(); if ((await p.locator('.ovl .it.text').count()) !== 1) throw new Error('item not deleted');
   await p.locator('[data-item]').first().click(); await p.locator('.it.text.sel').waitFor(); await p.context().close();
 });
+await step('font choice: serif and typewriter text are embedded in the saved file, Hebrew stays the right way round', async () => {
+  const p = await newPage({ lang: 'en', width: 900 }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
+  const add = async (s, font) => { await p.getByRole('button', { name: 'Text', exact: true }).click(); await p.locator('#txt-in').fill(s); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text.sel'); await p.getByRole('button', { name: 'Style', exact: true }).click(); await p.getByRole('button', { name: font, exact: true }).click(); await axe(p, `font ${font}`); await p.getByRole('button', { name: 'Done' }).click(); };
+  await add('Serif words שלום', 'Serif'); await add('Typed words', 'Typewriter');
+  const fam = await p.locator('.ovl .it.text').evaluateAll((els) => els.map((e) => getComputedStyle(e).fontFamily)); if (!/Serif/.test(fam[0]) || !/Mono/.test(fam[1])) throw new Error(`editor fonts: ${fam}`);
+  await p.getByRole('button', { name: 'Save', exact: true }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 60000 }); const f = await download(p, p.getByRole('button', { name: 'Download' })), s = await fontNames(p, f.bytes);
+  if (!/LiberationSerif/.test(s) || !/LiberationMono/.test(s)) throw new Error(`fonts not embedded: ${s}`); const { t } = await pdfText(p, f.bytes); if (!t.includes('Serif words') || !/שלום/.test(t)) throw new Error(`text wrong: ${t.slice(0, 120)}`); await p.context().close();
+});
 await step('cover-up shapes: rectangle / rounded / ellipse in a chosen colour on a PDF and on a picture, resize', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'pdfos-cs-')); let p = await newPage({ lang: 'en', width: 800 }); await openPdf(p);
   await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: 'Mark up' }).click();

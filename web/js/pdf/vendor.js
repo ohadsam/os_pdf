@@ -15,7 +15,8 @@ export async function loadFontkit() {
 }
 export async function loadZip() { return (zip ||= await import('../../vendor/fflate.js')); }
 const fontCache = {};
-export async function fontBytes(bold, italic = false) {
-  const k = bold ? (italic ? 'BoldItalic' : 'Bold') : (italic ? 'Italic' : 'Regular');
-  return (fontCache[k] ||= new Uint8Array(await (await fetch(new URL(`../../vendor/fonts/LiberationSans-${k}.ttf`, import.meta.url))).arrayBuffer()));
+/** family: 'sans' (all four styles) | 'serif' | 'mono' (regular and bold only: italic falls back to upright). */
+export async function fontBytes(bold, italic = false, family = 'sans') {
+  const fam = family === 'serif' ? 'Serif' : family === 'mono' ? 'Mono' : 'Sans', k = bold ? (italic && fam === 'Sans' ? 'BoldItalic' : 'Bold') : (italic && fam === 'Sans' ? 'Italic' : 'Regular'), key = `${fam}${k}`;
+  return (fontCache[key] ||= new Uint8Array(await (await fetch(new URL(`../../vendor/fonts/Liberation${fam}-${k}.ttf`, import.meta.url))).arrayBuffer()));
 }

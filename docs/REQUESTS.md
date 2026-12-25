@@ -93,3 +93,5 @@
 82. (2026-12-21) Round 7, **Stage 12 (0.26.0)**: PDF editing, Edit original text now works on a **whole paragraph**: neighbouring lines (same left edge, size and line gap; right edge for Hebrew) become one box, the new text wraps inside the same width with the same line spacing, and the old lines are fully covered. Also in search. Honest note: tables, columns and text in odd layouts stay line by line; an edit-as-document view, layers tree and font manager are not built.
 
 83. (2026-12-25) Round 7, **Stage 13 (0.27.0)**: editor: **Items** list (layers-style): everything added to the pages in stacking order, bring forward / send back, delete, tap to jump to it; also in search. Honest note: edit-as-document view, a font manager and column/table editing are still not built.
+
+84. (2026-12-25) Round 7, **Stage 14 (0.28.0)**: editor: **font choice** for text you add or rewrite (Plain / Serif / Typewriter, Hebrew and Latin; Liberation Serif and Mono, regular and bold; italic stays with Plain). Honest note: still not built: edit-as-document view, column/table editing, uploading your own fonts.

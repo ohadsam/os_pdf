@@ -99,3 +99,4 @@
 81. **Curve and Heal.** Picture editor -> Adjust -> Levels and colours -> tone curve. Fix -> **Heal**: paint over a spot or flaw.
 82. **Edit a paragraph.** PDF -> More -> **Edit original text**: tap a paragraph (the box covers all its lines) and write it again; it wraps inside the same width.
 83. **Items list.** In Edit, tap **Items** to see everything you added, change which is on top, delete, or jump to one.
+84. **Fonts.** In Edit, tap a text, then **Style** -> Plain, Serif or Typewriter.

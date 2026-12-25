@@ -1,5 +1,5 @@
 // Offline-first service worker. VERSION equals version.json (scripts/bump-version.mjs + a unit test enforce it); SHELL is written by scripts/update-shell.mjs.
-const VERSION = '0.27.0';
+const VERSION = '0.28.0';
 const CACHE = `pdfos-${VERSION}`;
 // SHELL:begin
 const SHELL = [
@@ -212,10 +212,14 @@ const SHELL = [
   'vendor/VENDOR.json',
   'vendor/fflate.js',
   'vendor/fontkit.umd.min.js',
+  'vendor/fonts/LiberationMono-Bold.ttf',
+  'vendor/fonts/LiberationMono-Regular.ttf',
   'vendor/fonts/LiberationSans-Bold.ttf',
   'vendor/fonts/LiberationSans-BoldItalic.ttf',
   'vendor/fonts/LiberationSans-Italic.ttf',
   'vendor/fonts/LiberationSans-Regular.ttf',
+  'vendor/fonts/LiberationSerif-Bold.ttf',
+  'vendor/fonts/LiberationSerif-Regular.ttf',
   'vendor/pdf-lib.esm.min.js',
   'vendor/pdfjs/pdf.min.js',
   'vendor/pdfjs/pdf.worker.min.js',

@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.28.0
+
+_2026-12-17_
+
+- en: Editor: choose a font for your text (Plain, Serif or Typewriter); Hebrew works in all of them.
+- he: עורך: בחירת גופן לטקסט (רגיל, עם שוליים או מכונת כתיבה); עברית עובדת בכולם.
+
 ## 0.27.0
 
 _2026-12-17_
