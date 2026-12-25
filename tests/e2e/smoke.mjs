@@ -568,6 +568,16 @@ await step('tone curve and heal brush: curve sliders brighten, heal removes a da
   await p.mouse.move(q.x + q.width * 0.46, q.y + q.height * 0.5); await p.mouse.down(); await p.mouse.move(q.x + q.width * 0.54, q.y + q.height * 0.5, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(400);
   const healed = await px(0.5, 0.5); if (!(healed > 95)) throw new Error(`spot not healed: ${healed} row ${JSON.stringify(await Promise.all([0.4,0.44,0.47,0.5,0.53,0.56,0.6].map((x) => px(x, 0.5))))}`); await p.context().close();
 });
+await step('items list: stacking order, bring forward / send back, jump to, delete', async () => {
+  const p = await newPage({ lang: 'en', width: 900 }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
+  for (const s of ['First one', 'Second one']) { await p.getByRole('button', { name: 'Text', exact: true }).click(); await p.locator('#txt-in').fill(s); await p.getByRole('button', { name: 'OK' }).click(); await p.waitForSelector('.it.text'); await p.getByRole('button', { name: 'Done', exact: true }).click().catch(() => {}); }
+  const order = () => p.locator('.ovl .it.text').evaluateAll((els) => els.map((e) => e.textContent.trim()));
+  if ((await order()).join('|') !== 'First one|Second one') throw new Error(`start order ${await order()}`);
+  await p.getByRole('button', { name: 'Items', exact: true }).click(); await axe(p, 'items list'); const rows = await p.locator('[data-role=items] [data-item]').allTextContents(); if (rows.length !== 2 || !/Second one/.test(rows[0])) throw new Error(`list order: ${rows}`);
+  await p.getByRole('button', { name: /^Send back: .*Second one/ }).click(); const o2 = (await order()).join('|'); if (o2 !== 'Second one|First one') throw new Error(`order not changed: ${o2}`);
+  await p.getByRole('button', { name: /^Delete: .*First one/ }).click(); if ((await p.locator('.ovl .it.text').count()) !== 1) throw new Error('item not deleted');
+  await p.locator('[data-item]').first().click(); await p.locator('.it.text.sel').waitFor(); await p.context().close();
+});
 await step('cover-up shapes: rectangle / rounded / ellipse in a chosen colour on a PDF and on a picture, resize', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'pdfos-cs-')); let p = await newPage({ lang: 'en', width: 800 }); await openPdf(p);
   await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: 'Mark up' }).click();

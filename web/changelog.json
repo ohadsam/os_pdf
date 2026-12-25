@@ -1,5 +1,15 @@
 [
   {
+    "v": "0.27.0",
+    "date": "2026-12-17",
+    "en": [
+      "Editor: new Items list shows everything you added in stacking order; bring forward, send back, delete or jump to an item."
+    ],
+    "he": [
+      "עורך: רשימת פריטים חדשה מציגה כל מה שהוספתם לפי סדר; הקדמה, החזרה, מחיקה או מעבר מהיר לפריט."
+    ]
+  },
+  {
     "v": "0.26.0",
     "date": "2026-12-17",
     "en": [

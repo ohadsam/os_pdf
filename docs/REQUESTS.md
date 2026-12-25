@@ -91,3 +91,5 @@
 81. (2026-12-21) Round 7, **Stage 11 (0.25.0)**: picture editor: **Tone curve** (5 sliders with a live curve picture, in Adjust -> Levels and colours) and **Heal** brush (Fix tab: paint over a spot; the app finds a similar nearby area, copies it and matches the colour). Both in search.
 
 82. (2026-12-21) Round 7, **Stage 12 (0.26.0)**: PDF editing, Edit original text now works on a **whole paragraph**: neighbouring lines (same left edge, size and line gap; right edge for Hebrew) become one box, the new text wraps inside the same width with the same line spacing, and the old lines are fully covered. Also in search. Honest note: tables, columns and text in odd layouts stay line by line; an edit-as-document view, layers tree and font manager are not built.
+
+83. (2026-12-25) Round 7, **Stage 13 (0.27.0)**: editor: **Items** list (layers-style): everything added to the pages in stacking order, bring forward / send back, delete, tap to jump to it; also in search. Honest note: edit-as-document view, a font manager and column/table editing are still not built.

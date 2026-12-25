@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.27.0
+
+_2026-12-17_
+
+- en: Editor: new Items list shows everything you added in stacking order; bring forward, send back, delete or jump to an item.
+- he: עורך: רשימת פריטים חדשה מציגה כל מה שהוספתם לפי סדר; הקדמה, החזרה, מחיקה או מעבר מהיר לפריט.
+
 ## 0.26.0
 
 _2026-12-17_
