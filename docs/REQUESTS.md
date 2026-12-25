@@ -95,3 +95,5 @@
 83. (2026-12-25) Round 7, **Stage 13 (0.27.0)**: editor: **Items** list (layers-style): everything added to the pages in stacking order, bring forward / send back, delete, tap to jump to it; also in search. Honest note: edit-as-document view, a font manager and column/table editing are still not built.
 
 84. (2026-12-25) Round 7, **Stage 14 (0.28.0)**: editor: **font choice** for text you add or rewrite (Plain / Serif / Typewriter, Hebrew and Latin; Liberation Serif and Mono, regular and bold; italic stays with Plain). Honest note: still not built: edit-as-document view, column/table editing, uploading your own fonts.
+
+85. (2026-12-25) Round 7, **Stage 15 (0.29.0)**: editor: **Edit as a document**: all the text of the file (up to 30 pages) as paragraphs in one scrolling list; change any, tap Apply and each changed paragraph is put on its page as an edit (same as tapping it). Also in search. Honest note: tables and columns are still line by line.

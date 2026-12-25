@@ -586,6 +586,13 @@ await step('font choice: serif and typewriter text are embedded in the saved fil
   await p.getByRole('button', { name: 'Save', exact: true }).click(); await p.getByText('Your file is ready').waitFor({ timeout: 60000 }); const f = await download(p, p.getByRole('button', { name: 'Download' })), s = await fontNames(p, f.bytes);
   if (!/LiberationSerif/.test(s) || !/LiberationMono/.test(s)) throw new Error(`fonts not embedded: ${s}`); const { t } = await pdfText(p, f.bytes); if (!t.includes('Serif words') || !/שלום/.test(t)) throw new Error(`text wrong: ${t.slice(0, 120)}`); await p.context().close();
 });
+await step('edit as a document: all text as paragraphs in a list, changed ones land on their page', async () => {
+  const p = await newPage({ lang: 'en', width: 900, height: 1000 }); await openPdf(p); await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl');
+  await p.getByRole('button', { name: 'Edit as a document', exact: true }).click(); const first = p.locator('.dv-list textarea').first(); await first.waitFor({ timeout: 30000 }); await axe(p, 'edit as a document'); await overflow(p, 'edit as a document');
+  const n = await p.locator('.dv-list textarea').count(); if (n < 1) throw new Error('no paragraphs'); const old = await first.inputValue(); if (!old.trim()) throw new Error('empty paragraph');
+  await first.fill('DOC VIEW CHANGED 42'); await p.locator('#dv-apply').click(); await p.getByText('1 paragraphs changed').waitFor({ timeout: 10000 }); await p.locator('.ovl .it.text').first().waitFor();
+  const txt = await p.locator('.ovl .it.text').first().textContent(); if (!txt.includes('DOC VIEW CHANGED 42')) throw new Error(`not applied: ${txt}`); await p.context().close();
+});
 await step('cover-up shapes: rectangle / rounded / ellipse in a chosen colour on a PDF and on a picture, resize', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'pdfos-cs-')); let p = await newPage({ lang: 'en', width: 800 }); await openPdf(p);
   await p.getByRole('button', { name: 'Edit' }).first().click(); await p.waitForSelector('.ovl'); await p.getByRole('button', { name: 'Mark up' }).click();

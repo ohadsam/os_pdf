@@ -272,3 +272,6 @@ input[type=search].mf{inline-size:100%;min-block-size:var(--tap);padding:8px 14p
 .swatch[aria-pressed=true]{outline:3px solid #1b6ef3}
 .ie-curve{display:block;inline-size:120px;block-size:120px;border-radius:6px;margin-block:4px}
 .ie-cvbox{display:grid;gap:6px}
+.dv-list{display:grid;gap:6px;max-block-size:55vh;overflow:auto;padding-inline-end:4px}
+.dv-list textarea{inline-size:100%;font:inherit;padding:8px;border:1px solid #8886;border-radius:8px}
+.dv-pg{margin:6px 0 0;font-weight:600;font-size:.85rem}

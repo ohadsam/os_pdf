@@ -1,5 +1,15 @@
 [
   {
+    "v": "0.29.0",
+    "date": "2026-12-17",
+    "en": [
+      "Editor: Edit as a document shows all the text as paragraphs in one list; change any and apply, each lands on its page."
+    ],
+    "he": [
+      "עורך: עריכה כמסמך מציגה את כל הטקסט כפסקאות ברשימה אחת; משנים ומחילים, וכל שינוי נוחת בעמוד שלו."
+    ]
+  },
+  {
     "v": "0.28.0",
     "date": "2026-12-17",
     "en": [

@@ -2,6 +2,13 @@
 
 Generated from `web/changelog.json` by `npm run changelog` - edit that file, not this one. Each version lists English then Hebrew lines.
 
+## 0.29.0
+
+_2026-12-17_
+
+- en: Editor: Edit as a document shows all the text as paragraphs in one list; change any and apply, each lands on its page.
+- he: עורך: עריכה כמסמך מציגה את כל הטקסט כפסקאות ברשימה אחת; משנים ומחילים, וכל שינוי נוחת בעמוד שלו.
+
 ## 0.28.0
 
 _2026-12-17_

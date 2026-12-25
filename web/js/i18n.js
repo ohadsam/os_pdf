@@ -162,6 +162,7 @@ const he = {
   's.origtext': 'עריכת הטקסט שבקובץ (שורה או פסקה)', 's.origtext.h': 'לוחצים על שורה או פסקה וכותבים אותה מחדש',
   'li.btn': 'רשימת פריטים', 'li.title': 'הפריטים שהוספתם', 'li.hint': 'האחרון ברשימה מונח למעלה. אפשר להקדים, להחזיר או למחוק.', 'li.none': 'עוד לא הוספתם פריטים', 'li.page': 'עמוד {n}', 'li.up': 'קדימה', 'li.down': 'אחורה', 's.items': 'רשימת פריטים ושכבות בעורך', 's.items.h': 'כל מה שהוספתם: סדר, מחיקה ומעבר מהיר',
   'e.font': 'גופן', 'e.fSans': 'רגיל', 'e.fSerif': 'עם שוליים', 'e.fMono': 'מכונת כתיבה',
+  'dv.btn': 'עריכה כמסמך', 'dv.title': 'כל הטקסט כמסמך', 'dv.hint': 'משנים את הפסקאות שרוצים. הלחיצה על "החלה" מניחה כל שינוי במקומו בעמוד.', 'dv.page': 'עמוד {n}', 'dv.apply': 'החלת השינויים', 'dv.done': '{n} פסקאות עודכנו', 'dv.none': 'לא שונה דבר', 's.docview': 'עריכה כמסמך (כל הטקסט ברשימה)', 's.docview.h': 'משנים פסקאות בלי לחפש אותן בעמוד',
 };
 const en = {
   'back': 'Back', 'cancel': 'Cancel', 'close': 'Close', 'ok': 'OK', 'save': 'Save', 'delete': 'Delete', 'top.lang': 'עברית',
@@ -325,6 +326,7 @@ const en = {
   's.origtext': 'Edit the text in the file (line or paragraph)', 's.origtext.h': 'Tap a line or a paragraph and write it again',
   'li.btn': 'Items', 'li.title': 'Items you added', 'li.hint': 'The first in the list is on top. Bring forward, send back or delete.', 'li.none': 'No items yet', 'li.page': 'page {n}', 'li.up': 'Bring forward', 'li.down': 'Send back', 's.items': 'Items and layers list in the editor', 's.items.h': 'Everything you added: order, delete, quick jump',
   'e.font': 'Font', 'e.fSans': 'Plain', 'e.fSerif': 'Serif', 'e.fMono': 'Typewriter',
+  'dv.btn': 'Edit as a document', 'dv.title': 'All the text as a document', 'dv.hint': 'Change the paragraphs you want. Apply puts each change in its place on the page.', 'dv.page': 'Page {n}', 'dv.apply': 'Apply the changes', 'dv.done': '{n} paragraphs changed', 'dv.none': 'Nothing was changed', 's.docview': 'Edit as a document (all the text in a list)', 's.docview.h': 'Change paragraphs without hunting for them on the page',
 };
 export const STRINGS = { he, en };
 let lang = getLang();
